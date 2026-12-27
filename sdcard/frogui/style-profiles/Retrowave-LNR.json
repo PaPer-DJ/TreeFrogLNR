@@ -1,0 +1,8 @@
+{
+  "ignoreOverrides": false,
+  "font": "AtkinsonHyperlegible-Bold.ttf",
+  "font_size": 26,
+  "background_images": false,
+  "stock_battery": false,
+  "settings_layout": "sections"
+}

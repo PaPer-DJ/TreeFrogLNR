@@ -1,23 +1,30 @@
 # TreeFrogLNR
 
-**v0.1.0-beta.1 · Código en pruebas · Pendiente de validación en una SF3500 física**
+**v0.1.0-beta.2 · En pruebas para SF3500**
 
-TreeFrogLNR es la adaptación de [TreeFrogUI](https://github.com/tzubertowski/TreeFrogUI) de LaNaveRETRO. El desarrollo se centra en la **SF3500** y conserva los perfiles de las demás consolas de la distribución original.
+TreeFrogLNR es la adaptación de [TreeFrogUI](https://github.com/tzubertowski/TreeFrogUI) de LaNaveRETRO. La base sigue siendo [TreeFrogUI v2.0.0_g](https://github.com/tzubertowski/TreeFrogUI/releases/tag/v2.0.0_g). La beta.1 ha arrancado en una SF3500 física. La beta.2 está pendiente de validación en la consola. Se conservan el arranque, los perfiles de dispositivo, los emuladores y los controladores de la base.
 
-La primera beta parte de [TreeFrogUI v2.0.0_g](https://github.com/tzubertowski/TreeFrogUI/releases/tag/v2.0.0_g). Añade un distintivo en la portada horizontal y en la barra de pestañas. La versión completa aparece en Opciones e Info. El arranque, los controladores y los emuladores se mantienen sin cambios.
+## Novedades desde la beta.1
+
+- **Retrowave-LNR** añade portada, explorador y ajustes en dos columnas con iconos y ayuda. Los seis grupos son Biblioteca, Apariencia, Pantalla y sonido, Partidas, Controles y Sistema. START abre los ajustes desde la portada. A entra en un grupo, izquierda y derecha cambian el valor y B vuelve. Al salir de Ajustes se guarda la configuración.
+- En la primera ejecución en SF3500 se propone Retrowave al partir de la configuración de origen o del tema horizontal de TreeFrogUI. Si no había idioma guardado se usa el español. En otros perfiles se puede elegir en **Apariencia → Tema**. La fuente [Atkinson Hyperlegible Bold](https://github.com/PaPer-DJ/N64FlashcartMenu-N64ever-LNR/tree/3389c3ca81462e87dd3678e1c4ec4e4cd3a2be93/assets/fonts) conserva su [licencia OFL](sdcard/frogui/fonts/Atkinson-LICENSE.txt).
+- En **Biblioteca → Imágenes de juego** se puede seleccionar Cajas (inicial), Capturas, Logos, Clásico o Sin imagen. Para `roms/32x/BC Racers (USA).zip`, coloca `BC Racers (USA).png` dentro de `roms/32x/media/boxes`, `roms/32x/media/images` o `roms/32x/media/wheels`. Si falta la imagen elegida se consultan `.res` y las rutas clásicas. Se respetan las capturas reales en el selector de Recientes.
+- La selección se mueve al pulsar la cruceta. Las carátulas nuevas se buscan tras **500 ms** sin cambiar de juego. Las ya almacenadas en caché aparecen de inmediato. Se limita la caché a 768 KiB, se evitan escrituras de ausencias en la tarjeta y se cargan las fuentes de respaldo bajo demanda.
 
 ## Código y pruebas
 
-La rama de desarrollo es `lnr`. El submódulo [frogui](frogui) fija la revisión de [TreeFrogLNR-UI](https://github.com/PaPer-DJ/TreeFrogLNR-UI) que corresponde a este proyecto. Para obtener ambos repositorios con las dependencias del menú, ejecuta lo siguiente.
+La rama `lnr` fija [TreeFrogLNR-UI en la revisión probada](https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/b379459f84092f813f011794bcb93a9adac45f07) mediante el submódulo `frogui`. Para obtener las fuentes y sus dependencias, ejecuta lo siguiente.
 
 ```bash
 git clone --branch lnr --recurse-submodules https://github.com/PaPer-DJ/TreeFrogLNR.git
 cd TreeFrogLNR/frogui
 ```
 
-Sigue las [instrucciones de compilación del menú](https://github.com/PaPer-DJ/TreeFrogLNR-UI/blob/e079931d44bcf9687a70520917aa27f2638ede3d/README.md#compilar-el-men%C3%BA). El ZIP de código fuente de GitHub no es una actualización para la microSD.
+Sigue las [instrucciones de compilación](https://github.com/PaPer-DJ/TreeFrogLNR-UI/blob/b379459f84092f813f011794bcb93a9adac45f07/README.md#compilar-el-men%C3%BA). Con el binario en `frogui/out/frogui_libretro.so`, vuelve al directorio principal y ejecuta `sh tools/preparar_beta_lnr.sh 01_INSTALAR`. El script prepara los seis archivos en un directorio nuevo. El ZIP de fuentes de GitHub no es instalable.
 
-En QEMU se compararon 124 fotogramas de la beta con la base oficial en ocho perfiles de instalación. Solo se observaron diferencias en las zonas del distintivo, la versión y la fecha de compilación. La prueba con un PBP sintético verificó la petición de lanzamiento a PCSX4ALL. Queda por comprobar en la consola el arranque, los mandos, el sonido, la ejecución de juegos y el regreso al menú.
+Para actualizar desde la beta.1, guarda una copia de la tarjeta y combina el contenido de `01_INSTALAR` con la raíz de la microSD. Conserva tu copia anterior de `cubegm/cores/frogui_libretro.so` y `frogui/settings.txt` para volver atrás.
+
+En QEMU MIPS se ha comprobado el menú en los ocho perfiles de instalación, el cambio de medios, la vuelta a la lista, la cuadrícula, la configuración tras reiniciar y la solicitud de lanzamiento de un PBP sintético a PCSX4ALL. El rendimiento, el consumo real de memoria, el sonido, los mandos y la vuelta desde los emuladores requieren pruebas físicas.
 
 Gracias a Tomasz Zubertowski, Desoxyn, Q_ta y demás colaboradores de los proyectos originales. Las modificaciones del menú mantienen la licencia [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es). Consulta los [créditos y licencias de los componentes](LICENSE.md).
 
