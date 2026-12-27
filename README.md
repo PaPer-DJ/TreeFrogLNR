@@ -1,3 +1,29 @@
+# TreeFrogLNR
+
+**v0.1.0-beta.1 · Código en pruebas · Pendiente de validación en una SF3500 física**
+
+TreeFrogLNR es la adaptación de [TreeFrogUI](https://github.com/tzubertowski/TreeFrogUI) de LaNaveRETRO. El desarrollo se centra en la **SF3500** y conserva los perfiles de las demás consolas de la distribución original.
+
+La primera beta parte de [TreeFrogUI v2.0.0_g](https://github.com/tzubertowski/TreeFrogUI/releases/tag/v2.0.0_g). Añade un distintivo en la portada horizontal y en la barra de pestañas. La versión completa aparece en Opciones e Info. El arranque, los controladores y los emuladores se mantienen sin cambios.
+
+## Código y pruebas
+
+La rama de desarrollo es `lnr`. El submódulo [frogui](frogui) fija la revisión de [TreeFrogLNR-UI](https://github.com/PaPer-DJ/TreeFrogLNR-UI) que corresponde a este proyecto. Para obtener ambos repositorios con las dependencias del menú, ejecuta lo siguiente.
+
+```bash
+git clone --branch lnr --recurse-submodules https://github.com/PaPer-DJ/TreeFrogLNR.git
+cd TreeFrogLNR/frogui
+```
+
+Sigue las [instrucciones de compilación del menú](https://github.com/PaPer-DJ/TreeFrogLNR-UI/blob/e079931d44bcf9687a70520917aa27f2638ede3d/README.md#compilar-el-men%C3%BA). El ZIP de código fuente de GitHub no es una actualización para la microSD.
+
+En QEMU se compararon 124 fotogramas de la beta con la base oficial en ocho perfiles de instalación. Solo se observaron diferencias en las zonas del distintivo, la versión y la fecha de compilación. La prueba con un PBP sintético verificó la petición de lanzamiento a PCSX4ALL. Queda por comprobar en la consola el arranque, los mandos, el sonido, la ejecución de juegos y el regreso al menú.
+
+Gracias a Tomasz Zubertowski, Desoxyn, Q_ta y demás colaboradores de los proyectos originales. Las modificaciones del menú mantienen la licencia [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es). Consulta los [créditos y licencias de los componentes](LICENSE.md).
+
+<details>
+<summary>Documentación original de TreeFrogUI y enlaces a sus versiones oficiales</summary>
+
 ![TreeFrogUI Logo](logo-readme.png)
 
 # TreeFrogUI - Retro Emulation Frontend
@@ -548,3 +574,5 @@ This project is a compilation of multiple components, each retaining its origina
 - **Emulator Cores**: Each emulator core located in the `cores/` directory is built from its respective upstream repository and retains its individual open-source license (such as GPL, BSD, MIT, or MAME license). See [cores.md](cores.md) and individual core subdirectories for details.
 
 See the root [LICENSE.md](LICENSE.md) file for the full copyright notices and license texts.
+
+</details>

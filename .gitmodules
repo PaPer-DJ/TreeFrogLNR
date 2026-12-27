@@ -1,4 +1,4 @@
 [submodule "frogui"]
 	path = frogui
-	url = git@github.com:tzubertowski/FrogUI.git
-	branch = treefrogui
+	url = https://github.com/PaPer-DJ/TreeFrogLNR-UI.git
+	branch = lnr
