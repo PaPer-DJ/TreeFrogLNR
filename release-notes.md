@@ -1,16 +1,15 @@
-![TreeFrogUI-Horizontal on the SF3000 at 854 × 480, showing the Midnight Cyan forest and the enlarged Games, Favorites, Recents, and Apps icons](https://raw.githubusercontent.com/tzubertowski/TreeFrogUI/v2.0.0_f/site/assets/img/releases/v2.0.0_f-horizontal.png)
+# TreeFrogLNR v0.1.0-beta.3 · Prueba privada
 
-**TreeFrogUI-Horizontal** is the new default for fresh setups. It comes with a larger, easier-to-read launcher, the **Emerald** palette, and seven forest wallpapers at the native R36SX and SF3000 resolutions.
+## Changes since the v0.1.0-beta.2
 
-## Changes since v2.0.0_e
+- Retrowave aprovecha el recuadro derecho para la carátula completa, sin repetir el título ni el tipo de imagen. El área útil en una SF3500 es de 348 × 330 píxeles. La espera sigue en 500 ms para imágenes nuevas.
+- El listado muestra a la derecha el icono del sistema. Pulsa **Y** o **L2** para alternar lista e iconos. También puedes hacerlo en **START → Biblioteca → Vista de sistemas**. La selección se mantiene al cambiar de vista.
+- Guarda el manual en `roms/32x/media/manuals/BC Racers (USA).pdf` para el juego `roms/32x/BC Racers (USA).zip`. En la lista de juegos, pulsa **SELECT → Consultar manual → A**. Solo se busca el PDF al abrir las opciones. MuPDF y Rockbox vienen integrados en las cuatro CLEAN-Base.
+- **Pantalla y sonido** permite usar el indicador original del sistema o el de LNR con porcentaje estimado. Color por nivel solo se aplica al de LNR. El nivel se revisa cada dos segundos. Si el sensor falla, el menú deja de ocultar el indicador original.
+- En **Partidas**, elige **Estéreo** para auriculares o **Mono** para mezclar ambos canales. Selecciona **Núcleo** para conservar la proporción que indica el emulador o fuerza **4:3** o **16:9**. El nuevo PicoArch lee estos valores al iniciar el juego. La conexión del jack no cambia el ajuste. Los reproductores y emuladores externos mantienen sus propios controles. GB350 conserva los ajustes de vídeo en el menú de pausa.
+- En una instalación nueva, la reanudación rápida y el autoguardado con carga automática vienen apagados. Se conservan las preferencias del usuario al actualizar. Las ayudas diferencian los botones mediante paréntesis.
 
-- **Make it yours.** Open **Settings → Appearance → Wallpaper** to choose Midnight Cyan, Indigo Dusk, Sunset Canopy, Aurora Bloom, Golden Grove, the original Plum, Teal & Olive, or Cyan, Green & Gold. Custom wallpapers also work. **Theme colours** remembers the Horizontal palette independently of the original TreeFrogUI and ProMinimal palettes. The offline updater backs up your previous settings.
-- **Change the game browser on the fly.** Press **Y** or **L2** at the Explore Content system list to cycle through the vertical list, horizontal carousel, and system grid. The footer shows the shortcut and a toast names the new layout. **Select** still opens the core picker.
-- **Sharper wide-screen theme art.** The installer retains optional 854 × 480 artwork for the SF3000 and falls back to the 640 × 480 assets when a theme only supplies those. TreeFrogUI-Horizontal is preinstalled and also available as a `.muxthm` in `ARCHIVE/`.
-- **Clearer menus.** Improved focus indicators and selected-row contrast in imported themes, including disabled settings, and adjusted spacing for themed list rows. The legacy battery overlay is cleared across a wider area when the TreeFrogUI battery indicator is selected.
-- **Settings defaults.** ProMinimal defaults to AliumBoy colours. File caching is off by default for fresh settings.
-- The [theming guide](https://tzubertowski.github.io/TreeFrogUI/guides/theming/) now explains where to put `.muxthm` files, how to install them, and which theme features TreeFrogUI supports.
+- El detector web del paquete identifica el nuevo menú. Las cuatro instalaciones CLEAN-Base y el parche llevan la pantalla de arranque LNR en `cubegm/xgame-logo.bmp`. La guía de bolsillo incluye manuales por juego, sistemas, audio, vídeo y batería.
+- Se mantienen los perfiles de SF3500 estándar, SF3500 v1.1, SF3500 v1.1b y SF3000 HD v1.1 HDMI. Cada archivo completo incluye una comprobación local de la copia en FAT32. La primera prueba física de la beta.3 está pendiente.
 
-Horizontal’s archive layout took cues from **Analogue**, ported to MuOS by **Cheema OTB** from the original by **Aemiii91**. The forest artwork and launcher icons were made for TreeFrogUI-Horizontal. [MustardOS theme library](https://theme.muos.dev/)
-
-The launcher artwork and all seven wallpapers were checked in QEMU at 640 × 480 and 854 × 480. Imported themes can render differently depending on the MuOS features they use.
+El parche actualizado requiere los dos ejecutables de PicoArch que se incluyen en el paquete. Conserva la tarjeta original y una copia de la versión anterior.

@@ -285,7 +285,7 @@ header p{max-width:60%}
           <li>
             <h3>Añade TreeFrogLNR si ya tienes el parche</h3>
             <p>El parche de prueba no se distribuye en esta página. Si ya tienes un paquete LNR compatible con esta versión y tu consola, vuelve a conectar la tarjeta nueva al PC. Guarda primero una copia de la instalación que acaba de funcionar.</p>
-            <p>Extrae el parche en el PC y abre <code>01_INSTALAR</code>. Copia las carpetas <code>cubegm</code> y <code>frogui</code> que contiene a la raíz de la tarjeta nueva y acepta combinar y reemplazar. Deja en el PC las carpetas de restauración y referencia. Si recibes una distribución completa de TreeFrogLNR, sigue sus propias instrucciones.</p>
+            <p>Extrae el parche en el PC y abre <code>01_INSTALAR</code>. Copia las carpetas <code>cubegm</code>, <code>frogui</code> y, si figura en la actualización, <code>roms</code> a la raíz de la tarjeta nueva y acepta combinar y reemplazar. Deja en el PC las carpetas de restauración y referencia. Si recibes una distribución completa de TreeFrogLNR, sigue sus propias instrucciones.</p>
             <p>Expulsa la tarjeta, arranca otra vez y comprueba la versión del menú en Ajustes o con este detector. Si todavía no tienes el parche, puedes usar TreeFrogUI.</p>
           </li>
           <li>
@@ -325,10 +325,10 @@ header p{max-width:60%}
   <summary>Ayuda y compatibilidad</summary>
   <p>Usa Chrome o Edge de escritorio. Permite la lectura de la carpeta que elijas. Si el navegador bloquea la raíz de la unidad, abre una copia local ya extraída o utiliza el detector para Windows si lo tienes. El análisis local funciona sin Internet. Las descargas y las páginas de ayuda necesitan conexión.</p>
   <p>Una coincidencia indica que las firmas del sistema coinciden con la referencia. Una coincidencia parcial significa que hay archivos ausentes, adicionales o modificados. Los perfiles de arranque y el núcleo se analizan de forma independiente.</p>
-  <p>Se reconocen los ocho perfiles de TreeFrogUI v2.0.0_g y los núcleos de esa versión y de TreeFrogLNR beta.1 y beta.2. Un perfil o núcleo posterior puede figurar sin identificar.</p>
+  <p>Se reconocen los ocho perfiles de TreeFrogUI v2.0.0_g y los núcleos de esa versión y de TreeFrogLNR beta.1, beta.2 y beta.3. Un perfil o núcleo posterior puede figurar sin identificar.</p>
   <div class="links"><a href="https://github.com/tzubertowski/TreeFrogUI/releases/tag/v2.0.0_g" target="_blank" rel="noopener noreferrer">TreeFrogUI v2.0.0_g</a><a href="https://github.com/tzubertowski/TreeFrogUI/blob/main/install.md" target="_blank" rel="noopener noreferrer">Guía de instalación original</a></div>
 </details>
-<footer><span>TreeFrogLNR · v1.0.2 · 28/12/2026</span><a href="https://github.com/Q-ta-s/q-ta-s.github.io/releases" target="_blank" rel="noopener noreferrer">Q-ta-s</a><a href="https://github.com/tzubertowski/H.OS_stock_backup/releases" target="_blank" rel="noopener noreferrer">H.OS</a></footer>
+<footer><span>TreeFrogLNR · v1.0.3 · 28/12/2026</span><a href="https://github.com/Q-ta-s/q-ta-s.github.io/releases" target="_blank" rel="noopener noreferrer">Q-ta-s</a><a href="https://github.com/tzubertowski/H.OS_stock_backup/releases" target="_blank" rel="noopener noreferrer">H.OS</a></footer>
 </main>
 <script>
 'use strict';
@@ -362,6 +362,7 @@ const data="F|cubegm/dtb.bin|rootfs/usr/bin/cubevol|cubegm/rkgame|cubegm/driver.
 "M|TreeFrogUI v2.0.0_g|1416100:CD962A1D\n"+
 "M|TreeFrogLNR beta.1|1424308:4404551B\n"+
 "M|TreeFrogLNR beta.2|1485940:47C71CBD\n"+
+"M|TreeFrogLNR beta.3|1508100:C51353D9\n"+
 "";
 const archives={
   "sf3500": [
@@ -669,7 +670,7 @@ function analyse(k) {
     notes.push('Revisa el menú, el perfil y el lanzador en el informe.');
  }
  const note=complete?successMessage:notes.join(' '),advice=complete?notes.join(' '):'';
- const report=['TreeFrogLNR · Detector de microSD v1.0.2 · 28/12/2026','',state+' · '+base,detail,note,...(advice?[advice]:[]),'','Menú      '+u,'Perfil    '+p,'Lanzador  '+l,'','ARCHIVOS DEL SISTEMA   /   Tamaño en bytes y CRC32'];
+ const report=['TreeFrogLNR · Detector de microSD v1.0.3 · 28/12/2026','',state+' · '+base,detail,note,...(advice?[advice]:[]),'','Menú      '+u,'Perfil    '+p,'Lanzador  '+l,'','ARCHIVOS DEL SISTEMA   /   Tamaño en bytes y CRC32'];
  k.forEach((s,i)=>{
     if(i===8)report.push('','MENÚ Y ARRANQUE');
     if(i>=5 && i<=7 && s==='-' && match?.id!=='pro')return;

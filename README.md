@@ -1,8 +1,8 @@
 # TreeFrogLNR
 
-**v0.1.0-beta.2 · En pruebas para SF3500**
+**v0.1.0-beta.3 · En pruebas para SF3500**
 
-TreeFrogLNR es la adaptación de [TreeFrogUI](https://github.com/tzubertowski/TreeFrogUI) de LaNaveRETRO. La base sigue siendo [TreeFrogUI v2.0.0_g](https://github.com/tzubertowski/TreeFrogUI/releases/tag/v2.0.0_g). La beta.1 ha arrancado en una SF3500 física. La beta.2 está pendiente de validación en la consola. Se conservan el arranque, los perfiles de dispositivo, los emuladores y los controladores de la base.
+TreeFrogLNR es la adaptación de [TreeFrogUI](https://github.com/tzubertowski/TreeFrogUI) de LaNaveRETRO. La base sigue siendo [TreeFrogUI v2.0.0_g](https://github.com/tzubertowski/TreeFrogUI/releases/tag/v2.0.0_g). La beta.2 ya ha arrancado en una SF3500 real con la instalación limpia. La beta.3 está en pruebas privadas. La compatibilidad con cada revisión requiere pruebas físicas.
 
 ## Primer paso · Identifica tu microSD
 
@@ -12,7 +12,16 @@ Abre la página en Chrome o Edge de escritorio y pulsa **Seleccionar microSD**. 
 
 **Conserva la microSD original como respaldo.** Instala todo en una tarjeta nueva de marca reconocida. Si el resultado es parcial o ambiguo, confirma la revisión de la consola antes de elegir una descarga. Varias placas pueden usar la misma base.
 
-## Novedades desde la beta.1
+## Novedades de la beta.3
+
+- Retrowave aprovecha el recuadro derecho para la carátula completa, sin repetir el título ni el tipo de imagen. El área útil en una SF3500 es de 348 × 330 píxeles. La espera sigue en 500 ms para imágenes nuevas.
+- El listado muestra a la derecha el icono del sistema. Pulsa **Y** o **L2** para alternar lista e iconos. También puedes hacerlo en **START → Biblioteca → Vista de sistemas**. La selección se mantiene al cambiar de vista.
+- Guarda el manual en `roms/32x/media/manuals/BC Racers (USA).pdf` para el juego `roms/32x/BC Racers (USA).zip`. En la lista de juegos, pulsa **SELECT → Consultar manual → A**. Solo se busca el PDF al abrir las opciones. MuPDF y Rockbox vienen integrados en las cuatro CLEAN-Base.
+- **Pantalla y sonido** permite usar el indicador original del sistema o el de LNR con porcentaje estimado. Color por nivel solo se aplica al de LNR. El nivel se revisa cada dos segundos. Si el sensor falla, el menú deja de ocultar el indicador original.
+- En **Partidas**, elige **Estéreo** para auriculares o **Mono** para mezclar ambos canales. Selecciona **Núcleo** para conservar la proporción que indica el emulador o fuerza **4:3** o **16:9**. El nuevo PicoArch lee estos valores al iniciar el juego. La conexión del jack no cambia el ajuste. Los reproductores y emuladores externos mantienen sus propios controles. GB350 conserva los ajustes de vídeo en el menú de pausa.
+- En una instalación nueva, la reanudación rápida y el autoguardado con carga automática vienen apagados. Se conservan las preferencias del usuario al actualizar. Las ayudas diferencian los botones mediante paréntesis.
+
+## Funciones de la beta.2
 
 - **Retrowave-LNR** añade portada, explorador y ajustes en dos columnas con iconos y ayuda. Los seis grupos son Biblioteca, Apariencia, Pantalla y sonido, Partidas, Controles y Sistema. START abre los ajustes desde la portada. A entra en un grupo, izquierda y derecha cambian el valor y B vuelve. Al salir de Ajustes se guarda la configuración.
 - En la primera ejecución en SF3500 se propone Retrowave al partir de la configuración de origen o del tema horizontal de TreeFrogUI. Si no había idioma guardado se usa el español. En otros perfiles se puede elegir en **Apariencia → Tema**. La fuente [Atkinson Hyperlegible Bold](https://github.com/PaPer-DJ/N64FlashcartMenu-N64ever-LNR/tree/3389c3ca81462e87dd3678e1c4ec4e4cd3a2be93/assets/fonts) conserva su [licencia OFL](sdcard/frogui/fonts/Atkinson-LICENSE.txt).
@@ -21,18 +30,17 @@ Abre la página en Chrome o Edge de escritorio y pulsa **Seleccionar microSD**. 
 
 ## Código y pruebas
 
-La rama `lnr` fija [TreeFrogLNR-UI en la revisión probada](https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/b379459f84092f813f011794bcb93a9adac45f07) mediante el submódulo `frogui`. Para obtener las fuentes y sus dependencias, ejecuta lo siguiente.
+El submódulo `frogui` fija la revisión de [TreeFrogLNR-UI](https://github.com/PaPer-DJ/TreeFrogLNR-UI). Compila el menú como indica su [README](frogui/README.md). Utiliza el SDK de Buildroot y [TreeFrogUI_picoarch](https://github.com/tzubertowski/TreeFrogUI_picoarch) en `ffacab91541ef78f7d3289af33c7c278f68c94b3`, con su submódulo libretro-common inicializado. Exporta la variable `SDK` con la ruta absoluta al SDK. Desde la raíz de este proyecto, si tienes PicoArch en ../picoarch, puedes ejecutar lo siguiente.
 
 ```bash
-git clone --branch lnr --recurse-submodules https://github.com/PaPer-DJ/TreeFrogLNR.git
-cd TreeFrogLNR/frogui
+tools/compilar_picoarch_lnr.sh out-pico ../picoarch frogui
+python3 tests/lnr_output.py ../picoarch
+sh tools/preparar_beta_lnr.sh 01_INSTALAR frogui frogui/out/frogui_libretro.so out-pico xgame-logo.bmp guias
 ```
 
-Sigue las [instrucciones de compilación](https://github.com/PaPer-DJ/TreeFrogLNR-UI/blob/b379459f84092f813f011794bcb93a9adac45f07/README.md#compilar-el-men%C3%BA). Con el binario en `frogui/out/frogui_libretro.so`, vuelve al directorio principal y ejecuta `sh tools/preparar_beta_lnr.sh 01_INSTALAR`. El script prepara los seis archivos en un directorio nuevo. El ZIP de fuentes de GitHub no es instalable.
+El último paso prepara el parche de los modelos de 854 × 480 indicados. Usa el BMP de LaNaveRETRO y una carpeta `guias` con `TreeFrogLNR-Guia.pdf` y `Abrir Rockbox` del paquete privado. Guarda antes una copia completa de la microSD que funciona. Para actualizar desde la beta.2, combina el contenido de `01_INSTALAR` con la raíz de la tarjeta y acepta los reemplazos. En una instalación nueva usa solamente el contenido de `01_MICROSD` de la CLEAN-Base correspondiente. Evita mezclar bases y revisiones. El ZIP de fuentes de GitHub requiere compilación.
 
-Para actualizar desde la beta.1, guarda una copia de la tarjeta y combina el contenido de `01_INSTALAR` con la raíz de la microSD. Conserva tu copia anterior de `cubegm/cores/frogui_libretro.so` y `frogui/settings.txt` para volver atrás.
-
-En QEMU MIPS se ha comprobado el menú en los ocho perfiles de instalación, el cambio de medios, la vuelta a la lista, la cuadrícula, la configuración tras reiniciar y la solicitud de lanzamiento de un PBP sintético a PCSX4ALL. El rendimiento, el consumo real de memoria, el sonido, los mandos y la vuelta desde los emuladores requieren pruebas físicas.
+Las pruebas MIPS en QEMU cubren el inicio del menú en ocho perfiles, vistas, persistencia, ruta de lanzamiento del lector y de un PBP, mezcla y proporciones. La comprobación de pantalla, audio, controles y batería en hardware sigue pendiente para esta beta.
 
 Gracias a Tomasz Zubertowski, Desoxyn, Q_ta y demás colaboradores de los proyectos originales. Las modificaciones del menú mantienen la licencia [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es). Consulta los [créditos y licencias de los componentes](LICENSE.md).
 
