@@ -4,6 +4,14 @@
 
 TreeFrogLNR es la adaptación de [TreeFrogUI](https://github.com/tzubertowski/TreeFrogUI) de LaNaveRETRO. La base sigue siendo [TreeFrogUI v2.0.0_g](https://github.com/tzubertowski/TreeFrogUI/releases/tag/v2.0.0_g). La beta.1 ha arrancado en una SF3500 física. La beta.2 está pendiente de validación en la consola. Se conservan el arranque, los perfiles de dispositivo, los emuladores y los controladores de la base.
 
+## Primer paso · Identifica tu microSD
+
+**[Abrir el detector de microSD](https://paper-dj.github.io/TreeFrogLNR/)** · [Instrucciones de instalación](https://paper-dj.github.io/TreeFrogLNR/#instalacion)
+
+Abre la página en Chrome o Edge de escritorio y pulsa **Seleccionar microSD**. Elige la raíz de la tarjeta que ya arranca. El detector lee los archivos de sistema en tu equipo y te muestra la base instalada, la versión, el perfil de arranque y el menú. Si hay una coincidencia completa, puedes ir directamente a las descargas de esa base. También puedes [guardar el detector web para usarlo sin conexión](https://raw.githubusercontent.com/PaPer-DJ/TreeFrogLNR/lnr/tools/TreeFrogLNR-Detector-Web.html).
+
+**Conserva la microSD original como respaldo.** Instala todo en una tarjeta nueva de marca reconocida. Si el resultado es parcial o ambiguo, confirma la revisión de la consola antes de elegir una descarga. Varias placas pueden usar la misma base.
+
 ## Novedades desde la beta.1
 
 - **Retrowave-LNR** añade portada, explorador y ajustes en dos columnas con iconos y ayuda. Los seis grupos son Biblioteca, Apariencia, Pantalla y sonido, Partidas, Controles y Sistema. START abre los ajustes desde la portada. A entra en un grupo, izquierda y derecha cambian el valor y B vuelve. Al salir de Ajustes se guarda la configuración.
