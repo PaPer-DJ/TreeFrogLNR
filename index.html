@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#101225">
+<meta name="description" content="Identifica el software de tu microSD, encuentra su descarga y sigue la guía de instalación de TreeFrogUI y TreeFrogLNR. El análisis se hace en tu equipo.">
+<meta property="og:title" content="Detector de microSD · TreeFrogLNR">
+<meta property="og:description" content="Consulta la versión de tu tarjeta, encuentra el software base y prepara una nueva microSD paso a paso.">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAgY0hSTQAAeiYAAICEAAD6AAAAgOgAAHUwAADqYAAAOpgAABdwnLpRPAAAAxJJREFUWIXtlVtIFFEYx/8zs7vetotubjbhrQ1XH9IF7SE3EpcgWgIjEAIxxBd9UgiFHsoSFYrqIUsQIjBIKCp6CJIoJaJ6KEI2L8l6GVHQXDUx3V3dnZnTgy24uDtz9uJbfzgMZ875zv83833zDQNK2YWJGobATrs/nERW0/g2J2c+MNfQBJ2dmLBBkh+tfh1iJbcnKmMuOQn7TljAStJVAPQAZwQhB77Nl8vvv0C4cT8qcwBIzOJx7Pm9HfdZpaDK4WE959vo8zinU6Y7utnSklw019lQWpILAGius6G5zgYAUFpTUngAQhi3Vtsjub2mySu3tcTvh7U4F031NliLt0ya6m1oqt8yUVpTUtgU2IXJFgJy3nn5Judz/VY9KFqFBLBPjVdAlq/P3HrIuEfGd808JMA5QciX/b7ehWdvsPh6IGjt83cB6B7YugK40z1AtaYkZvukcnhYv6bhRtyOn7yzsUNDJDnC5wmvwFcgE8bcZzI5A/eD3sB6UhLPMSRr5m4P4mmupJA1QCQpbEBBdhKqTqfjVNFeZBoTAACzrk18dPzBk3dLGJuJrFFRdUIA0GlYtFVn45LNCJb5lzlx62JO08JcrkdtGY/H/Qto6Z2GXyTxA9BpWDxtKIA1fz/gDb+PA1Br5ZFnSMHFzlH4RfU0KnbCgNovHIE1Kw3wsFTjZFYqWityaY5WByg4mILqwsOAm4to1FgyYTamxA5QVcSD9XLUTx8Y3AaLqkJeFUC1Bsoy0gEPp3pQyFj+AADlTqoK8GLoF7QsVanskE9WL0JVgIa8o9Brqb/WIK35RXQOTsUG0P7NCUNCQlQAS5ubqntUAVa9IizJqVEBTHjWYwcYXV3DA9NxcAyjtjVIEiHoEiZjBxjzrIL/9Coi80hEVV0aMLhmLEJhIl0qfmysoM3lgAj1/wEVgAiC1kUHyhMPwaIzIFwyCIBB3zI+bMxDpjCnBgAAmRD0e+fQ752jDaFSdB3mP0AcFbIGdEYDiCTG1UhnNNADmLta4mqupCAA18qKkJG+x7Sbhq7Ftdnt87+IXCjtm2rTNwAAAABJRU5ErkJggg==">
+<meta name="referrer" content="no-referrer"><title>Detector de microSD · TreeFrogLNR</title>
+<style>
+*{box-sizing:border-box}
+ :root{color-scheme:dark;--cyan:#6cf5ed;--pink:#ff8ace;--pale:#f4f4ff;--dim:#b3b8d5;--line:#393956;--bg:#15192e}
+
+body{margin:0;background:radial-gradient(ellipse at 74% -120px,#361744 0,transparent 600px),#090b18;color:var(--pale);font:16px/1.53 system-ui,"Segoe UI",sans-serif}
+main{max-width:1020px;margin:auto;padding:28px 34px 46px}
+header{position:relative;padding:15px 0 25px;isolation:isolate}
+svg{position:absolute;right:0;bottom:0;height:100%;width:40%;z-index:-1;mask-image:linear-gradient(to right,transparent,#000 22%)}
+.kicker,footer,dt,code,pre,.state{font:500 14px/1.52 ui-monospace,Consolas,monospace}
+.kicker,.state,dt{font-weight:bold;letter-spacing:1.55px;text-transform:uppercase;font-size:12px;color:var(--pink)}
+h1,h2,h3,p,dl{margin:0}
+h1{font-size:clamp(33px,4.7vw,50px);line-height:1.1;letter-spacing:-.05em;margin:10px 0}
+h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.025em;line-height:1.18;margin:5px 0}
+h3{font-size:20px;letter-spacing:-.015em}
+p,li{color:var(--dim)}
+p{margin-top:7px}
+header p{max-width:62%;font-size:16px}
+a{color:var(--cyan);text-underline-offset:3px}
+a:hover{color:white}
+strong{color:var(--pale)}
+section,main>details{margin-top:18px}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button, .file{font:700 15px/1.4 system-ui;cursor:pointer;background:#232741;border:1px solid #474c6a;color:var(--pale);border-radius:10px;padding:12px 19px}
+button:hover:not(:disabled), .file:hover{background:#393f60}
+#open{background:var(--cyan);border-color:var(--cyan);color:#082024}
+#open:hover{background:#b3fffb}
+button:disabled{opacity:.52;cursor:default}
+#drop{border:1px dashed #646991;padding:20px 24px;border-radius:16px;margin-top:8px}
+#drop.live{background:#142c39;border-color:var(--cyan)}
+#hint{font-size:14px;overflow-wrap:anywhere}
+#results{border-left:4px solid var(--cyan)}
+#results.warn{border-color:#ffca84}
+.warn .state,.warn #note{color:#ffdaaa}
+.state{color:var(--cyan)}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:17px 0;padding:16px 0;border-block:1px solid var(--line)}
+dl div{border-right:1px solid var(--line)}
+dl div:last-child{border:0}
+dt{font-size:12px;color:var(--dim);letter-spacing:1.1px}
+dd{font-size:17px;font-weight:650;margin:4px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-size:14px;margin-top:12px;overflow-wrap:anywhere}
+
+code{overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:#0a0d19;border-radius:10px;color:var(--dim);font-size:13px}
+summary{cursor:pointer;font-size:16px;font-weight:650}
+summary:hover{color:var(--cyan)}
+details:not(.box){margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+details:not(.box) summary{font-size:14px;color:var(--dim)}
+#catalogue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+article{padding:16px;background:#0e1122;border-radius:12px}
+article.focus{outline:2px solid var(--cyan)}
+article p,article code{font-size:13px}
+article details a{overflow-wrap:anywhere}
+#match a{font-weight:550;margin-right:8px}
+.file{margin-top:12px;display:inline-block;position:relative}
+.file input{position:absolute;opacity:0;cursor:pointer;inset:0;width:100%;height:100%}
+.file:focus-within{outline:2px solid var(--cyan)}
+#sha{overflow-wrap:anywhere}
+footer{margin-top:20px;font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:8px 18px}
+footer span{margin-right:auto}
+.muted{color:var(--dim);font-size:14px}
+#note{font-size:15px}
+.small{padding:8px 13px}
+#match:empty{display:none}
+
+@media(max-width:720px){main{padding:15px 14px 28px}
+header p{max-width:100%}
+svg{width:26%;height:57px;bottom:auto;top:3px}
+.kicker{font-size:10px}
+h1{margin-top:17px}
+body{font-size:15px}
+.box,#drop{padding:16px}
+#catalogue,dl{grid-template-columns:1fr}
+dl{gap:10px}
+dl div{border:0;display:flex;flex-wrap:wrap;column-gap:9px;justify-content:space-between;align-items:center}
+dd{font-size:15px;margin:0}
+button,.file{padding:11px 15px}
+#open{flex:1 0 100%}
+}
+
+/* The guide and all its data remain in this file for offline use. */
+[hidden],#match:empty,#advice:empty{display:none!important}
+:focus-visible{outline:3px solid var(--pink);outline-offset:4px}
+#results,details,article,button,select{scroll-margin-block:22px}
+.primary,.download{background:var(--cyan);border-color:var(--cyan);color:#082024}
+.primary:hover:not(:disabled),.download:hover{background:#b3fffb;color:#082024}
+.primary{max-width:100%}
+#match{margin:16px 0 2px}
+#instalacion>summary{color:var(--cyan);font-size:16px}
+#details>summary{font-size:15px;color:var(--pale)}
+#instalacion[open]>summary{margin-bottom:15px}
+#instalacion .guide{max-width:790px}
+#advice,.danger,.danger strong{color:#ffdaaa}
+#results.warn #note{color:var(--pale)}
+#results.warn #advice{color:#ffdaaa}
+#results:not(.warn) #advice{color:var(--dim)}
+.context,.danger,.support{background:#0d1226;padding:14px 18px;border-radius:10px;border-left:3px solid var(--cyan)}
+.context p:first-child,.support p:first-child{margin-top:0}
+.context strong{color:var(--cyan)}
+.context.warning,.danger{background:#292131;border-color:#ffc379}
+.context.warning strong,.context.warning p{color:#ffdaaa}
+.steps .danger{margin-top:12px}
+.danger p{color:#f5dcdf}
+#manual{margin:17px 0}
+#manual label{display:block;color:var(--dim);font-size:14px;margin-bottom:6px}
+select{display:block;max-width:100%;width:100%;font:inherit;color:var(--pale);background:#222841;border:1px solid #525879;border-radius:9px;padding:10px;cursor:pointer}
+.steps{padding:0;list-style:none;counter-reset:step}
+.steps>li{position:relative;padding-left:49px;counter-increment:step;margin:25px 0}
+.steps>li::before{content:counter(step,decimal-leading-zero);position:absolute;left:0;top:0;display:grid;place-items:center;width:34px;height:31px;background:#282240;color:var(--pink);font:700 15px/1 ui-monospace,Consolas,monospace;border-radius:7px}
+h3{color:var(--pale)}
+.steps p,.support p{margin-top:10px}
+.guide a strong{color:inherit}
+.guide code{color:#acf3f3}
+.settings{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-top:12px}
+.settings>div{display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:10px;padding:9px 13px;background:#0e1226;align-items:center;font-size:15px}
+.settings>div.picked{background:#11333b}
+.settings>div.picked strong{color:var(--cyan)}
+#profiles summary{color:var(--cyan);font-size:15px}
+.folders{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.folders code{display:block;border:1px solid #354469;border-radius:7px;background:#0d1122;padding:6px 12px}
+.download{display:block;max-width:100%;border-radius:8px;font-size:14px;line-height:1.35;font-weight:700;padding:10px 12px;overflow-wrap:anywhere;text-decoration:none}
+.download span{display:block;font:600 13px/1.45 ui-monospace,Consolas,monospace;margin-top:4px}
+article{min-width:0;overflow-wrap:anywhere}
+article.focus{outline-color:var(--cyan);background:#102837}
+article.focus .download{box-shadow:0 0 15px #54ffe522}
+article.focus h3{color:var(--cyan)}
+article details a{display:block;margin-bottom:4px}
+article code{display:block;color:var(--dim)}
+article .links{align-items:flex-start}
+article .links>a:not(.download){display:inline-block;padding:8px 0}
+article .state{display:none}
+article.focus .state{display:block;margin:0 0 5px}
+article .back{display:none}
+article.focus .back{display:inline-block}
+.back{margin-top:12px;background:transparent;color:var(--cyan)}
+.steps h4{margin:16px 0 4px;color:var(--pale);font-size:16px}
+.steps h3{scroll-margin-block:22px}
+small,.small{font-size:14px}
+button,input,select{max-width:100%}
+button:disabled{opacity:.6}
+#hint,#results,dd,.box,.guide,summary,.links,#sha{overflow-wrap:anywhere;min-width:0}
+#results details>summary,#refs>summary,#checksum>summary{padding-block:3px}
+#hint{min-height:1.45em}
+header p{max-width:60%}
+@media(max-width:720px){
+  header p{max-width:100%}
+  .steps>li{padding-left:0;margin:24px 0}
+  .steps>li h3{padding-left:41px;min-height:31px;font-size:18px}
+  .steps>li::before{width:30px;height:28px;font-size:14px}
+  .settings>div{grid-template-columns:1fr;gap:2px}
+  .context,.danger,.support{padding:12px}
+  .guide code,.download span{font-size:13px}
+  #match button{width:100%;text-align:center}
+}
+@media(max-width:390px){
+  .actions{gap:8px}
+  .actions button,.primary,button.small{font-size:14px;padding:11px 12px}
+  .box,#drop{padding:14px}
+  .kicker{max-width:76%}
+  svg{height:45px}
+}
+
+</style></head>
+<body><main><header>
+<svg viewBox="0 0 410 160" aria-hidden="true"><defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffce78"/><stop offset=".46" stop-color="#ff619b"/><stop offset="1" stop-color="#cb35ea"/></linearGradient><clipPath id="bands"><path d="M0 0H410V47H0ZM0 49H410V58H0ZM0 61H410V69H0ZM0 73H410V80H0ZM0 85H410V91H0ZM0 97H410V102H0ZM0 109H410V114H0Z"/></clipPath></defs>
+<circle cx="251" cy="69" r="63" fill="url(#sun)" clip-path="url(#bands)"/><g stroke="#9e68ed" fill="#121328" stroke-width="1.5"><path d="M0 113L64 78 90 91 143 63 217 107 264 100 304 83 344 56 410 100V140H0"/><path d="M0 96L67 112 107 90 123 99 154 86 177 99 216 110 259 108 290 96 319 102 354 79 410 110V150H0" stroke="#52cfd7"/><path d="M0 114H410M0 120H410M0 131H410M0 149H410M0 155L159 114M110 160L192 114M223 160L225 114M335 160L258 114M410 151L291 114" stroke="#7545a5" stroke-width="1" fill="none"/></g></svg>
+<div class="kicker">LaNaveRETRO &nbsp; / &nbsp; TreeFrogLNR</div>
+<h1>Detector de microSD</h1>
+<p>Identifica el sistema, el perfil de arranque y el menú de tu consola.</p>
+</header>
+<section id="drop" aria-label="Analizar una tarjeta">
+  <div class="actions">
+    <button id="open" class="primary">Seleccionar microSD</button>
+    <button id="again" disabled>Volver a analizar</button>
+    <button id="clear" disabled>Limpiar</button>
+  </div>
+  <p id="hint" role="status">También puedes arrastrar aquí la unidad o la carpeta de una copia descomprimida.</p>
+</section>
+<section class="box" id="results" aria-labelledby="base">
+  <div aria-live="polite">
+    <div id="state" class="state">Listo</div>
+    <h2 id="base">Elige la raíz de tu tarjeta</h2>
+    <p id="detail">Abre la unidad y pulsa «Seleccionar carpeta» sin entrar en ninguna subcarpeta.</p>
+    <dl>
+      <div><dt>Menú instalado</dt><dd id="ui">—</dd></div>
+      <div><dt>Perfil de arranque</dt><dd id="profile">—</dd></div>
+      <div><dt>Lanzador MD</dt><dd id="launch">—</dd></div>
+    </dl>
+    <p id="note">El análisis se hace en tu equipo. Solo se leen 11 rutas del sistema. No se envían archivos ni se recorren tus juegos.</p>
+    <p id="advice"></p>
+  </div>
+  <div id="match"></div>
+  <details id="details" hidden>
+    <summary>Ver informe</summary>
+    <pre id="report"></pre>
+    <button class="small" id="copy">Copiar informe</button>
+  </details>
+  <details id="instalacion">
+    <summary>Instrucciones de instalación</summary>
+    <div class="guide">
+      <div id="context" class="context" aria-live="polite"></div>
+      <div id="manual">
+        <label for="system">Consultar la guía sin microSD</label>
+        <select id="system"><option value="">Guía general · Todas las consolas</option></select>
+      </div>
+      <div id="steps">
+        <p>Esta guía explica cómo montar una tarjeta nueva en Windows. El detector solo lee archivos. Tendrás que preparar la microSD desde el PC.</p>
+        <ol class="steps">
+          <li>
+            <h3>Guarda la tarjeta original</h3>
+            <div class="danger">
+              <strong>Instala todo en una microSD nueva de marca reconocida</strong>
+              <p>Las tarjetas genéricas incluidas con estas consolas pueden fallar pronto o corromper las partidas. Desaconsejamos usar la original a diario. Elige una microSD de capacidad suficiente, por ejemplo de SanDisk, Samsung o Kingston, comprada a un vendedor de confianza.</p>
+            </div>
+            <p>Con la consola apagada, extrae la tarjeta original. Copia todo su contenido al PC en una carpeta de respaldo. En el Explorador de archivos activa <strong>Ver → Mostrar → Elementos ocultos</strong> para incluir archivos y carpetas que normalmente no se ven.</p>
+            <p>Comprueba que puedes abrir la copia. Expulsa la tarjeta de forma segura y <strong>guarda la original fuera del lector</strong>. Los pasos siguientes se hacen únicamente en la tarjeta nueva.</p>
+          </li>
+          <li>
+            <h3 id="downloadStep" tabindex="-1">Confirma el modelo y descarga los archivos</h3>
+            <p>Comprueba la etiqueta de la consola y, si es una SF3000 HD, si tiene salida HDMI. Compara esa información con la <a href="https://github.com/tzubertowski/TreeFrogUI/blob/main/install.md" target="_blank" rel="noopener noreferrer">guía del desarrollador</a>. Una base identifica el software y no garantiza que el perfil sea el de tu placa.</p>
+            <p id="baseHelp"></p>
+            <div class="links" id="guideDownload"></div>
+            <p>Descarga también <a href="https://github.com/tzubertowski/TreeFrogUI/releases/download/v2.0.0_g/TreeFrogUI_v2.0.0_g.zip" target="_blank" rel="noopener noreferrer"><strong>TreeFrogUI_v2.0.0_g.zip</strong></a> desde la <a href="https://github.com/tzubertowski/TreeFrogUI/releases/tag/v2.0.0_g" target="_blank" rel="noopener noreferrer">publicación de TreeFrogUI</a>. Elige el paquete completo para una instalación nueva. Descarta <code>update.zip</code> y los archivos de código fuente.</p>
+            <p>Descarga e instala <a href="https://www.7-zip.org/" target="_blank" rel="noopener noreferrer">7-Zip</a>, un programa gratuito para descomprimir archivos. En el PC, haz clic derecho en cada descarga. En Windows 11 elige <strong>Mostrar más opciones → 7-Zip → Extraer en…</strong>. Si ya ves 7-Zip, entra directamente en su menú.</p>
+            <p>Extrae cada archivo en su propia carpeta. Debes tener una carpeta para la base y otra para TreeFrogUI. Si aparece algún error, detente y comprueba la descarga.</p>
+            <div class="links"><button type="button" class="small" id="showChecksum">Comprobar una descarga</button></div>
+          </li>
+          <li>
+            <h3>Prepara solo la microSD nueva</h3>
+            <p>Desconecta los demás discos USB. Inserta la tarjeta nueva y apunta su letra y capacidad en «Este equipo».</p>
+            <p class="danger"><strong>El formateo borra toda la unidad seleccionada.</strong> Confirma la letra y la capacidad antes de aceptar. Si tienes dudas, cancela. Elige solo uno de los dos métodos siguientes.</p>
+            <h4>Desde el Explorador de Windows</h4>
+            <p>En «Este equipo», haz clic derecho sobre la microSD nueva y elige <strong>Formatear…</strong>. Escoge <strong>FAT32</strong> en «Sistema de archivos» y <strong>32 KB (32768 bytes)</strong> en «Tamaño de unidad de asignación».</p>
+            <p>Si aparecen ambos ajustes, comprueba la unidad de nuevo, pulsa <strong>Iniciar</strong> y acepta el borrado. Espera al aviso de fin y pasa al paso 4. Si falta algún ajuste, <strong>cancela</strong> y utiliza Rufus. Evita exFAT y NTFS.</p>
+            <h4>Con Rufus si Windows no ofrece esos ajustes</h4>
+            <p>Abre <a href="https://rufus.ie/es/" target="_blank" rel="noopener noreferrer">Rufus para Windows</a>. En <strong>Dispositivo</strong> selecciona la microSD nueva y configura los siguientes valores.</p>
+            <div class="settings">
+              <div><strong>Elección de arranque</strong><span>No auto-ejecutable (no autoarrancable, <span lang="en">Non bootable</span>)</span></div>
+              <div><strong>Esquema de partición</strong><span>MBR</span></div>
+              <div><strong>Sistema de archivos</strong><span>FAT32 o Large FAT32</span></div>
+              <div><strong>Tamaño del clúster</strong><span>32 KB (32768 bytes)</span></div>
+            </div>
+            <p>No cargues una ISO ni los comprimidos en Rufus. Si no aparecen estos ajustes, cancela. Cuando hayas verificado la letra y la capacidad, pulsa <strong>Empezar</strong>, acepta el borrado de la tarjeta nueva, espera a que termine y cierra Rufus.</p>
+          </li>
+          <li>
+            <h3>Copia primero la base de sistema</h3>
+            <p>Abre dos ventanas del Explorador. En la primera, haz doble clic en la unidad de la tarjeta nueva. Ese primer nivel es la <strong>raíz</strong>. En la segunda, abre la carpeta que extrajiste del <code>.7z</code>.</p>
+            <p>Si ves una única carpeta con el nombre de la descarga, ábrela. A veces hay otra <strong>carpeta contenedora</strong> dentro. Sigue entrando hasta ver <code>cubegm</code> y <code>rootfs</code> juntas. Selecciona <strong>todo el contenido de ese nivel</strong> y cópialo a la primera ventana.</p>
+            <p>Si la tarjeta es <code>E:\</code>, deberías ver <code>E:\cubegm\</code> y <code>E:\rootfs\</code> al abrirla. Si encuentras, por ejemplo, <code>E:\SF3500_sdcard\cubegm\</code>, hay una carpeta de más. Mueve el contenido de esa carpeta a la raíz de la tarjeta nueva y vuelve a comprobarlo.</p>
+            <p>No mezcles bases ni copies el sistema que venía preinstalado en la tarjeta de fábrica. Si faltan esas carpetas, revisa el modelo y la extracción antes de continuar.</p>
+          </li>
+          <li>
+            <h3>Añade TreeFrogUI v2.0.0_g</h3>
+            <p>En el ZIP ya extraído, abre la carpeta <code>release</code>. Copia a la raíz de la microSD <strong>estas cuatro carpetas juntas</strong>.</p>
+            <div class="folders"><code>cubegm/</code><code>frogui/</code><code>roms/</code><code>MD/</code></div>
+            <p>Combina las carpetas y acepta reemplazar los archivos coincidentes en la tarjeta nueva. No elimines el <code>cubegm</code> de la base ni copies la carpeta <code>release</code> como contenedor. <code>MD</code> debe quedar al lado de <code>roms</code>.</p>
+          </li>
+          <li>
+            <h3>Aplica un único perfil de arranque</h3>
+            <p id="profileHelp"></p>
+            <details class="profiles" id="profiles">
+              <summary>Ver los perfiles por modelo</summary>
+              <div class="settings" id="profileTable"></div>
+              <p>Las R36SX v3.0 se preparan como la v2.7 según pruebas comunicadas por usuarios. Para R36HD sigue la <a href="https://github.com/tzubertowski/TreeFrogUI/blob/main/install.md#r36sx-clones-r36hd-etc" target="_blank" rel="noopener noreferrer">instrucción específica del desarrollador</a>.</p>
+              <p>La SF3000 Pro (ANS16) queda fuera de esta instalación.</p>
+            </details>
+            <p>Abre la carpeta del perfil confirmado dentro de <code>release/install_first/</code>. Copia <strong>su contenido</strong> a la raíz, combina <code>cubegm</code> y acepta el reemplazo. No copies la carpeta <code>install_first</code> entera ni varios perfiles.</p>
+            <p>Comprueba que existen <code>cubegm/zhijack.sh</code>, <code>cubegm/cores/libemu_md.so</code>, <code>cubegm/cores/frogui_libretro.so</code> y <code>MD/dummy.md</code>.</p>
+          </li>
+          <li>
+            <h3>Prueba el arranque de TreeFrogUI</h3>
+            <p>Cuando termine la copia, expulsa la microSD de forma segura, insértala con la consola apagada y enciéndela. El sistema puede mostrar brevemente el menú de fábrica antes de abrir TreeFrogUI. Comprueba imagen, sonido y respuesta de los botones.</p>
+            <p>Si se queda en el logotipo o falla algún control, detente aquí. Antes de extraer la tarjeta, apaga la consola.</p>
+          </li>
+          <li>
+            <h3>Añade TreeFrogLNR si ya tienes el parche</h3>
+            <p>El parche de prueba no se distribuye en esta página. Si ya tienes un paquete LNR compatible con esta versión y tu consola, vuelve a conectar la tarjeta nueva al PC. Guarda primero una copia de la instalación que acaba de funcionar.</p>
+            <p>Extrae el parche en el PC y abre <code>01_INSTALAR</code>. Copia las carpetas <code>cubegm</code> y <code>frogui</code> que contiene a la raíz de la tarjeta nueva y acepta combinar y reemplazar. Deja en el PC las carpetas de restauración y referencia. Si recibes una distribución completa de TreeFrogLNR, sigue sus propias instrucciones.</p>
+            <p>Expulsa la tarjeta, arranca otra vez y comprueba la versión del menú en Ajustes o con este detector. Si todavía no tienes el parche, puedes usar TreeFrogUI.</p>
+          </li>
+          <li>
+            <h3>Recupera juegos, BIOS y partidas</h3>
+            <p>Con la consola apagada, devuelve la tarjeta nueva al PC. Desde tu respaldo, copia primero un juego propio a la subcarpeta adecuada, por ejemplo <code>roms/gba/</code> o <code>roms/32x/</code>. Si hace falta una BIOS, consulta la <a href="https://github.com/tzubertowski/TreeFrogUI/blob/v2.0.0_g/README.md#bios-files-required" target="_blank" rel="noopener noreferrer">lista por sistema</a>. Muchas BIOS van en <code>cubegm/bios/</code>.</p>
+            <p>Las partidas dependen del emulador. En PicoArch, una ROM situada en <code>roms/gba/</code> suele tener su partida <code>.sav</code> y los estados <code>.st0</code> a <code>.st7</code> o <code>.st9</code> en <code>picoarch/gba/</code>. Copia solo los guardados compatibles, sin reemplazar archivos nuevos por otros antiguos. Revisa la <a href="https://github.com/tzubertowski/TreeFrogUI/blob/v2.0.0_g/docs/cores/save-files.md" target="_blank" rel="noopener noreferrer">guía de partidas</a> y conserva los nombres de los juegos. No vuelques sobre la tarjeta nueva las carpetas de sistema del respaldo.</p>
+            <p>Prueba a abrir el juego, guardar, salir y volver a cargar la partida. Después incorpora el resto de la biblioteca. Conserva la tarjeta original como vía de recuperación.</p>
+          </li>
+        </ol>
+      </div>
+      <aside class="support">
+        <h3>¿Tienes dudas o no arranca?</h3>
+        <p>Con la consola apagada, vuelve a la tarjeta original. En la nueva revisa el formato, la carpeta raíz, la base y el perfil. Si necesitas ayuda, indica el modelo de la etiqueta, si tiene HDMI y en qué paso falla. Puedes copiar el texto de «Ver informe» tras revisarlo. No adjuntes juegos, BIOS ni datos personales.</p>
+        <div class="links">
+          <a href="https://github.com/PaPer-DJ/TreeFrogLNR" target="_blank" rel="noopener noreferrer">Proyecto TreeFrogLNR</a>
+          <a href="https://github.com/tzubertowski/TreeFrogUI/issues" target="_blank" rel="noopener noreferrer">Soporte de TreeFrogUI</a>
+          <a href="https://github.com/tzubertowski/TreeFrogUI/issues/101" target="_blank" rel="noopener noreferrer">Compatibilidad de la SF3500</a>
+        </div>
+      </aside>
+    </div>
+  </details>
+</section>
+<details class="box" id="refs">
+  <summary>14 bases de sistema y sus enlaces de descarga</summary>
+  <p>Son referencias de software. Confirma la revisión física y el perfil antes de instalar. Descarga una sola base para una tarjeta nueva de pruebas.</p>
+  <p class="muted">Los archivos de referencia de la SF3500 son copias de fábrica. El paquete Clean Stock de 59,1 MiB no se ofrece aquí. La SF3000 Pro se incluye solo para identificación.</p>
+  <div id="catalogue"></div>
+</details>
+<details class="box" id="checksum">
+  <summary>Comprobar una descarga .7z o .zip</summary>
+  <p>Selecciona un archivo descargado para comprobar su SHA-256 en tu equipo. Se reconocen las bases del catálogo y el ZIP completo de TreeFrogUI v2.0.0_g. Para analizar una tarjeta usa «Seleccionar microSD».</p>
+  <label class="file">Elegir archivo comprimido<input id="check" type="file" accept=".zip,.7z" aria-label="Elegir archivo comprimido"></label>
+  <p id="sha" role="status"></p>
+  <button class="small back" id="backToGuide" hidden>Volver a la guía</button>
+</details>
+<details class="box">
+  <summary>Ayuda y compatibilidad</summary>
+  <p>Usa Chrome o Edge de escritorio. Permite la lectura de la carpeta que elijas. Si el navegador bloquea la raíz de la unidad, abre una copia local ya extraída o utiliza el detector para Windows si lo tienes. El análisis local funciona sin Internet. Las descargas y las páginas de ayuda necesitan conexión.</p>
+  <p>Una coincidencia indica que las firmas del sistema coinciden con la referencia. Una coincidencia parcial significa que hay archivos ausentes, adicionales o modificados. Los perfiles de arranque y el núcleo se analizan de forma independiente.</p>
+  <p>Se reconocen los ocho perfiles de TreeFrogUI v2.0.0_g y los núcleos de esa versión y de TreeFrogLNR beta.1 y beta.2. Un perfil o núcleo posterior puede figurar sin identificar.</p>
+  <div class="links"><a href="https://github.com/tzubertowski/TreeFrogUI/releases/tag/v2.0.0_g" target="_blank" rel="noopener noreferrer">TreeFrogUI v2.0.0_g</a><a href="https://github.com/tzubertowski/TreeFrogUI/blob/main/install.md" target="_blank" rel="noopener noreferrer">Guía de instalación original</a></div>
+</details>
+<footer><span>TreeFrogLNR · v1.0.2 · 28/12/2026</span><a href="https://github.com/Q-ta-s/q-ta-s.github.io/releases" target="_blank" rel="noopener noreferrer">Q-ta-s</a><a href="https://github.com/tzubertowski/H.OS_stock_backup/releases" target="_blank" rel="noopener noreferrer">H.OS</a></footer>
+</main>
+<script>
+'use strict';
+// Known signatures and public stock archives. This single HTML file also works offline.
+const data="F|cubegm/dtb.bin|rootfs/usr/bin/cubevol|cubegm/rkgame|cubegm/driver.so|cubegm/AcXtrnal|bin/gmenu2x|bin/ifconfig|bin/zkupgrade.bin|cubegm/cores/frogui_libretro.so|cubegm/zhijack.sh|cubegm/cores/libemu_md.so\n"+
+"B|sf3500|SF3500|Estándar|sf3500|https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3500|33226:530499AC|268640:55D2CE58|1178316:D6A44AD5|98216:5895F1B2|-|-|-|-\n"+
+"B|sf3500a|SF3500 v1.1|2.ª generación|sf3500|https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3500_1|33417:7ECACEF4|268640:55D2CE58|1178620:7D51811E|98232:FA71062D|650:0E873BF8|-|-|-\n"+
+"B|sf3500b|SF3500 v1.1 b|3.ª generación · v2|sf3500|https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3500_2|33417:7ECACEF4|270024:C34B09C2|1178620:7D51811E|98232:FA71062D|650:F5EE6BAE|-|-|-\n"+
+"B|sf3000hd|SF3000 HD|Con HDMI · Base original|sf3000hd|https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3000_hd|33038:102439AE|268640:55D2CE58|1181848:3DDC772E|98216:5895F1B2|-|-|-|-\n"+
+"B|sf3000hd1|SF3000 HD v1.1|Con HDMI · 3.ª generación|sf3000hd|https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3000_hd_1|35060:03A0782C|268640:55D2CE58|1181860:157BA5A1|98232:FA71062D|650:EF58EA71|-|-|-\n"+
+"B|sf3000no|SF3000 HD sin HDMI|SF3000 v2 · 2.ª generación|sf3000hd_nohdmi|https://github.com/tzubertowski/H.OS_stock_backup/releases/tag/stock-backups-v1|32338:78D2A9E3|243716:8F91EC1E|1177772:41574ECE|98216:5895F1B2|-|-|-|-\n"+
+"B|sf3000|SF3000|2.ª generación|sf3000|https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3000|29746:D94592AC|753984:C1D7790A|1177772:69C71E7D|97856:FB5B05DE|-|-|-|-\n"+
+"B|sf3000a|SF3000 v1.1|3.ª generación|sf3000|https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3000_1|35060:03A0782C|269992:1D5C0F9F|1181860:157BA5A1|98232:FA71062D|650:7C4FE0AB|-|-|-\n"+
+"B|sf3100|SF3100|Base estándar|sf3100|https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3100|33417:7ECACEF4|269992:1D5C0F9F|1178652:29A3276D|98232:FA71062D|650:137F5A95|-|-|-\n"+
+"B|gb350|GB350|Base estándar|gb350|https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/gb350|32898:4CCC577B|267224:AB5E0170|1178732:9A1BD663|98348:6063E77E|-|-|-|-\n"+
+"B|r36sx26|R36SX v2.6|Base que también usa la R36HD|r36sx|https://github.com/tzubertowski/H.OS_stock_backup/releases/tag/stock-backups-v1|33137:8B601EAA|268544:26BF2C97|1178732:9A1BD663|98216:5895F1B2|-|-|-|-\n"+
+"B|r36sx27|R36SX v2.7|También se usa en R36SX v3.0|r36sx|https://github.com/tzubertowski/H.OS_stock_backup/releases/tag/stock-backups-v1|33251:F2C75F49|269992:1D5C0F9F|6208380:83CE420B|98232:E9F1AC78|650:B2309246|-|-|-\n"+
+"B|r36hd|R36HD|Sistema de fábrica|r36hd|https://github.com/tzubertowski/H.OS_stock_backup/releases/tag/stock-backups-v1|33251:F2C75F49|269992:1D5C0F9F|6208380:AC82CCED|98232:E9F1AC78|650:EA0D3A73|-|-|-\n"+
+"B|pro|SF3000 Pro|ANS16 · Solo identificación|-|https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3000_pro|-|-|-|-|-|1039488:54694D32|53680:4A6143DB|60604:472F4129\n"+
+"O|1465988:48BE8DEC\n"+
+"O|1465988:F33928C4\n"+
+"P|sf3500|SF3500|15442:24BF6DFA\n"+
+"P|sf3000hd|SF3000 HD · HDMI|15448:10890E73\n"+
+"P|sf3000hd_nohdmi|SF3000 HD sin HDMI|15310:3F1C1DD1\n"+
+"P|sf3000|SF3000|15284:5E9A6835\n"+
+"P|sf3100|SF3100|15402:BBFEBAE1\n"+
+"P|gb350|GB350|15394:9113725E\n"+
+"P|r36hd|R36HD|16589:6EEDC161\n"+
+"P|r36sx|R36SX|16709:72B13FBE\n"+
+"L|6232:AD3A5FC1\n"+
+"M|TreeFrogUI v2.0.0_g|1416100:CD962A1D\n"+
+"M|TreeFrogLNR beta.1|1424308:4404551B\n"+
+"M|TreeFrogLNR beta.2|1485940:47C71CBD\n"+
+"";
+const archives={
+  "sf3500": [
+    {
+      "file": "SF3500_sdcard.7z",
+      "sha": "2090c4050c0c1ad993f20097fff78a270a94b533b27c0261f4157539e1695d1f",
+      "size": 219286222,
+      "url": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/download/sf3500/SF3500_sdcard.7z",
+      "link": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3500"
+    },
+    {
+      "file": "SF3500_stock.7z",
+      "sha": "2090c4050c0c1ad993f20097fff78a270a94b533b27c0261f4157539e1695d1f",
+      "size": 219286222,
+      "url": "https://github.com/tzubertowski/H.OS_stock_backup/releases/download/stock-backups-v1/SF3500_stock.7z",
+      "link": "https://github.com/tzubertowski/H.OS_stock_backup/releases/tag/stock-backups-v1"
+    }
+  ],
+  "sf3500a": [
+    {
+      "file": "SF3500_sdcard_v1.1.7z",
+      "sha": "af18348db138df9294b12c13e2c3344d3ce5155311708620b8158f81c1ff651e",
+      "size": 220258564,
+      "url": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/download/sf3500_1/SF3500_sdcard_v1.1.7z",
+      "link": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3500_1"
+    }
+  ],
+  "sf3500b": [
+    {
+      "file": "SF3500_sdcard_v1.1_b.7z",
+      "sha": "375c633bc18b11b082318ef3381c6e6552d214a91fdbc8cc073e5a3c6bb714e1",
+      "size": 152730964,
+      "url": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/download/sf3500_2/SF3500_sdcard_v1.1_b.7z",
+      "link": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3500_2"
+    }
+  ],
+  "sf3000hd": [
+    {
+      "file": "SF3000_HD_sdcard.7z",
+      "sha": "f55a1c1cd5e500425549fa41f9305925f4a8c8602c8abf2e94cae9eb66a40030",
+      "size": 221052019,
+      "url": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/download/sf3000_hd/SF3000_HD_sdcard.7z",
+      "link": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3000_hd"
+    }
+  ],
+  "sf3000hd1": [
+    {
+      "file": "SF3000_HD_sdcard_v1.1.7z",
+      "sha": "c11355568ac3c3b5b9baa4b4c52252d25430812a61512145658483178987e33d",
+      "size": 158128835,
+      "url": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/download/sf3000_hd_1/SF3000_HD_sdcard_v1.1.7z",
+      "link": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3000_hd_1"
+    },
+    {
+      "file": "SF3000_HD_stock.7z",
+      "sha": "c11355568ac3c3b5b9baa4b4c52252d25430812a61512145658483178987e33d",
+      "size": 158128835,
+      "url": "https://github.com/tzubertowski/H.OS_stock_backup/releases/download/stock-backups-v1/SF3000_HD_stock.7z",
+      "link": "https://github.com/tzubertowski/H.OS_stock_backup/releases/tag/stock-backups-v1"
+    }
+  ],
+  "sf3000no": [
+    {
+      "file": "SF3000HD_without_HDMI_stock.7z",
+      "sha": "c257e908644042755f7bcd0b190ad10f79b099a456e7e4c5ff97813a2e094e06",
+      "size": 159852206,
+      "url": "https://github.com/tzubertowski/H.OS_stock_backup/releases/download/stock-backups-v1/SF3000HD_without_HDMI_stock.7z",
+      "link": "https://github.com/tzubertowski/H.OS_stock_backup/releases/tag/stock-backups-v1"
+    },
+    {
+      "file": "SF3000_sdcard_20241129.7z",
+      "sha": "4a24fdc8cf7eefdb176018ec9ce8d4d97e150353145ed122e25ebca15de26c7a",
+      "size": 220781100,
+      "url": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/download/sf3000b/SF3000_sdcard_20241129.7z",
+      "link": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3000b"
+    }
+  ],
+  "sf3000": [
+    {
+      "file": "SF3000_sdcard.7z",
+      "sha": "b96ede515d0db3406675af0858de197a55be4ae9de868201cf521812145c054b",
+      "size": 220799596,
+      "url": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/download/sf3000/SF3000_sdcard.7z",
+      "link": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3000"
+    },
+    {
+      "file": "SF3000_stock.7z",
+      "sha": "b96ede515d0db3406675af0858de197a55be4ae9de868201cf521812145c054b",
+      "size": 220799596,
+      "url": "https://github.com/tzubertowski/H.OS_stock_backup/releases/download/stock-backups-v1/SF3000_stock.7z",
+      "link": "https://github.com/tzubertowski/H.OS_stock_backup/releases/tag/stock-backups-v1"
+    }
+  ],
+  "sf3000a": [
+    {
+      "file": "SF3000_sdcard_v1.1.7z",
+      "sha": "56c20c5a3fdba3345cfe403e6684f6415f4537f3e33be3653af60f636311d628",
+      "size": 157984091,
+      "url": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/download/sf3000_1/SF3000_sdcard_v1.1.7z",
+      "link": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3000_1"
+    }
+  ],
+  "sf3100": [
+    {
+      "file": "SF3100_sdcard.7z",
+      "sha": "d374ff41e2518716154c63ee8ff5f44d0965a9515f2fed3f650cd3b825c2df99",
+      "size": 152765643,
+      "url": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/download/sf3100/SF3100_sdcard.7z",
+      "link": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3100"
+    },
+    {
+      "file": "SF3100_stock.7z",
+      "sha": "625825d9a7fd95ed43bad9197725d0b297d5884cf409553c1c39b114682c7a2f",
+      "size": 160932488,
+      "url": "https://github.com/tzubertowski/H.OS_stock_backup/releases/download/stock-backups-v1/SF3100_stock.7z",
+      "link": "https://github.com/tzubertowski/H.OS_stock_backup/releases/tag/stock-backups-v1"
+    }
+  ],
+  "gb350": [
+    {
+      "file": "GB350.7z",
+      "sha": "e4604afaab78427c94f3b476e66c35c5bae5fa16d417d6724a11557a89910c23",
+      "size": 212643635,
+      "url": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/download/gb350/GB350.7z",
+      "link": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/gb350"
+    },
+    {
+      "file": "GB350_stock.7z",
+      "sha": "1e1f5dd41786c7c266076d8adadd6868c93b4e895b13bc81adf59bcb0bc23c8a",
+      "size": 220812628,
+      "url": "https://github.com/tzubertowski/H.OS_stock_backup/releases/download/stock-backups-v1/GB350_stock.7z",
+      "link": "https://github.com/tzubertowski/H.OS_stock_backup/releases/tag/stock-backups-v1"
+    }
+  ],
+  "r36sx26": [
+    {
+      "file": "R36SX_v2.6_stock.7z",
+      "sha": "c6b6bc8a88464f68135241c99a759f4a8dd6f0c4e38c8f6a2d10cf11dd2ddead",
+      "size": 103271752,
+      "url": "https://github.com/tzubertowski/H.OS_stock_backup/releases/download/stock-backups-v1/R36SX_v2.6_stock.7z",
+      "link": "https://github.com/tzubertowski/H.OS_stock_backup/releases/tag/stock-backups-v1"
+    }
+  ],
+  "r36sx27": [
+    {
+      "file": "R36SX_v2.7_stock.7z",
+      "sha": "9c08e2af8f7e673ad537066dbef2b8f11b8cf2468cf1ca9d468766237f30f1ba",
+      "size": 151974438,
+      "url": "https://github.com/tzubertowski/H.OS_stock_backup/releases/download/stock-backups-v1/R36SX_v2.7_stock.7z",
+      "link": "https://github.com/tzubertowski/H.OS_stock_backup/releases/tag/stock-backups-v1"
+    }
+  ],
+  "r36hd": [
+    {
+      "file": "R36HD_stock.7z",
+      "sha": "dbaa70354f03bb224c857c55f9c694c042138bd3e3c9758aa95ab3916b6555e6",
+      "size": 207717247,
+      "url": "https://github.com/tzubertowski/H.OS_stock_backup/releases/download/stock-backups-v1/R36HD_stock.7z",
+      "link": "https://github.com/tzubertowski/H.OS_stock_backup/releases/tag/stock-backups-v1"
+    }
+  ],
+  "pro": [
+    {
+      "file": "SF3000_Pro_sdcard.7z",
+      "sha": "12f388fab90d3e54022a993db393dbde5e32cffe3bc0946d013d79b4c523df4a",
+      "size": 94014052,
+      "url": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/download/sf3000_pro/SF3000_Pro_sdcard.7z",
+      "link": "https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3000_pro"
+    }
+  ]
+};
+const by=id=>document.getElementById(id);
+const set=(id,x)=>{by(id).textContent=x};
+const paths=[],bases=[],profiles=new Map(),menus=new Map(),old=new Set();let launcher;
+for(const line of data.trim().split(/\r?\n/)){
+ const [type,...v]=line.split('|');
+ if(type==='F')paths.push(...v);
+ if(type==='B')bases.push({id:v[0],name:v[1],info:v[2],boot:v[3],source:v[4],keys:v.slice(5)});
+ if(type==='P')profiles.set(v[2],{id:v[0],name:v[1]});
+ if(type==='M')menus.set(v[1],v[0]);
+ if(type==='O')old.add(v[0]);
+ if(type==='L')launcher=v[0];
+}
+function append(p,tag,txt,cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=txt;p.appendChild(e);return e}
+function link(p,url,text){let a=append(p,'a',text);a.href=url;a.rel='noopener noreferrer';a.target='_blank';return a}
+const successMessage='Se ha identificado el sistema y la versión instalada. Una misma base puede arrancar en diferentes placas.';
+const byBase=id=>bases.find(b=>b.id===id);
+const installProfile=b=>b?.id==='r36hd'?'r36sx':b?.boot;
+const sizeLabel=a=>(a.size/1048576).toFixed(1).replace('.',',')+' MiB';
+const guideProfiles=[
+ ['SF3500 · estándar, v1.1 y v1.1 b','sf3500'],
+ ['SF3000','sf3000'],
+ ['SF3000 HD con HDMI','sf3000hd'],
+ ['SF3000 HD sin HDMI','sf3000hd_nohdmi'],
+ ['SF3100','sf3100'],
+ ['GB350','gb350'],
+ ['R36SX v2.6, v2.7 o v3.0','r36sx'],
+ ['R36HD · caso especial','r36sx']
+];
+for(const [name,id] of guideProfiles){
+ const row=append(by('profileTable'),'div','');
+ append(row,'strong',name);
+ append(row,'code','install_first/'+id+'/');
+}
+function openSection(id,focusId){
+ const section=by(id);
+ section.open=true;
+ const target=focusId?by(focusId):section.querySelector('summary');
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:focusId?'center':'start'});
+}
+function showReference(b){
+ if(!b){openSection('refs');return}
+ for(const card of document.querySelectorAll('article.focus'))card.classList.remove('focus');
+ by('b-'+b.id).classList.add('focus');
+ openSection('refs','b-'+b.id);
+}
+function backToGuide(){
+ openSection('instalacion',by('steps').hidden?null:'downloadStep');
+}
+by('backToGuide').onclick=backToGuide;
+function downloadButton(parent,b){
+ const go=append(parent,'button','Ir a la descarga del software base','primary');
+ go.type='button';
+ go.setAttribute('aria-controls','refs');
+ go.onclick=()=>showReference(b);
+}
+for(const b of bases){
+ const file=archives[b.id][0];
+ const option=append(by('system'),'option',b.name);
+ option.value=b.id;
+ const card=append(by('catalogue'),'article','');
+ card.id='b-'+b.id;
+ card.tabIndex=-1;
+ card.setAttribute('aria-labelledby','title-'+b.id);
+ append(card,'div','Referencia seleccionada','state');
+ append(card,'h3',b.name).id='title-'+b.id;
+ append(card,'p',b.info);
+ if(b.id==='pro')append(card,'p','Solo para recuperar el sistema original. No apliques TreeFrogUI ni el parche LNR a esta base.');
+ const ls=append(card,'div','','links');
+ const direct=link(ls,file.url,'Descargar .7z · '+sizeLabel(file));
+ direct.className='download';
+ append(direct,'span',file.file);
+ link(ls,b.source,'Publicación ↗');
+ const back=append(card,'button','Ir a las instrucciones de instalación','small back');
+ back.onclick=backToGuide;
+ const dt=append(card,'details','');
+ append(dt,'summary',archives[b.id].length>1?'Otras copias y SHA-256':'Archivo y SHA-256');
+ for(const a of archives[b.id]){
+   const p=append(dt,'p','');
+   link(p,a.url,a.file+' · '+sizeLabel(a));
+   append(dt,'code',a.sha);
+ }
+}
+const lut=Array.from({length:256},(_,c)=>{for(let j=0;j<8;j++)c=c&1?(0xedb88320^(c>>>1)):(c>>>1);return c>>>0});
+function key(buf){const data=new Uint8Array(buf);let c=0xffffffff;
+ for(let i=0;i<data.length;i++)c=lut[(c^data[i])&255]^(c>>>8);
+ return data.length+':'+((c^0xffffffff)>>>0).toString(16).padStart(8,'0').toUpperCase()}
+async function read(dir,path){
+ try{
+  const frags=path.split('/'),name=frags.pop();let file;
+  if(dir.getFileHandle){
+    for(const s of frags)dir=await dir.getDirectoryHandle(s,{create:false});
+    file=await (await dir.getFileHandle(name,{create:false})).getFile();
+  } else {
+    for(const s of frags)dir=await new Promise((ok,fail)=>dir.getDirectory(s,{create:false},ok,fail));
+    const ent=await new Promise((ok,fail)=>dir.getFile(name,{create:false},ok,fail));
+    file=await new Promise((ok,fail)=>ent.file(ok,fail));
+  }
+  if(file.size>8*1024*1024)return 'Supera el límite';
+  return key(await file.arrayBuffer());
+ }catch(e){return e.name==='NotFoundError'?'-':'No se pudo leer'}
+}
+function describe(s){return s==='-'?'No encontrado':s.includes(':')?'Sin identificar':s}
+function analyse(k) {
+ const seen=k.slice(0,8).map((s,i)=>s==='-'?-1:i).filter(i=>i>=0);
+ const known=seen.filter(i=>bases.some(b=>b.keys[i]===k[i]));
+ const candidates=bases.filter(b=>known.every(i=>b.keys[i]===k[i]));
+ let u=menus.get(k[8])||describe(k[8]),p=profiles.get(k[9])?.name||describe(k[9]),l=k[10]===launcher?'TreeFrogUI':old.has(k[10])?'Original H.OS':describe(k[10]);
+ if(old.has(k[10])&&k[8]==='-'&&k[9]==='-'){u='Sin núcleo TreeFrog';p='Sin perfil TreeFrog'}
+ let state,base,detail,match=null,notes=[],complete=false,conflict=false;
+ if(!seen.length){state='Sin base';base='Faltan archivos del sistema';detail='Selecciona la raíz de la tarjeta o una copia ya extraída.';notes.push('Comprueba que cubegm y rootfs estén directamente en la carpeta elegida.')}
+ else if(!candidates.length){state='Revisar';base='Referencias incompatibles';detail='Los archivos pertenecen a distintas bases conocidas.';notes.push('Conserva la tarjeta actual. Revisa las coincidencias en el informe.')}
+ else if(known.length<2){state='Sin confirmar';base='Base sin identificar';detail=known.length?'Una sola coincidencia es insuficiente.':'Ninguna firma conocida del sistema.';notes.push('Comprueba la conexión y los permisos de lectura. Puede ser una copia incompleta o distinta.')}
+ else if(candidates.length>1){state='Ambigua';base='Varias bases posibles';detail='Estas versiones comparten las huellas leídas.';notes.push(candidates.map(b=>b.name).join(' / '))}
+ else{
+    match=candidates[0];base=match.name;
+    const full=match.keys.every((s,i)=>k[i]===s);
+    complete=full;
+    state=full?'Coincidencia':'Parcial';
+    detail=match.info+' · '+known.length+' de '+match.keys.filter(x=>x!=='-').length+' firmas';
+    if(!full)notes.push('Resultado orientativo. Hay archivos ausentes, distintos o adicionales. Revisa el informe.');
+    if(match.id==='pro')notes.push('Esta base utiliza otro sistema. Identificarla no implica compatibilidad con TreeFrogUI.');
+    if(match.id==='r36hd'&&profiles.get(k[9])?.id==='r36sx'){
+       notes.push('Perfil de arranque R36SX documentado para la base R36HD.');
+    }else if(profiles.has(k[9])&&match.boot!=='-'&&match.boot!==profiles.get(k[9]).id){
+       conflict=!(match.id==='r36sx26'&&profiles.get(k[9]).id==='r36hd');
+       if(match.id==='r36sx26'&&profiles.get(k[9]).id==='r36hd')notes.push('Combinación documentada para R36HD con la base R36SX v2.6.');
+       else notes.push('El perfil de arranque y la base pertenecen a modelos distintos. Verifica la combinación.');
+       if(full)state='Coincidencia con aviso';
+    }
+ }
+ if((menus.has(k[8])||profiles.has(k[9])||k[10]===launcher)&&(!menus.has(k[8])||!profiles.has(k[9])||k[10]!==launcher)){
+    if(state==='Coincidencia')state='Coincidencia con aviso';
+    notes.push('Revisa el menú, el perfil y el lanzador en el informe.');
+ }
+ const note=complete?successMessage:notes.join(' '),advice=complete?notes.join(' '):'';
+ const report=['TreeFrogLNR · Detector de microSD v1.0.2 · 28/12/2026','',state+' · '+base,detail,note,...(advice?[advice]:[]),'','Menú      '+u,'Perfil    '+p,'Lanzador  '+l,'','ARCHIVOS DEL SISTEMA   /   Tamaño en bytes y CRC32'];
+ k.forEach((s,i)=>{
+    if(i===8)report.push('','MENÚ Y ARRANQUE');
+    if(i>=5 && i<=7 && s==='-' && match?.id!=='pro')return;
+    report.push(paths[i].padEnd(35)+(s.includes(':')?s.replace(':',' B   '):describe(s)));
+    if(i<8&&s.includes(':'))report.push('  '+(bases.filter(b=>b.keys[i]===s).map(b=>b.name).join(' / ')||'Sin coincidencia'));
+ });
+ if(complete){
+   report.push('','Software base de referencia',match.source);
+   for(const asset of archives[match.id])report.push(asset.file+' · '+sizeLabel(asset),asset.url,'SHA-256 · '+asset.sha);
+ }
+ report.push('','La identificación se refiere al software de la tarjeta. No certifica la revisión física ni el arranque en la consola.');
+ return {state,base,detail,match,complete,conflict,note,advice,ui:u,profile:p,launch:l,report:report.join('\n')};
+}
+/* Manual deep links fill only the guide. Never simulate an analysis. */
+function guide(b,report=null){
+ const read=!!report?.report;
+ const unresolved=read&&!report.complete;
+ const pro=b?.id==='pro';
+ const blocked=unresolved||pro||!!report?.conflict;
+ const context=by('context');
+ context.replaceChildren();
+ context.classList.toggle('warning',blocked);
+ by('manual').hidden=read||report?.state==='Análisis';
+ by('system').value=b?.id||'';
+ by('steps').hidden=blocked||report?.state==='Análisis';
+ set('guideDownload','');
+ set('profileHelp','');
+ set('baseHelp','');
+ by('profiles').open=false;
+ for(const row of by('profileTable').children)row.classList.remove('picked');
+ if(report?.state==='Análisis'){
+   append(context,'p','Espera a que termine el análisis.');
+   return;
+ }
+ if(b){
+   const label=read?'Base detectada':'Referencia elegida manualmente';
+   append(context,'strong',label+' · '+b.name);
+   if(!read)append(context,'p','Esta selección adapta las instrucciones. Para analizar los archivos, pulsa «Seleccionar microSD».');
+ }
+ if(pro){
+   append(context,'p','La SF3000 Pro (ANS16) usa otro sistema. Esta guía de TreeFrogUI y TreeFrogLNR no es aplicable. Conserva tu tarjeta original y no instales el parche ni un perfil de otro modelo.');
+   return;
+ }
+ if(unresolved||report?.conflict){
+   append(context,'strong',unresolved?'Falta confirmar la base':'Comprueba el modelo antes de elegir un perfil');
+   append(context,'p',unresolved?'No formatees ni mezcles archivos. Selecciona la raíz de la tarjeta que arranca, comprueba los permisos y repite el análisis. Si hay varias versiones posibles, no elijas una por aproximación.':'El perfil leído y la base de sistema no forman la combinación habitual. Una misma base puede funcionar en placas distintas. No cambies la combinación que ya arranca sin confirmarla.');
+   append(context,'p','Revisa «Ver informe», la etiqueta, la revisión de la consola y la presencia de salida HDMI. Si aún tienes dudas, guarda la original y pide ayuda antes de instalar.');
+   link(append(context,'p',''),'https://github.com/tzubertowski/TreeFrogUI/blob/main/install.md','Comprobar el modelo en la guía del desarrollador');
+   return;
+ }
+ if(!b){
+   append(context,'strong','Instalación desde cero');
+   append(context,'p','Puedes consultar los pasos sin conectar la tarjeta. Elige una referencia solo si conoces tu modelo y revisión. Si tienes una SF3000 Pro, esta instalación no es compatible.');
+   set('baseHelp','Elige la copia de referencia .7z indicada para tu modelo por el desarrollador. Si la revisión no está clara, detente antes de formatear.');
+   const open=append(by('guideDownload'),'button','Consultar bases de sistema','small');
+   open.type='button';
+   open.onclick=()=>showReference(null);
+   set('profileHelp','Consulta la tabla y verifica el modelo antes de copiar una sola carpeta. En la R36HD sigue la indicación especial para r36sx.');
+   by('profiles').open=true;
+   return;
+ }
+ const profile=installProfile(b);
+ const asset=archives[b.id][0];
+ const profileRow=guideProfiles.findIndex(([name,id])=>id===profile && (b.id==='r36hd')===name.startsWith('R36HD'));
+ if(profileRow>=0)by('profileTable').children[profileRow].classList.add('picked');
+ const profilePath='install_first/'+profile+'/';
+ const help=by('baseHelp'),choice=by('profileHelp');
+ const intro=append(context,'p','Si el modelo físico corresponde a esta base, el perfil de instalación es ');
+ append(intro,'code',profilePath);
+ intro.append('.');
+ if(report?.advice)append(context,'p',report.advice);
+ if(read&&['Sin identificar','No se pudo leer','Supera el límite'].includes(report.profile)){
+   append(context,'p','No se ha podido confirmar el perfil instalado. Antes de continuar, comprueba la etiqueta de la consola, la revisión y si tiene HDMI. Si hay dudas, pide ayuda con el informe.');
+ }
+ if(b.id==='r36hd'){
+   append(context,'p','La R36HD es un caso especial. En el modelo documentado por el desarrollador se aplica r36sx aunque el ZIP también incluya r36hd.');
+ }
+ help.append('La referencia de '+b.name+' en el catálogo es ');
+ append(help,'code',asset.file);
+ help.append('. ');
+ if(b.id==='r36sx26'||b.id==='r36sx27'){
+   help.append('Para instalar TreeFrogUI en una R36SX, el desarrollador indica la copia mínima de la revisión correspondiente. Consulta su ');
+   link(help,'https://github.com/tzubertowski/TreeFrogUI/blob/main/install.md','guía de R36SX');
+   help.append(' antes de elegir. ');
+   if(b.id==='r36sx26')help.append('Si tu consola es R36HD, consulta la sección específica de R36HD. No combines bases.');
+   else help.append('No uses esta base en una R36HD. La v3.0 de R36SX se prepara como la v2.7 según informes de usuarios.');
+ }else if(b.id==='r36hd'){
+   help.append('Usa la copia de R36HD indicada por el desarrollador. No mezcles la base de R36SX v2.7 ni archivos de la tarjeta de fábrica. ');
+   link(help,'https://github.com/tzubertowski/TreeFrogUI/blob/main/install.md#r36sx-clones-r36hd-etc','Revisar el caso R36HD');
+ }else{
+   help.append('Descarga una sola copia tras comprobar que es la adecuada para tu consola. No mezcles variantes.');
+   if(b.id==='sf3500b'||b.id==='sf3000a')help.append('Esta revisión no figura por separado en la guía general. Confirma la compatibilidad antes de continuar.');
+ }
+ const assetButton=append(by('guideDownload'),'button','Ver '+asset.file+' en el catálogo','small');
+ assetButton.type='button';
+ assetButton.onclick=()=>showReference(b);
+ choice.append('Para una consola '+b.name+' confirmada, abre ');
+ append(choice,'code','release/'+profilePath);
+ choice.append('.');
+ if(b.id==='r36hd')choice.append(' En este modelo se utiliza r36sx, incluso si encuentras una carpeta llamada r36hd.');
+ if(profile==='sf3000hd'||profile==='sf3000hd_nohdmi')choice.append(' Comprueba la presencia o ausencia de la salida HDMI antes de seguir.');
+}
+function manualGuide(id){
+ const b=byBase(id);
+ for(const card of document.querySelectorAll('article.focus'))card.classList.remove('focus');
+ guide(b);
+}
+function guideFragment(){
+ const id=location.hash.match(/^#instalacion(?:-([a-z0-9]+))?$/);
+ if(!id)return;
+ if(!by('report').textContent && !current)manualGuide(id[1]);
+ openSection('instalacion');
+}
+by('system').onchange=e=>{
+ const id=e.target.value;
+ manualGuide(id);
+ try{history.replaceState(null,'','#instalacion'+(id?'-'+id:''))}catch{}
+};
+by('showChecksum').onclick=()=>{
+ by('backToGuide').hidden=false;
+ openSection('checksum');
+};
+window.addEventListener('hashchange',guideFragment);
+
+let current=null,serial=0;
+const fields=['state','base','detail','note','advice','ui','profile','launch','report'];
+const initial=Object.fromEntries(fields.map(id=>[id,by(id).textContent]));
+const defaultHint=by('hint').textContent;
+const limited='Si el navegador bloquea la raíz, abre una copia local extraída o utiliza el detector para Windows si lo tienes.';
+function preview(r=initial){
+ for(const id of fields)set(id,r[id]);
+ by('details').hidden=!r.report;by('details').open=false;
+ by('results').classList.toggle('warn',!!r.report&&(r.state!=='Coincidencia'||r.match?.id==='pro'));
+ set('match','');set('copy','Copiar informe');
+ document.querySelectorAll('article.focus').forEach(n=>n.classList.remove('focus'));
+ if(r.complete){
+    by('b-'+r.match.id).classList.add('focus');
+    downloadButton(by('match'),r.match);
+ }
+ guide(r.complete?r.match:null,r);
+}
+function reset(){
+ ++serial;current=null;preview();set('hint',defaultHint);
+ by('again').disabled=by('clear').disabled=true;
+}
+async function scan(dir) {
+ if(!dir||(dir.kind!=='directory'&&!dir.isDirectory)){reset();set('hint','Selecciona una única carpeta o la raíz de la tarjeta.');return}
+ const run=++serial;current=dir;
+ by('clear').disabled=false;by('again').disabled=true;
+ preview({...initial,base:'Leyendo el sistema…',state:'Análisis',detail:'Mantén conectada la tarjeta.'});
+ set('hint','Origen seleccionado · '+(dir.name||'Raíz de la unidad'));
+ const k=[];
+ for(const fn of paths){if(serial!==run)return;k.push(await read(dir,fn))}
+ if(serial!==run)return;
+ preview(analyse(k));by('again').disabled=false;
+}
+by('open').onclick=async()=>{
+ if(!window.showDirectoryPicker){set('hint','Prueba a arrastrar una carpeta o abre este HTML en Chrome o Edge de escritorio.');return}
+ try{const dir=await window.showDirectoryPicker({mode:'read'});await scan(dir)}
+ catch(e){if(e.name!=='AbortError'){reset();set('hint',limited)}}
+};
+if(!window.showDirectoryPicker)set('hint','Arrastra una carpeta aquí o usa Chrome o Edge de escritorio para seleccionarla.');
+by('again').onclick=()=>scan(current);by('clear').onclick=reset;
+document.addEventListener('dragover',e=>{e.preventDefault();by('drop').classList.add('live')});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)by('drop').classList.remove('live')});
+document.addEventListener('drop',async e=>{
+ e.preventDefault();by('drop').classList.remove('live');reset();
+ try {
+  const arr=e.dataTransfer.items;if(arr.length!==1)throw Error();
+  const item=arr[0],entry=item.webkitGetAsEntry?.();let h;
+  try{h=await item.getAsFileSystemHandle?.()}catch{}
+  await scan(h||entry);
+ }catch{set('hint','Arrastra una sola carpeta. '+limited)}
+});
+by('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(by('report').textContent);set('copy','Informe copiado')}
+ catch{const range=document.createRange();range.selectNodeContents(by('report'));getSelection().removeAllRanges();getSelection().addRange(range);set('copy','Pulsa Ctrl+C para copiar')}
+};
+const allowed=Object.values(archives).flat().concat([
+  {
+    "file": "SF3500_cleanstock.7z",
+    "sha": "faea1d6b8ec42d948ed0657b0035a0cc732299495c6dccc685a57b0dac1d5b9f"
+  },
+  {
+    "file": "TreeFrogUI_v2.0.0_g.zip",
+    "sha": "aa40a556533303bfd48ddded31cde3050412802e90db5a6fbb086b8fb65fe1f7"
+  }
+]);
+let checking=0;
+by('check').onchange=async e=>{
+ const file=e.target.files[0],run=++checking;if(!file){set('sha','');return}
+ if(!globalThis.crypto?.subtle||!file.size||file.size>225*1048576){set('sha','Se necesita Chrome o Edge y un archivo compatible de hasta 225 MiB.');return}
+ set('sha','Calculando SHA-256 en el navegador…');
+ try{
+  const sum=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());if(run!==checking)return;
+  const sha=Array.from(new Uint8Array(sum),n=>n.toString(16).padStart(2,'0')).join(''),hit=allowed.filter(a=>a.sha===sha);
+  set('sha',(hit.length?'Verificado. Coincide con '+hit.map(a=>a.file).join(' / ')+'.':'No coincide con las descargas conocidas.')+' SHA-256 · '+sha);
+ }catch{if(run===checking)set('sha','No se pudo leer el archivo.')}
+};
+guide(null);
+guideFragment();
+</script>
+</body>
+</html>
