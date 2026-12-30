@@ -1,0 +1,49 @@
+TREEFROGLNR   /   SF3500 · Rev@@REV@@   /   CLEAN-Base 1.0 RC1
+LaNaveRETRO   ·   Versión en pruebas
+
+YA TIENES EL SISTEMA COMPLETO
+
+Este ZIP es para instalar desde cero la Rev@@REV@@ en una microSD nueva.
+No necesitas instalar otro menú, fusionar nada ni pasar Update al terminar.
+Si tu tarjeta ya funciona y quieres conservar juegos y partidas, haz copia de
+seguridad y usa Update sobre un duplicado compatible. Esta base lleva tarjetas
+de memoria virtuales de PlayStation vacías.
+
+1. Comprueba tu revisión. Apaga la consola y guarda la tarjeta de fábrica.
+   Si el PC la lee, usa https://paper-dj.github.io/TreeFrogLNR/ para saber
+   cuál necesitas. Cancela si Windows ofrece reparar o formatear la original.
+   Sin tarjeta legible, prueba Rev03, luego Rev02 y por último Rev01 en la
+   tarjeta NUEVA, vacía en cada intento. Nunca mezcles dos bases.
+   Si el detector indica SF3000 HD, detente. Estas bases solo son para SF3500.
+
+2. Extrae el ZIP completo en el PC, por ejemplo en C:\LNR\Rev@@REV@@.
+   Si ya lo has extraído, abre la carpeta 01_MICROSD.
+
+3. Prepara la tarjeta nueva de marca reconocida en FAT32, MBR, clúster de
+   32 KB. Formatear borra la unidad. Revisa antes la letra y la capacidad.
+   En 02_INFO-TOOLS tienes una guía rápida y el manual completo con ejemplos.
+
+4. Copia TODO el contenido de 01_MICROSD a la raíz de la tarjeta nueva.
+   Incluye también los archivos ocultos y las carpetas vacías.
+   Si la tarjeta es E:, abre E:\ y comprueba que ves directamente cubegm,
+   frogui, MD, roms, rootfs, autorun.ico y autorun.inf.
+   Si ves E:\01_MICROSD\cubegm, has copiado una carpeta de más.
+
+5. Expulsa y vuelve a conectar la tarjeta nueva al PC. Abre _02_VERIFICAR.html
+   en Chrome o Edge, pulsa Verificar la copia completa y selecciona la tarjeta.
+   Hazlo antes de encender la consola, porque luego se guardan ajustes nuevos.
+   Si falla, revisa la ruta y repite la copia. No arranques una copia incompleta.
+
+6. Expulsa la tarjeta e introdúcela en la SF3500 apagada. Enciende, comprueba
+   el menú 1.0 RC1, los botones, el audio y un segundo arranque. Si no funciona,
+   apaga la consola y revisa la revisión elegida, el formato y la copia.
+
+7. Ya puedes añadir tus juegos. Empieza por uno de Mega Drive en roms/sega.
+   Deja MD como está, interviene en el arranque. Para saber qué BIOS hacen falta,
+   usa 02_INFO-TOOLS/TreeFrogLNR-BIOS-Manager.html o la versión web
+   https://paper-dj.github.io/TreeFrogLNR/bios/
+   No se incluye una colección de juegos ni un pack de BIOS de juegos.
+
+Los PDF ilustrados y las herramientas se quedan en el ordenador.
+En la consola, desde Apps, tienes también la guía de bolsillo.
+Los créditos, licencias y referencias se conservan en 03_LICENCIAS.

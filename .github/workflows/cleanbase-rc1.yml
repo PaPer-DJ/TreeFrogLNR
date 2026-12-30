@@ -1,0 +1,45 @@
+name: SF3500 - Adjuntar CLEAN-Base a RC1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: clean-base-rc1
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == 'PaPer-DJ/TreeFrogLNR' && github.ref == 'refs/heads/lnr'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Comprobar la candidata existente
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/PaPer-DJ/TreeFrogLNR/releases/504589728 > "$RUNNER_TEMP/rc.json"
+          jq -e '.tag_name=="lnr-v1.0.0-rc.1" and .prerelease and (.draft|not)' "$RUNNER_TEMP/rc.json"
+          command -v 7z || command -v 7zz || (sudo apt-get update && sudo apt-get install -y 7zip)
+      - name: Preparar y verificar las tres tarjetas de principio a fin
+        run: python3 tools/clean-base/build.py --cache "$RUNNER_TEMP/sources" --out "$RUNNER_TEMP/packs"
+      - name: Adjuntar únicamente los paquetes que falten
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/packs"
+          sha256sum --check CLEAN-Base-SHA256.txt
+          for f in TreeFrogLNR-CLEAN-Base-SF3500-Rev0[123]-v1.0.0-rc.1.zip CLEAN-Base-SHA256.txt; do
+            old=$(jq -r --arg name "$f" '.assets[]|select(.name==$name)|.digest' "$RUNNER_TEMP/rc.json")
+            if [ -n "$old" ]; then
+              test "$old" = "sha256:$(sha256sum "$f" | cut -d' ' -f1)"
+            else
+              gh release upload lnr-v1.0.0-rc.1 "$f" --repo PaPer-DJ/TreeFrogLNR
+            fi
+          done
+          cat CLEAN-Base-SHA256.txt >> "$GITHUB_STEP_SUMMARY"
