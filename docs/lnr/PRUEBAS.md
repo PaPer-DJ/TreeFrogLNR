@@ -1,10 +1,16 @@
-# Cómo probar TreeFrogLNR v0.1.0-beta.5
+# Cómo probar TreeFrogLNR v1.0.0-rc.1
 
-[Volver a la guía visual](../../README.md) · [Qué cambia en esta beta](../../release-notes.md)
+[Volver a la guía visual](../../README.md) · [Qué cambia en esta candidata](../../release-notes.md)
 
 ## Antes de jugar
 
-Usa una tarjeta de pruebas en una SF3500. Conserva tu tarjeta anterior. En Retrowave comprueba **BETA 5** y **START → Sistema → Versión del menú**. Anota el resultado del [detector](https://paper-dj.github.io/TreeFrogLNR/) y distingue la base de la microSD de la revisión física de la consola.
+Antes de probar el menú, indica la vía elegida y el resultado del detector. Conserva una copia de tus partidas.
+
+- **System**. Prueba la revisión adecuada en una tarjeta nueva. Verifica el resultado con `_02_VERIFICAR.html` antes de arrancar. Comprueba que aparecen el logo de LNR y la versión 1.0 RC1, apaga y arranca de nuevo. Anota cualquier aviso de pantalla o botones.
+- **Update**. Comprueba una instalación compatible, sus favoritos y una partida de prueba antes y después de copiar el contenido de `01_INSTALAR`.
+- **Herramientas**. Comprueba que el detector indica la misma revisión tras la instalación y que BIOS Manager muestra la ruta correcta para un juego de prueba. Repite la comprobación con el archivo propio ya colocado y anota el núcleo y la región.
+
+Usa una tarjeta de pruebas en una SF3500. Conserva tu tarjeta anterior. En Retrowave comprueba **1.0 RC1** y **START → Sistema → Versión del menú**. Anota el resultado del [detector](https://paper-dj.github.io/TreeFrogLNR/) y distingue la base de la microSD de la revisión física de la consola.
 
 - Si aparece **REVISAR ARRANQUE**, comprueba el perfil y la copia de `cubegm/zhijack.sh`.
 - Si aparece **REVISAR PICOARCH**, revisa `cubegm/picoarch` y `cubegm/picoarch_hi`. Los cuatro archivos de arranque y menú deben proceder del mismo ZIP.
@@ -64,7 +70,7 @@ En **START → Sistema → Registros**, cambia el nivel y sal de Ajustes con **B
 | **Rendimiento** | Acumula las métricas compatibles en RAM y añade la sesión a `cubegm/logs/LNR10.TXT` al salir. |
 | **Completo** | Añade trazas de arranque, menú y procesos. Úsalo solo para reproducir un fallo concreto. Puede afectar a la prueba e incluir rutas o nombres personales. |
 
-Si el diario ya ocupa 2 MiB al abrirlo o tiene otra cabecera, se conserva y se intenta escribir `lnr10-*.txt` en la misma carpeta. D10 identifica el formato de los registros de esta beta. Las sesiones de menos de 15 segundos quedan marcadas como cortas.
+Si el diario ya ocupa 2 MiB al abrirlo o tiene otra cabecera, se conserva y se intenta escribir `lnr10-*.txt` en la misma carpeta. D10 identifica el formato de los registros de esta candidata. Las sesiones de menos de 15 segundos quedan marcadas como cortas.
 
 **Apagados** mantiene tus partidas, estados, tarjetas de memoria virtuales, configuraciones, capturas e historial. Los emuladores pueden seguir leyendo datos del juego y guardando partidas. Si compartes un registro, revisa los nombres de archivo y elimina datos privados. No adjuntes ROMs, BIOS ni la imagen de tu tarjeta.
 
@@ -74,7 +80,7 @@ Copia la tabla en tu informe y completa cada fila. Si un fallo se repite, explic
 
 | Dato | Tu prueba |
 |---|---|
-| Versión de TreeFrogLNR | v0.1.0-beta.5 |
+| Versión de TreeFrogLNR | v1.0.0-rc.1 |
 | Consola, base y perfil | |
 | Versión anterior y forma de actualización | |
 | Juego, sistema y núcleo | |
@@ -93,4 +99,4 @@ En la SF3500, las pruebas D8 a D10 apuntan a una mejor continuidad del sonido en
 
 Una prueba con configuraciones simuladas reprodujo en D10 el cambio involuntario de 16:9 a Núcleo y la pérdida de Mono. La beta.5 pasó las 12 combinaciones de tres formas de registro de opciones de Libretro y cuatro casos de configuración. Se probaron ambos ejecutables de PicoArch. Estas comprobaciones no miden el refresco real de la pantalla.
 
-Queda por medir el resultado de esta beta en distintas unidades. La opción para desactivar la suspensión puede fallar en algunas instalaciones. Evita recuperar a la fuerza FBA Fast, FBA 3100 o Capcom de fábrica. En las pruebas hubo fallos de arranque y pérdida de controles.
+Queda por medir el resultado de esta candidata en distintas unidades. La opción para desactivar la suspensión puede fallar en algunas instalaciones. Evita recuperar a la fuerza FBA Fast, FBA 3100 o Capcom de fábrica. En las pruebas hubo fallos de arranque y pérdida de controles.

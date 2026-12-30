@@ -3,6 +3,12 @@
 Permanent project history. Per-release announcements are kept separately in
 [`release-notes.md`](release-notes.md).
 
+## TreeFrogLNR v1.0.0-rc.1 · 30/12/2026 · SF3500
+
+- Candidata 1.0 RC1 con el menú y PicoArch de la beta.5 recompilados con la nueva identificación.
+- System prepara tres revisiones en el PC con archivos locales y verifica la instalación. Update mantiene la vía de actualización.
+- El detector recomienda la revisión y enlaza BIOS Manager. Ambas herramientas funcionan sin conexión en el PC.
+
 ## TreeFrogLNR v0.1.0-beta.5 · 30/12/2026 · SF3500
 
 - Sondeo rápido de 4 ms en PicoArch y retención de pulsaciones breves. Continúa disponible la lectura clásica de 8 ms.

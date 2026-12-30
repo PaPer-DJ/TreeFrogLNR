@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Offline BIOS Manager integration tests.
+
+Run with Python Playwright and its Chromium, or set CHROME_BIN to an existing
+Chromium executable. All files are synthetic and live only in a temporary tree.
+"""
+import csv
+import io
+import os
+import tempfile
+import zipfile
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from playwright.sync_api import sync_playwright
+
+
+HTML = Path(__file__).resolve().parents[1] / 'tools' / 'TreeFrogLNR-BIOS-Manager.html'
+HOME = 'https://paper-dj.github.io/TreeFrogLNR/'
+
+
+def smoke(context, tmp):
+    errors, requests, opened = [], [], []
+    page = context.new_page()
+    page.set_default_timeout(5000)
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('dialog', lambda d: d.accept())
+    page.on('request', lambda r: requests.append(r.url) if r.url.startswith('http') else None)
+    page.goto(HTML.as_uri())
+    page.add_style_tag(content='html {scroll-behavior:auto !important}')
+    first = page.locator
+    assert 'TreeFrogLNR 1.0 RC1' in page.title()
+    assert first('#detectorLink').get_attribute('href') == './%23%20TreeFrogLNR-Detector-Web.html'
+    target = urlsplit(first('#detectorLink').evaluate('el => el.href'))
+    assert target.scheme == 'file' and not target.fragment
+    assert Path(unquote(target.path)).name == '# TreeFrogLNR-Detector-Web.html'
+    assert first('#count').inner_text() == '156 de 156'
+    assert first('#profileBox').is_hidden()
+    assert page.evaluate('modules.length') == 86
+    assert page.evaluate('Object.values(board).reduce((n, o) => n + Object.keys(o).length, 0)') == 653
+    assert first('#origins a[href^="https://"]').count() >= 5
+    assert page.evaluate("document.querySelector('meta[http-equiv=Content-Security-Policy]').content.includes(\"connect-src 'none'\")")
+    page.evaluate("""() => {
+        window.opened = [];
+        const read = File.prototype.arrayBuffer;
+        File.prototype.arrayBuffer = function () { opened.push(this.webkitRelativePath); return read.call(this); };
+    }""")
+
+    def scan(paths, name='SD'):
+        root = tmp / str(len(opened)) / name
+        opened.append(root)
+        for rel, data in paths.items():
+            dest = root / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
+        first('#card').set_input_files(root)
+        first('#cardButton:enabled').wait_for()
+        assert 'Tarjeta analizada' in first('#message').text_content(), first('#message').text_content()
+        assert first('#profileBox').is_visible()
+
+    def counts(*expected):
+        result = first('#facts .numval').all_text_contents()
+        assert [int(n) for n in result] == list(expected), (result, first('#pending').inner_text())
+
+    def fits(width):
+        page.set_viewport_size({'width': width, 'height': 850})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+    def fixture_zip(name):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as archive:
+            archive.writestr(name, b'synthetic fixture')
+        return buf.getvalue()
+
+    fits(360)
+    scan({'roms/ps1/Test.pbp': b'x', 'roms/neogeo/mslug5.zip': b'x',
+          'roms/arcade/mslug.zip': b'x', 'roms/segacd/Sonic (USA).cue': b'x',
+          'roms/pce/Shoot.pce': b'x', 'roms/col/juego.col': b'x',
+          'roms/fds/puzzle.fds': b'x', 'roms/cps1/3wonders.zip': b'x',
+          'cubegm/bios/disksys.rom': b'x', 'roms/gba/adv.gba': b'x',
+          'roms/psp/media/images/skip.iso': b'x', 'roms/pce/.res/ignore.cue': b'x'})
+    counts(3, 2, 1, 1, 0, 0)
+    assert page.evaluate('opened') == []  # the invalid BIOS was rejected by size
+    assert first('#profileTitle').text_content() == 'Faltan 3 BIOS necesarias'
+    assert first('#pending .task').count() == 6
+    assert 'roms/neogeo/neogeo.zip' in first('#pending').inner_text()
+    assert 'cubegm/bios/bios_CD_U.bin' in first('#pending').inner_text()
+    assert first('#list #row18 [data-pick]').count() == 0
+    fits(360)
+    fits(1240)
+    first('#facts [data-audit="required"] .numval').click()
+    assert first('#list article').count() == 3
+    first('#onlyPending').click()
+    assert first('#list article').count() == 5
+    first('#pending [data-audit="actionable"]').click()
+    assert first('#list article').count() == 7
+    first('#type').select_option(label='Según uso')
+    assert first('#list article').count() == 1
+    assert 'roms/arcade/neogeo.zip' in first('#list').inner_text()
+    first('#pending [data-row="1"]').click()
+    assert first('#row1 details').evaluate('el=>el.open')
+    first('#row1 [data-guide]').click()
+    assert first('#origins').evaluate('el=>el.open')
+    first('[data-region="E"]').check()
+    counts(4, 2, 1, 1, 0, 0)
+    first('[data-region="E"]').uncheck()
+    first('[data-region="U"]').uncheck()
+    counts(2, 2, 1, 4, 0, 0)
+    first('[data-region="U"]').check()
+
+    with page.expect_download() as downloaded:
+        first('#pendingCsv').click()
+    content = downloaded.value.path().read_text(encoding='utf-8-sig')
+    entries = list(csv.reader(io.StringIO(content), delimiter=';'))
+    assert len(entries) == 8
+    assert 'roms/arcade/neogeo.zip' in [item[3] for item in entries]
+    assert 'bios_CD_E.bin' not in content and 'Sonic' not in content
+
+    # Ambiguous loose names require a destination. Bad ZIPs cannot be packed.
+    sample = fixture_zip('synthetic.bin')
+    first('#source').set_input_files({'name': 'neogeo.zip', 'mimeType': 'application/zip', 'buffer': sample})
+    first('#cardButton:enabled').wait_for()
+    assert first('#hints select').is_visible() and first('#save').is_disabled()
+    first('#hints select').select_option(value='0')
+    first('#cardButton:enabled').wait_for()
+    assert first('#pending [data-include="0"]').is_visible()
+    first('#pending [data-include="0"]').check()
+    assert first('#list [data-include="0"]').is_checked()
+    with page.expect_download() as generated:
+        first('#save').click()
+    with zipfile.ZipFile(generated.value.path()) as archive:
+        assert archive.namelist() == ['roms/neogeo/neogeo.zip']
+        assert archive.read('roms/neogeo/neogeo.zip') == sample
+    counts(3, 2, 1, 1, 0, 0)  # a ZIP download has not modified the card
+    first('#reset').click()
+    assert first('#profileBox').is_hidden() and first('#count').text_content() == '156 de 156'
+    page.evaluate('opened.length = 0')
+    scan({'roms/neogeo/game.zip': b'x', 'roms/neogeo/neogeo.zip': sample})
+    counts(0, 0, 1, 0, 0, 0)
+    assert first('#list [data-pick]').count() == 0 and first('#save').is_disabled()
+    assert page.evaluate('opened') == ['SD/roms/neogeo/neogeo.zip']
+    scan({'roms/neogeo/Nested/game.zip': b'x'})
+    counts(1, 0, 0, 0, 0, 0)
+    assert 'roms/neogeo/nested/neogeo.zip' in first('#pending').inner_text()
+    assert first('#pending [data-pick]').count() == 0
+    scan({'roms/neogeo/game.zip': b'x'})
+    with page.expect_file_chooser() as picker:
+        first('#pending [data-pick="0"]').click()
+    picker.value.set_files({'name': 'neogeo.zip', 'mimeType': 'application/zip',
+                            'buffer': fixture_zip('../unexpected.bin')})
+    first('#cardButton:enabled').wait_for()
+    assert first('#save').is_disabled() and 'excluido' in first('#pending').inner_text()
+    first('#reset').click()
+
+    scan({'roms/PC Engine CD/Disc.chd': b'x', 'roms/lynx/one.lnx': b'x',
+          'roms/psx/title.pbp': b'x', 'cubegm/bios/SCPH5502.BIN': bytes(524288),
+          'roms/nes/test.fds': b'x', 'bios/disksys.rom': bytes(8192)}, '01_MICROSD')
+    counts(2, 0, 1, 1, 0, 0)
+    assert 'cubegm/bios/syscard3.pce' in first('#pending').inner_text()
+    assert 'en bios/disksys.rom' in first('#pending').inner_text()
+    assert first('#list #row3').is_visible()
+    assert 'MD5 distinto' in first('#row3').inner_text()
+    scan({'roms/psp/one.iso': b'x', 'roms/cps2/test.zip': b'x'})
+    assert page.evaluate("countBy('required')===0 && countBy('resources')>0")
+    scan({'fds/test.fds': b'x', 'ps1/title.pbp': b'x'}, 'roms')
+    counts(0, 0, 0, 0, 0, 0)
+    assert 'Solo has seleccionado roms' in first('#profile').inner_text()
+    scan({'roms/cps1/3wonders.zip': b'x', 'roms/pce/game.pce': b'x'})
+    counts(0, 0, 0, 0, 0, 0)
+    assert first('#pendingCsv').is_disabled()
+    scan({'cubegm/bios/placeholder.txt': b'x'})
+    assert 'No se han detectado juegos' in first('#profileTitle').inner_text()
+
+    # Supply a test-only reference in the page to exercise a positive MD5.
+    page.evaluate("rows[18].md5.push(window.md5(new ArrayBuffer(8192)))")
+    scan({'roms/fds/test.fds': b'x', 'cubegm/bios/disksys.rom': bytes(8192)})
+    counts(0, 0, 0, 0, 0, 1)
+    assert 'MD5 reconocido' in first('#row18').inner_text()
+    assert not errors, errors
+    assert not requests, requests
+
+    # A local response simulates deployment without contacting the website.
+    url = HOME + 'bios/'
+    page.route(url, lambda route: route.fulfill(path=HTML, content_type='text/html'))
+    page.goto(url)
+    assert first('#detectorLink').get_attribute('href') == HOME
+    assert requests == [url], requests
+    assert not errors, errors
+
+
+if __name__ == '__main__':
+    with tempfile.TemporaryDirectory() as work, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.environ.get('CHROME_BIN'),
+                                     args=['--no-sandbox', '--disable-gpu'])
+        ctx = browser.new_context(accept_downloads=True)
+        ctx.route('**/*', lambda route: route.abort() if route.request.url.startswith('http') else route.continue_())
+        smoke(ctx, Path(work))
+        browser.close()
+    print('OK · standalone BIOS Manager, SD diagnostics, filters, ZIP, CSV, offline links')

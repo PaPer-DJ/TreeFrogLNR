@@ -170,14 +170,31 @@ header p{max-width:60%}
   svg{height:45px}
 }
 
+.lnr-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;align-items:center}
+.lnr-tabs a,.lnr-tabs span{border-radius:11px;padding:10px 16px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:9px;min-height:44px}
+.lnr-tabs span{background:#193840;color:var(--cyan);border:1px solid #326065}
+.lnr-tabs a{background:#1b1c34;color:#f5f4ff;border:1px solid #444567;text-decoration:none}
+.lnr-tabs a:hover{border-color:var(--cyan)}.lnr-tabs .release-link{margin-left:auto;background:none;color:#fdafd2;border-color:transparent}
+.lnr-offer{padding:18px;border:1px solid #335961;border-radius:16px;background:linear-gradient(125deg,#152b36,#1b1b31);margin:14px 0}
+.lnr-offer p{font-size:15px;max-width:740px}.lnr-offer h3{margin:0 0 7px;font-size:20px}
+.lnr-offer .lnr-primary{display:inline-block;max-width:100%;margin:7px 0 4px;padding:12px 18px;font-size:16px;color:#0b1722;background:var(--cyan);border-radius:11px;text-align:center;text-decoration:none;font-weight:bold!important}
+.lnr-offer .lnr-primary:hover{background:#befff5}.lnr-offer .lnr-secondary{display:block;margin:10px 0;color:#b5edff}
+#lnrSteps .steps{padding-bottom:0}#lnrSteps .steps li{overflow-wrap:anywhere}#lnrSteps .lnr-offer{margin:10px 0}
+#otherGuide{margin:15px 0}.lnr-offer small{display:block;margin:5px 0 9px;color:#cfcee3}
+@media(max-width:600px){.lnr-tabs{gap:6px}.lnr-tabs a,.lnr-tabs span{padding:8px 11px;font-size:14px}.lnr-tabs .release-link{margin-left:0;padding:2px 6px;min-height:26px}.lnr-offer{padding:13px}.lnr-offer .lnr-primary{width:100%;margin-right:0!important}}
 </style></head>
 <body><main><header>
 <svg viewBox="0 0 410 160" aria-hidden="true"><defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffce78"/><stop offset=".46" stop-color="#ff619b"/><stop offset="1" stop-color="#cb35ea"/></linearGradient><clipPath id="bands"><path d="M0 0H410V47H0ZM0 49H410V58H0ZM0 61H410V69H0ZM0 73H410V80H0ZM0 85H410V91H0ZM0 97H410V102H0ZM0 109H410V114H0Z"/></clipPath></defs>
 <circle cx="251" cy="69" r="63" fill="url(#sun)" clip-path="url(#bands)"/><g stroke="#9e68ed" fill="#121328" stroke-width="1.5"><path d="M0 113L64 78 90 91 143 63 217 107 264 100 304 83 344 56 410 100V140H0"/><path d="M0 96L67 112 107 90 123 99 154 86 177 99 216 110 259 108 290 96 319 102 354 79 410 110V150H0" stroke="#52cfd7"/><path d="M0 114H410M0 120H410M0 131H410M0 149H410M0 155L159 114M110 160L192 114M223 160L225 114M335 160L258 114M410 151L291 114" stroke="#7545a5" stroke-width="1" fill="none"/></g></svg>
 <div class="kicker">LaNaveRETRO &nbsp; / &nbsp; TreeFrogLNR</div>
 <h1>Detector de microSD</h1>
-<p>Identifica el sistema, el perfil de arranque y el menú de tu consola.</p>
+<p>Identifica la base de tu tarjeta. Si tienes una SF3500, te indicaremos qué versión de TreeFrogLNR System corresponde a tu instalación.</p>
 </header>
+<nav class="lnr-tabs" aria-label="Herramientas de TreeFrogLNR">
+<span aria-current="page">Detector de microSD</span>
+<a id="biosManager" href="https://paper-dj.github.io/TreeFrogLNR/bios/">BIOS Manager ↗</a>
+<a class="release-link" href="https://github.com/PaPer-DJ/TreeFrogLNR#descargas">TreeFrogLNR 1.0 RC1 ↗</a>
+</nav>
 <section id="drop" aria-label="Analizar una tarjeta">
   <div class="actions">
     <button id="open" class="primary">Seleccionar microSD</button>
@@ -213,6 +230,18 @@ header p{max-width:60%}
         <label for="system">Consultar la guía sin microSD</label>
         <select id="system"><option value="">Guía general · Todas las consolas</option></select>
       </div>
+      <div id="lnrSteps" hidden>
+        <div id="manualOffer"></div>
+        <ol class="steps">
+          <li><h3>Guarda la original</h3><p>Comprueba que arranca, apaga la consola y guarda una copia de seguridad. Retira la tarjeta original del PC. Conserva tus partidas aparte.</p></li>
+          <li><h3>Elige una sola opción</h3><p><strong>Tarjeta nueva</strong> · Extrae el ZIP System de tu revisión en el PC. Abre <code>01_PREPARAR.html</code> en Chrome o Edge de escritorio. Sigue sus enlaces para localizar las dos fuentes compatibles que puedes utilizar. El asistente necesita las carpetas ya extraídas y prepara <code>01_MICROSD</code> en tu PC.</p>
+          <p><strong>Si ya tienes la base completa de pruebas</strong> · Utiliza directamente su carpeta <code>01_MICROSD</code>. No vuelvas a instalar otra base.</p>
+          <p><strong>Actualizar la tarjeta que funciona</strong> · Si ya usas LNR o TreeFrogUI v2.0.0_g con perfil SF3500, usa solo Update. Guarda una copia de la tarjeta y combina el contenido de <code>01_INSTALAR</code> con la raíz. Sustituye los archivos coincidentes y salta al paso 4. No formatees.</p></li>
+          <li><h3>Prepara una microSD nueva de marca reconocida</h3><p>Comprueba la letra y la capacidad de la unidad antes de formatear. El formateo elimina los datos. Elige FAT32, MBR y clúster de 32 KiB. Si Windows no permite FAT32, puedes usar <a href="https://rufus.ie/es/" target="_blank" rel="noopener noreferrer">Rufus</a> en modo no autoejecutable.</p><p>Copia a la raíz únicamente el contenido de <code>01_MICROSD</code>. Comprueba que ves <code>cubegm</code>, <code>rootfs</code>, <code>frogui</code>, <code>MD</code> y <code>roms</code> directamente en la unidad. Abre <code>_02_VERIFICAR.html</code> en el PC y verifica la copia antes del primer arranque.</p></li>
+          <li><h3>Prueba el sistema</h3><p>Expulsa la tarjeta con seguridad, introdúcela en la consola apagada y comprueba la portada 1.0 RC1, el sonido y los botones. Apaga, añade un juego propio y usa <a id="biosHelp" href="https://paper-dj.github.io/TreeFrogLNR/bios/">BIOS Manager</a> para ver qué archivos faltan y sus rutas. Si algo falla, vuelve a tu tarjeta de respaldo.</p></li>
+        </ol>
+      </div>
+      <details id="otherGuide"><summary>Guía manual de TreeFrogUI y otras consolas</summary>
       <div id="steps">
         <p>Esta guía explica cómo montar una tarjeta nueva en Windows. El detector solo lee archivos. Tendrás que preparar la microSD desde el PC.</p>
         <ol class="steps">
@@ -283,10 +312,10 @@ header p{max-width:60%}
             <p>Si se queda en el logotipo o falla algún control, detente aquí. Antes de extraer la tarjeta, apaga la consola.</p>
           </li>
           <li>
-            <h3>Instala la beta de TreeFrogLNR solo si tienes una SF3500</h3>
-            <p>Si ya arranca TreeFrogUI v2.0.0_g con el perfil <strong>SF3500</strong>, puedes <a href="https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v0.1.0-beta.5" target="_blank" rel="noopener noreferrer">descargar la beta pública de TreeFrogLNR</a>. Esta actualización incluye un lanzador exclusivo de la SF3500. Si tienes otro modelo, incluida la SF3000 HD, conserva tu instalación de TreeFrogUI y salta al paso siguiente.</p>
-            <p>Apaga la consola, vuelve a conectar la tarjeta nueva al PC y guarda una copia completa. Extrae <strong>TreeFrogLNR-v0.1.0-beta.5-SF3500.zip</strong> en el PC. Abre <code>01_INSTALAR</code> y combina <code>cubegm</code>, <code>frogui</code> y <code>roms</code> con la raíz de la tarjeta. Acepta sustituir los archivos. Conserva el resto de las carpetas.</p>
-            <p>Expulsa la tarjeta con seguridad, arranca la consola y comprueba <strong>BETA 5</strong> en la portada Retrowave o consulta <strong>START → Sistema → Versión del menú</strong>.</p>
+            <h3>Actualización opcional a TreeFrogLNR 1.0 RC1 para SF3500</h3>
+            <p>Si ya arranca TreeFrogUI v2.0.0_g con el perfil <strong>SF3500</strong>, puedes <a href="https://github.com/PaPer-DJ/TreeFrogLNR#descargas" target="_blank" rel="noopener noreferrer">descargar TreeFrogLNR Update</a>. Esta actualización incluye un lanzador exclusivo de la SF3500. Si tienes otro modelo, incluida la SF3000 HD, conserva tu instalación de TreeFrogUI y salta al paso siguiente.</p>
+            <p>Apaga la consola, vuelve a conectar la tarjeta nueva al PC y guarda una copia completa. Extrae <strong>TreeFrogLNR-Update-SF3500-v1.0.0-rc.1.zip</strong> en el PC. Abre <code>01_INSTALAR</code> y combina <code>cubegm</code>, <code>frogui</code> y <code>roms</code> con la raíz de la tarjeta. Acepta sustituir los archivos. Conserva el resto de las carpetas.</p>
+            <p>Expulsa la tarjeta con seguridad, arranca la consola y comprueba <strong>1.0 RC1</strong> en la portada Retrowave o consulta <strong>START → Sistema → Versión del menú</strong>.</p>
           </li>
           <li>
             <h3>Recupera juegos, BIOS y partidas</h3>
@@ -296,6 +325,7 @@ header p{max-width:60%}
           </li>
         </ol>
       </div>
+      </details>
       <aside class="support">
         <h3>¿Tienes dudas o no arranca?</h3>
         <p>Con la consola apagada, vuelve a la tarjeta original. En la nueva revisa el formato, la carpeta raíz, la base y el perfil. Si necesitas ayuda, indica el modelo de la etiqueta, si tiene HDMI y en qué paso falla. Puedes copiar el texto de «Ver informe» tras revisarlo. No adjuntes juegos, BIOS ni datos personales.</p>
@@ -309,14 +339,14 @@ header p{max-width:60%}
   </details>
 </section>
 <details class="box" id="refs">
-  <summary>14 bases de sistema y sus enlaces de descarga</summary>
+  <summary>Otras opciones · 14 bases originales y sus descargas</summary>
   <p>Son referencias de software. Confirma la revisión física y el perfil antes de instalar. Descarga una sola base para una tarjeta nueva de pruebas.</p>
   <p class="muted">Los archivos de referencia de la SF3500 son copias de fábrica. El paquete Clean Stock de 59,1 MiB no se ofrece aquí. La SF3000 Pro se incluye solo para identificación.</p>
   <div id="catalogue"></div>
 </details>
 <details class="box" id="checksum">
   <summary>Comprobar una descarga .7z o .zip</summary>
-  <p>Selecciona un archivo descargado para comprobar su SHA-256 en tu equipo. Se reconocen las bases del catálogo y el ZIP completo de TreeFrogUI v2.0.0_g. Para analizar una tarjeta usa «Seleccionar microSD».</p>
+  <p>Selecciona un archivo descargado para comprobar su SHA-256 en tu equipo. Se reconocen las bases originales del catálogo y el ZIP completo de TreeFrogUI v2.0.0_g. Para analizar una tarjeta usa «Seleccionar microSD».</p>
   <label class="file">Elegir archivo comprimido<input id="check" type="file" accept=".zip,.7z" aria-label="Elegir archivo comprimido"></label>
   <p id="sha" role="status"></p>
   <button class="small back" id="backToGuide" hidden>Volver a la guía</button>
@@ -325,10 +355,10 @@ header p{max-width:60%}
   <summary>Ayuda y compatibilidad</summary>
   <p>Usa Chrome o Edge de escritorio. Permite la lectura de la carpeta que elijas. Si el navegador bloquea la raíz de la unidad, abre una copia local ya extraída o utiliza el detector para Windows si lo tienes. El análisis local funciona sin Internet. Las descargas y las páginas de ayuda necesitan conexión.</p>
   <p>Una coincidencia indica que las firmas del sistema coinciden con la referencia. Una coincidencia parcial significa que hay archivos ausentes, adicionales o modificados. Los perfiles de arranque y el núcleo se analizan de forma independiente.</p>
-  <p>Se reconocen los ocho perfiles de TreeFrogUI v2.0.0_g y los núcleos de esa versión y de TreeFrogLNR beta.1, beta.2, beta.3, v0.1.0-beta.4 y v0.1.0-beta.5. Un perfil o núcleo posterior puede figurar sin identificar.</p>
+  <p>Se reconocen los ocho perfiles de TreeFrogUI v2.0.0_g y los núcleos de esa versión y de TreeFrogLNR beta.1, beta.2, beta.3, v0.1.0-beta.4, v0.1.0-beta.5 y 1.0 RC1. Un perfil o núcleo posterior puede figurar sin identificar.</p>
   <div class="links"><a href="https://github.com/tzubertowski/TreeFrogUI/releases/tag/v2.0.0_g" target="_blank" rel="noopener noreferrer">TreeFrogUI v2.0.0_g</a><a href="https://github.com/tzubertowski/TreeFrogUI/blob/main/install.md" target="_blank" rel="noopener noreferrer">Guía de instalación original</a></div>
 </details>
-<footer><span>TreeFrogLNR · v1.0.5 · 30/12/2026</span><a href="https://github.com/Q-ta-s/q-ta-s.github.io/releases" target="_blank" rel="noopener noreferrer">Q-ta-s</a><a href="https://github.com/tzubertowski/H.OS_stock_backup/releases" target="_blank" rel="noopener noreferrer">H.OS</a></footer>
+<footer><span>TreeFrogLNR · 1.0 RC1 · 30/12/2026</span><a href="https://github.com/Q-ta-s/q-ta-s.github.io/releases" target="_blank" rel="noopener noreferrer">Q-ta-s</a><a href="https://github.com/tzubertowski/H.OS_stock_backup/releases" target="_blank" rel="noopener noreferrer">H.OS</a></footer>
 </main>
 <script>
 'use strict';
@@ -350,6 +380,7 @@ const data="F|cubegm/dtb.bin|rootfs/usr/bin/cubevol|cubegm/rkgame|cubegm/driver.
 "B|pro|SF3000 Pro|ANS16 · Solo identificación|-|https://github.com/Q-ta-s/q-ta-s.github.io/releases/tag/sf3000_pro|-|-|-|-|-|1039488:54694D32|53680:4A6143DB|60604:472F4129\n"+
 "O|1465988:48BE8DEC\n"+
 "O|1465988:F33928C4\n"+
+"P|sf3500|SF3500 · LNR 1.0 RC1|20115:9A590A39\n"+
 "P|sf3500|SF3500 · LNR beta.5|20117:CB97FCD9\n"+
 "P|sf3500|SF3500 · LNR beta.4|18757:2D4C0D49\n"+
 "P|sf3500|SF3500|15442:24BF6DFA\n"+
@@ -364,6 +395,7 @@ const data="F|cubegm/dtb.bin|rootfs/usr/bin/cubevol|cubegm/rkgame|cubegm/driver.
 "M|TreeFrogUI v2.0.0_g|1416100:CD962A1D\n"+
 "M|TreeFrogLNR beta.1|1424308:4404551B\n"+
 "M|TreeFrogLNR beta.2|1485940:47C71CBD\n"+
+"M|TreeFrogLNR v1.0.0-rc.1|1543696:578EFC72\n"+
 "M|TreeFrogLNR v0.1.0-beta.5|1543696:5EFE6117\n"+
 "M|TreeFrogLNR v0.1.0-beta.4|1517432:B7DA65C3\n"+
 "M|TreeFrogLNR beta.3|1508100:C51353D9\n"+
@@ -552,6 +584,35 @@ for(const line of data.trim().split(/\r?\n/)){
 }
 function append(p,tag,txt,cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=txt;p.appendChild(e);return e}
 function link(p,url,text){let a=append(p,'a',text);a.href=url;a.rel='noopener noreferrer';a.target='_blank';return a}
+const lnrModels={sf3500:'01',sf3500a:'02',sf3500b:'03'};
+const lnrRoot='https://raw.githubusercontent.com/PaPer-DJ/TreeFrogLNR/lnr/dist/';
+const lnrUpdate='TreeFrogLNR-Update-SF3500-v1.0.0-rc.1.zip';
+const systemName=id=>'TreeFrogLNR-System-SF3500-Rev'+lnrModels[id]+'-v1.0.0-rc.1.zip';
+if(location.protocol==='file:'){
+  for(const id of ['biosManager','biosHelp'])by(id).href='./TreeFrogLNR-BIOS-Manager.html';
+}
+function lnrOffer(parent,b,r){
+ const n=lnrModels[b?.id];
+ if(!n||r?.conflict)return;
+ const box=append(parent,'section','','lnr-offer');
+ append(box,'h3','TreeFrogLNR System · Rev'+n+' · 1.0 RC1');
+ append(box,'p','Para una tarjeta nueva. El asistente prepara tu instalación con la copia de fábrica de '+b.name+' y TreeFrogUI v2.0.0_g en tu PC. El firmware se aporta por separado.');
+ const btn=link(box,lnrRoot+systemName(b.id),'Descargar System · Rev'+n+' (.zip)');
+ btn.className='lnr-primary';btn.setAttribute('data-system',n);
+ append(box,'small','Extrae el ZIP y abre 01_PREPARAR.html. Versión candidata para pruebas.');
+ const installed=r?.ui?.includes('1.0.0-rc.1')&&r?.profile?.includes('1.0 RC1');
+ if(installed)append(box,'strong','Ya tienes instalado el menú y el perfil 1.0 RC1.');
+ else link(box,lnrRoot+lnrUpdate,'Ya tengo LNR o TreeFrogUI v2.0.0_g con perfil SF3500 → Update (.zip)').className='lnr-secondary';
+ const more=append(box,'details','');
+ append(more,'summary','Opcional · Copia de fábrica y TreeFrogUI original');
+ const ls=append(more,'div','','links');
+ link(ls,archives[b.id][0].link,'Referencia de fábrica · '+b.name);
+ link(ls,'https://github.com/tzubertowski/TreeFrogUI/releases/tag/v2.0.0_g','TreeFrogUI v2.0.0_g');
+ link(ls,'https://github.com/tzubertowski/TreeFrogUI/releases','Otras versiones de TreeFrogUI');
+ append(more,'p','Utiliza solo archivos que puedas usar legítimamente. Para esta RC1 el asistente requiere v2.0.0_g. Las otras versiones se consultan por separado.');
+ const extra=append(more,'button','Consultar originales y huellas SHA-256','small');
+ extra.type='button';extra.onclick=()=>showReference(b);
+}
 const successMessage='Se ha identificado el sistema y la versión instalada. Una misma base puede arrancar en diferentes placas.';
 const byBase=id=>bases.find(b=>b.id===id);
 const installProfile=b=>b?.id==='r36hd'?'r36sx':b?.boot;
@@ -585,7 +646,7 @@ function showReference(b){
  openSection('refs','b-'+b.id);
 }
 function backToGuide(){
- openSection('instalacion',by('steps').hidden?null:'downloadStep');
+ openSection('instalacion');
 }
 by('backToGuide').onclick=backToGuide;
 function downloadButton(parent,b){
@@ -674,7 +735,7 @@ function analyse(k) {
     notes.push('Revisa el menú, el perfil y el lanzador en el informe.');
  }
  const note=complete?successMessage:notes.join(' '),advice=complete?notes.join(' '):'';
- const report=['TreeFrogLNR · Detector de microSD v1.0.5 · 30/12/2026','',state+' · '+base,detail,note,...(advice?[advice]:[]),'','Menú      '+u,'Perfil    '+p,'Lanzador  '+l,'','ARCHIVOS DEL SISTEMA   /   Tamaño en bytes y CRC32'];
+ const report=['TreeFrogLNR · Detector de microSD · 1.0 RC1 · 30/12/2026','',state+' · '+base,detail,note,...(advice?[advice]:[]),'','Menú      '+u,'Perfil    '+p,'Lanzador  '+l,'','ARCHIVOS DEL SISTEMA   /   Tamaño en bytes y CRC32'];
  k.forEach((s,i)=>{
     if(i===8)report.push('','MENÚ Y ARRANQUE');
     if(i>=5 && i<=7 && s==='-' && match?.id!=='pro')return;
@@ -682,6 +743,7 @@ function analyse(k) {
     if(i<8&&s.includes(':'))report.push('  '+(bases.filter(b=>b.keys[i]===s).map(b=>b.name).join(' / ')||'Sin coincidencia'));
  });
  if(complete){
+   if(lnrModels[match.id]&&!conflict)report.push('','TreeFrogLNR System · Rev'+lnrModels[match.id],lnrRoot+systemName(match.id),'Update · solo con perfil SF3500',lnrRoot+lnrUpdate);
    report.push('','Software base de referencia',match.source);
    for(const asset of archives[match.id])report.push(asset.file+' · '+sizeLabel(asset),asset.url,'SHA-256 · '+asset.sha);
  }
@@ -695,6 +757,12 @@ function guide(b,report=null){
  const pro=b?.id==='pro';
  const blocked=unresolved||pro||!!report?.conflict;
  const context=by('context');
+ const supported=!!lnrModels[b?.id]&&!blocked&&report?.state!=='Análisis';
+ by('lnrSteps').hidden=!supported;
+ by('manualOffer').replaceChildren();
+ if(supported&&!read)lnrOffer(by('manualOffer'),b,null);
+ by('otherGuide').hidden=blocked||report?.state==='Análisis';
+ by('otherGuide').open=!supported&&!by('otherGuide').hidden;
  context.replaceChildren();
  context.classList.toggle('warning',blocked);
  by('manual').hidden=read||report?.state==='Análisis';
@@ -742,7 +810,7 @@ function guide(b,report=null){
  if(profileRow>=0)by('profileTable').children[profileRow].classList.add('picked');
  const profilePath='install_first/'+profile+'/';
  const help=by('baseHelp'),choice=by('profileHelp');
- const intro=append(context,'p','Si el modelo físico corresponde a esta base, el perfil de instalación es ');
+ const intro=append(context,'p',supported?'System incorpora automáticamente el perfil ':'Si el modelo físico corresponde a esta base, el perfil de instalación es ');
  append(intro,'code',profilePath);
  intro.append('.');
  if(report?.advice)append(context,'p',report.advice);
@@ -812,7 +880,10 @@ function preview(r=initial){
  document.querySelectorAll('article.focus').forEach(n=>n.classList.remove('focus'));
  if(r.complete){
     by('b-'+r.match.id).classList.add('focus');
-    downloadButton(by('match'),r.match);
+    if(!r.conflict){
+       if(lnrModels[r.match.id])lnrOffer(by('match'),r.match,r);
+       else downloadButton(by('match'),r.match);
+    }
  }
  guide(r.complete?r.match:null,r);
 }
@@ -854,6 +925,7 @@ by('copy').onclick=async()=>{
  catch{const range=document.createRange();range.selectNodeContents(by('report'));getSelection().removeAllRanges();getSelection().addRange(range);set('copy','Pulsa Ctrl+C para copiar')}
 };
 const allowed=Object.values(archives).flat().concat([
+  /* LNR_PUBLIC_CHECKSUMS */
   {
     "file": "SF3500_cleanstock.7z",
     "sha": "faea1d6b8ec42d948ed0657b0035a0cc732299495c6dccc685a57b0dac1d5b9f"

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>TreeFrogLNR System · SF3500 · Rev@@REV@@</title>
+<link rel="icon" href="data:image/png;base64,@@ICO@@">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6f7ff;background:radial-gradient(ellipse at 86% 0,#302049,transparent 58%),#0c1022;font:16px/1.53 "Segoe UI",Arial,sans-serif;min-height:100vh}main{max-width:970px;margin:auto;padding:20px}header,.fx{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{justify-content:space-between;padding:0 0 15px;border-bottom:1px solid #363955}header b{font-size:22px;letter-spacing:-.8px}em,a,.mint{font-style:normal;color:#75efdd}header img{width:53px;height:53px}.rev{color:#ffa5d1;font-size:13px;font-weight:700;letter-spacing:1.6px}.label{margin-top:24px;color:#75efdd;font-size:13px;font-weight:700;letter-spacing:1.2px}h1{font-size:clamp(29px,4.7vw,42px);line-height:1.16;letter-spacing:-1.3px;margin:6px 0 12px}p{color:#c3c6dd;margin:7px 0}strong{color:#fff}h2{font-size:19px;margin:0 0 4px;line-height:1.36}code{color:#b9e8ff;font-size:14px;overflow-wrap:anywhere}a{font-weight:600;text-underline-offset:3px}aside{background:#272136;padding:13px 17px;border-radius:12px;border-left:3px solid #ff93c7;margin:17px 0}aside p{font-size:15px;margin:0}section,details{border:1px solid #363955;border-radius:14px;background:#171b32;margin:14px 0;padding:20px}section{display:grid;grid-template-columns:37px minmax(0,1fr);gap:12px}.num{display:grid;place-items:center;width:34px;height:34px;font-weight:700;color:#70eadb;background:#1a3b46;border-radius:9px}button{background:#2c3253;color:#f5f7ff;border:1px solid #495581;font:600 15px/1.3 "Segoe UI",Arial,sans-serif;border-radius:10px;padding:12px 17px;cursor:pointer}button:not(:disabled):hover{background:#374168;border-color:#76efdd}button:disabled{opacity:.55;cursor:default}#go{background:#72eedb;color:#0c1a28;border:0}#go:hover{background:#acfff2}.sub{color:#b9bed8;font-size:14px;overflow-wrap:anywhere}.sub.ok,.ok{color:#79f2d5}.err{color:#ffcca5}.fx{margin-top:13px}.fx a{font-size:14px}header .fx{margin:0}summary{cursor:pointer;font-weight:600}progress{width:100%;margin-top:14px;height:13px;accent-color:#6bf2db}.result{border-color:#315569;background:linear-gradient(120deg,#15283b,#161c34)}footer{font-size:14px;color:#b1b8cf;padding:8px 0 28px}.mark{overflow-wrap:anywhere}details li{margin:10px 0;color:#d4d7ed}ol{padding-left:22px}
+@media(max-width:570px){main{padding:14px}section{display:block;padding:15px}.num{margin-bottom:9px}button{width:100%}.fx{gap:10px}header{gap:7px}.rev{font-size:12px}header b{font-size:20px}body{font-size:15px}}
+</style></head>
+<body><main><header><div class="fx"><img alt="" src="data:image/png;base64,@@ICO@@"><b>TreeFrog<em>LNR</em> System</b></div><span class="rev">SF3500 · REV@@REV@@ &nbsp; / &nbsp; 1.0 RC1</span></header>
+<div class="label">INSTALACIÓN EN TARJETA NUEVA</div>
+<h1>Prepara tu SF3500 @@VARIANT@@</h1>
+<p>Este asistente reúne la base que ya funciona en tu consola, los componentes de TreeFrogUI v2.0.0_g y la versión 1.0 RC1 de LaNaveRETRO. Todo se procesa en tu ordenador. No se formatea ni se escribe en la microSD.</p>
+<aside><p><strong>Conserva la original y guarda tus partidas.</strong> Esta instalación incluye tarjetas de memoria de PS1 vacías. Si vas a actualizar una instalación que funciona, utiliza <a href="https://github.com/PaPer-DJ/TreeFrogLNR#descargas" target="_blank" rel="noopener noreferrer">Update</a>. <a href="./02_INFO-TOOLS/%23%20TreeFrogLNR-Detector-Web.html">Identifica la base</a> si tienes dudas sobre la revisión.</p></aside>
+<section><span class="num">1</span><div><h2>Selecciona la carpeta de fábrica</h2><p>Usa tu copia original de esta revisión. Si tienes <code>@@STOCK@@.7z</code>, extráelo con <a href="https://www.7-zip.org/" target="_blank" rel="noreferrer">7-Zip</a> y elige la carpeta que contiene <code>cubegm</code> y <code>rootfs</code>. Conserva también los archivos ocultos.</p>
+<div class="fx"><button id="sPick">Elegir carpeta extraída</button><input id="stock" type="file" webkitdirectory multiple hidden><a href="@@URL@@" target="_blank" rel="noreferrer">Referencia de fábrica · Rev@@REV@@ ↗</a></div>
+<p class="sub" id="sState" role="status">Usa la carpeta del PC. Una copia que ya tenga otro menú puede haber cambiado.</p></div></section>
+<section><span class="num">2</span><div><h2>Añade TreeFrogUI v2.0.0_g</h2><p>Selecciona <code>TreeFrogUI_v2.0.0_g.zip</code> sin descomprimirlo. Utiliza la descarga completa de esa versión. Los ZIP de actualización tienen otros contenidos.</p>
+<div class="fx"><button id="tPick">Elegir ZIP completo</button><input id="tree" type="file" accept=".zip" hidden><a href="https://github.com/tzubertowski/TreeFrogUI/releases/download/v2.0.0_g/TreeFrogUI_v2.0.0_g.zip" target="_blank" rel="noreferrer">TreeFrogUI v2.0.0_g · 200 MiB ↗</a></div>
+<p class="sub" role="status" id="tState">Se comprobará la huella SHA-256 de la versión compatible.</p></div></section>
+<section class="result"><span class="num">3</span><div><h2>Crea la instalación de LaNaveRETRO</h2><p>Reserva 2 GB libres en el PC. Generaremos un ZIP con <code>01_MICROSD</code> y sus @@N@@ archivos. Deja abierta esta ventana hasta que termine la descarga.</p>
+<div class="fx"><button id="go" disabled>Crear mi ZIP para la SF3500</button><button id="stop" hidden>Cancelar</button></div><progress id="progress" max="1" value="0" hidden></progress><p id="state" class="sub mark" role="status">Faltan las dos fuentes de los pasos anteriores.</p>
+<p id="ok" hidden><strong>Ya puedes extraer tu ZIP en el PC.</strong> Copia el contenido de <code>01_MICROSD</code> a una tarjeta nueva FAT32 con clúster de 32 KiB. Comprueba la copia con <a href="./_02_VERIFICAR.html">el verificador</a> antes del primer arranque.</p></div></section>
+<details id="more"><summary>Cómo terminar la instalación y añadir tus juegos</summary><ol>
+<li>Usa una microSD nueva de marca reconocida. Retira la original y comprueba la unidad de destino. El formateo borra sus datos. Prepara una partición FAT32 con clúster de 32 KiB.</li>
+<li>Abre el ZIP generado en el PC, extráelo y copia <strong>todo lo que contiene</strong> <code>01_MICROSD</code>. Al abrir la tarjeta verás <code>MD</code>, <code>cubegm</code>, <code>frogui</code>, <code>roms</code>, <code>rootfs</code>, <code>autorun.ico</code> y <code>autorun.inf</code>. Conserva las carpetas vacías y los ficheros ocultos.</li>
+<li>Abre <a href="./_02_VERIFICAR.html">_02_VERIFICAR.html</a> y verifica la copia de la nueva tarjeta. Si todo coincide, expulsa la tarjeta con seguridad y prueba la consola. Confirma el logotipo de LaNaveRETRO y <strong>1.0 RC1</strong>.</li>
+<li>Después de apagar la consola, añade un juego propio y usa <a href="./02_INFO-TOOLS/TreeFrogLNR-BIOS-Manager.html">BIOS Manager</a>. Para poner carátulas, coloca el PNG con el nombre del juego sin extensión en <code>roms/sistema/media/boxes</code>.</li>
+</ol></details>
+<details><summary>Integridad, privacidad y compatibilidad</summary><p>Abre esta página en Chrome o Edge recientes de escritorio. Los botones de selección solo leen los archivos localmente. Los enlaces a fuentes externas se abren cuando los pulsas. Se comprueban las rutas, los tamaños y el SHA-256 de cada componente previsto. El ZIP de instalación solo incluye las rutas del manifiesto. El asistente omite los demás archivos, como los juegos y las partidas del usuario. Si falla una comprobación, el ZIP se cancela.</p><p>Haz uso de fuentes que tengas derecho a utilizar. La revisión identifica un conjunto de software y no certifica el hardware. La SF3000 HD utiliza otro lanzador. Consulta los avisos en <a href="./03_LICENCIAS/_00_INDICE.html">Licencias</a>.</p></details>
+<footer>TreeFrogLNR · LaNaveRETRO · v1.0.0-rc.1 · Candidata en pruebas</footer></main>
+<script id="index" type="application/json">@@JSON@@</script>
+<script>
+'use strict';
+const spec=JSON.parse(document.getElementById('index').textContent);
+const el=s=>document.getElementById(s);
+const enc=new TextEncoder(),dec=new TextDecoder();
+let stock=null,tree=null,busy=false,cancelled=false;
+function note(key,txt,cls=''){el(key).textContent=txt;el(key).className='sub mark '+cls}
+function update(){el('go').disabled=busy||!stock||!tree;el('sPick').disabled=el('tPick').disabled=busy;el('stop').hidden=!busy}
+function pending(){
+ el('ok').hidden=true;el('progress').hidden=true;
+ note('state',stock&&tree?'Fuentes seleccionadas. Al crear el ZIP se comprobarán todos los archivos.':stock?'Selecciona TreeFrogUI en el paso 2.':tree?'Selecciona la base del paso 1.':'Faltan las dos fuentes de los pasos anteriores.');
+ update()
+}
+const sha=async u=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',u)),x=>x.toString(16).padStart(2,'0')).join('');
+function abort(){if(cancelled)throw Error('Operación cancelada. No se ha generado ningún archivo.')}
+function assert(c,msg){if(!c)throw Error(msg)}
+async function stockIndex(files){
+ const selected=new Map(), required=spec.files.filter(r=>r[1]==='S');
+ const paths=new Map(required.map(v=>[v[0].toLowerCase(),v[0]]));
+ const roots=new Set();
+ for(const f of files){
+  const k=f.webkitRelativePath.replace(/\\/g,'/'),a=k.split('/');
+  for(let i=1;i<Math.min(4,a.length);i++){
+   const rel=a.slice(i).join('/').toLowerCase(),p=paths.get(rel);
+   if(p===undefined)continue;
+   if(selected.has(p))throw Error('Hay más de una copia de '+p+'. Selecciona solo la raíz de la base original.');
+   selected.set(p,f);roots.add(a.slice(0,i).join('/'));break;
+  }
+ }
+ assert(roots.size===1,'Elige una sola carpeta que contenga cubegm y rootfs. No combines bases diferentes.');
+ const probes=new Set(['cubegm/dtb.bin','cubegm/rkgame','cubegm/AcXtrnal','cubegm/driver.so','rootfs/usr/bin/cubevol']);
+ for(const [p,,n,h] of required){
+   const f=selected.get(p);
+   assert(f&&f.size===n,'Base incorrecta o incompleta en '+p+'. Necesitas @@STOCK@@.7z sin modificar.');
+   if(probes.has(p))assert(await sha(await f.arrayBuffer())===h,'La revisión no coincide en '+p+'. Usa el detector antes de continuar.');
+ }
+ return selected
+}
+function zipIndex(data){
+ const v=new DataView(data),short=i=>v.getUint16(i,true),long=i=>v.getUint32(i,true);
+ let end=v.byteLength-22;
+ while(end>=0&&long(end)!==0x06054b50)end--;
+ assert(end>=0,'ZIP de TreeFrogUI sin directorio central.');
+ let at=long(end+16),map=new Map();
+ for(let i=0;i<short(end+10);i++){
+  assert(long(at)===0x02014b50,'ZIP incompatible.');
+  const nl=short(at+28),name=dec.decode(new Uint8Array(data,at+46,nl)),loc=long(at+42);
+  map.set(name,[loc+30+short(loc+26)+short(loc+28),long(at+20),short(at+10)]);
+  at+=46+nl+short(at+30)+short(at+32);
+ }
+ return map
+}
+async function treeIndex(f){
+ assert(f.size===spec.treeSize,'Selecciona el ZIP completo sin modificar, TreeFrogUI_v2.0.0_g.zip.');
+ const data=await f.arrayBuffer();
+ assert(await sha(data)===spec.treeHash,'El SHA-256 no coincide con TreeFrogUI_v2.0.0_g.zip. Comprueba la versión.');
+ return {f,map:zipIndex(data)}
+}
+async function choose(id){
+ const input=el(id),file=input.files[0];if(!file||busy)return;
+ busy=true;update();el('stop').hidden=true;el('ok').hidden=true;
+ const isS=id==='stock',status=isS?'sState':'tState';if(isS)stock=null;else tree=null;
+ note(status,'Comprobando…');
+ try{
+  if(isS){stock=await stockIndex(Array.from(input.files));note(status,'Rev@@REV@@ · '+stock.size+' rutas de fábrica localizadas.','ok')}
+  else{tree=await treeIndex(file);note(status,'Versión correcta · SHA-256 verificado.','ok')}
+ }catch(e){note(status,e.message,'err')}
+ finally{input.value='';busy=false;pending()}
+}
+function inflate(data){
+ const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+ return new Response(stream).arrayBuffer()
+}
+async function getBytes(p,k){
+ if(k==='S')return stock.get(p).arrayBuffer();
+ if(k==='L')return inflate(Uint8Array.from(atob(spec.local[p]),c=>c.charCodeAt(0)));
+ const name='release/'+(k==='P'?'install_first/sf3500/':'')+p;
+ const row=tree.map.get(name);assert(row,'Falta '+name);
+ const [pos,len,method]=row;
+ const compressed=tree.f.slice(pos,pos+len);
+ return method===8?inflate(compressed):compressed.arrayBuffer();
+}
+const table=Uint32Array.from({length:256},(_,i)=>{let r=i;for(let j=0;j<8;j++)r=r&1?0xedb88320^(r>>>1):r>>>1;return r});
+function crc32(data){let c=-1;for(let i=0;i<data.length;i++)c=table[(c^data[i])&255]^(c>>>8);return (c^-1)>>>0}
+function archive(){
+ // Classic UTF-8 ZIP, no ZIP64. Keep one uncompressed file in memory at a time.
+ const parts=[],central=[];let offset=0,cdsize=0;
+ function header(name,n,len,crc,method,dir,cd){
+  const prefix=cd?46:30,arr=new Uint8Array(prefix+name.length),v=new DataView(arr.buffer);
+  const a=(i,x)=>v.setUint16(i,x,true),b=(i,x)=>v.setUint32(i,x,true);
+  b(0,cd?0x02014b50:0x04034b50);if(cd)a(4,20);
+  const j=cd?6:4;a(j,20);a(j+2,0x800);a(j+4,method);a(j+8,((2026-1980)<<9)|(12<<5)|30);
+  b(j+10,crc);b(j+14,len);b(j+18,n);a(j+22,name.length);
+  if(cd){b(38,dir?16:32);b(42,offset)}
+  arr.set(name,prefix);return arr
+ }
+ function add(path,n,body,crc,method,dir=false){
+  const name=enc.encode(path),len=body.size;
+  const local=header(name,n,len,crc,method,dir,false),cd=header(name,n,len,crc,method,dir,true);
+  parts.push(local,body);central.push(cd);offset+=local.length+len;cdsize+=cd.length
+ }
+ return {dir:p=>add(p+'/',0,new Blob([]),0,0,true),add,finish:()=>{
+   assert(offset+cdsize<4294967295&&central.length<65535,'Paquete fuera de los límites del ZIP estándar.');
+   const v=new DataView(new ArrayBuffer(22));v.setUint32(0,0x06054b50,true);
+   for(const i of [8,10])v.setUint16(i,central.length,true);
+   v.setUint32(12,cdsize,true);v.setUint32(16,offset,true);
+   return new Blob([...parts,...central,v.buffer],{type:'application/zip'})
+ }}
+}
+async function build(){
+ assert(stock&&tree,'Selecciona las dos fuentes.');
+ const out=archive(),root='01_MICROSD/';
+ out.dir('01_MICROSD');for(const p of spec.dirs)out.dir(root+p);
+ const n=spec.files.length;
+ for(let i=0;i<n;i++){
+  abort();
+  const [p,k,size,hash]=spec.files[i];
+  if(i%20===0||size>1048576){el('progress').value=i/n;note('state','Comprobando '+(i+1)+' de '+n+' · '+p)}
+  const data=await getBytes(p,k);
+  assert(data.byteLength===size&&await sha(data)===hash,'No coincide '+p+'. Revisa '+(k==='S'?'la copia de fábrica':k==='L'?'el instalador LNR':'TreeFrogUI')+'.');
+  const bytes=new Uint8Array(data),crc=crc32(bytes);
+  const raw=new Blob([bytes]);
+  let body=raw,method=0;
+  if(size>=120){
+    const compressed=await new Response(raw.stream().pipeThrough(new CompressionStream('deflate-raw'))).blob();
+    if(compressed.size<size){body=compressed;method=8}
+  }
+  out.add(root+p,size,body,crc,method)
+ }
+ abort();return out.finish()
+}
+async function run(){
+ if(busy||!stock||!tree)return;
+ busy=true;cancelled=false;update();el('progress').hidden=false;el('progress').value=0;el('ok').hidden=true;
+ try{
+  const result=await build(),a=document.createElement('a'),url=URL.createObjectURL(result);
+  a.href=url;a.download='TreeFrogLNR-Mi-SF3500-Rev@@REV@@-1.0-RC1.zip';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
+  el('progress').value=1;note('state','ZIP generado · '+spec.files.length+' archivos comprobados · '+spec.dirs.length+' carpetas. Consulta las descargas del navegador.','ok');
+  el('ok').hidden=false;el('more').open=true
+ }catch(e){note('state',e.message||'La preparación se ha interrumpido. Revisa las fuentes y el espacio disponible.','err')}
+ finally{busy=false;update()}
+}
+el('sPick').onclick=()=>el('stock').click();el('tPick').onclick=()=>el('tree').click();
+for(const id of ['stock','tree'])el(id).onchange=()=>choose(id);
+el('go').onclick=run;el('stop').onclick=()=>{cancelled=true;note('state','Cancelando…')};
+try{new CompressionStream('deflate-raw');new DecompressionStream('deflate-raw');assert(crypto.subtle,'');pending()}catch{busy=true;update();note('state','Abre el archivo en una versión reciente de Chrome o Edge de escritorio.','err')}
+</script></body></html>

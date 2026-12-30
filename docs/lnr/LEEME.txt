@@ -1,5 +1,5 @@
-TreeFrogLNR v0.1.0-beta.5  ·  LaNaveRETRO  ·  30/12/2026
-Actualización para SF3500  ·  Beta pública en pruebas
+TreeFrogLNR v1.0.0-rc.1  ·  LaNaveRETRO  ·  30/12/2026
+Actualización para SF3500  ·  Candidata pública en pruebas
 
 ANTES DE COPIAR
 
@@ -10,10 +10,10 @@ la pantalla tenga la misma resolución.
 
 Si solo tienes la tarjeta de fábrica, guárdala intacta y prepara una nueva.
 Usa el detector y sigue «Instrucciones de instalación» para montar y probar
-primero el sistema base y TreeFrogUI con el perfil correcto.
+la instalación con System en el PC. System ya incluye la actualización.
 https://paper-dj.github.io/TreeFrogLNR/#instalacion
 
-También puedes abrir tools/TreeFrogLNR-Detector-Web.html en el PC con
+También puedes abrir 02_INFO-TOOLS/# TreeFrogLNR-Detector-Web.html en el PC con
 Chrome o Edge. El detector identifica el software instalado. Una misma
 base puede arrancar en diferentes placas. Ante una duda, detente aquí.
 
@@ -29,8 +29,8 @@ ACTUALIZACIÓN
    No borres carpetas, no copies 01_INSTALAR como carpeta, no edites los
    scripts en Windows y no renombres el ZIP como update.zip.
 5. Expulsa la microSD de forma segura, insértala y enciende la SF3500.
-   Retrowave muestra BETA 5. En START > Sistema > Versión del menú debe
-   aparecer v0.1.0-beta.5. Si conservas otro tema, busca Retrowave-LNR en
+   Retrowave muestra 1.0 RC1. En START > Sistema > Versión del menú debe
+   aparecer v1.0.0-rc.1. Si conservas otro tema, busca Retrowave-LNR en
    Apariencia. Prueba los botones y el sonido con un juego que ya conozcas.
 
 Si aparece REVISAR ARRANQUE, revisa cubegm/zhijack.sh. Si aparece REVISAR
@@ -57,7 +57,7 @@ Con el juego seleccionado, pulsa SELECT > Consultar manual > A.
 La guía de bolsillo está en roms/Ebook. El lector y Rockbox deben estar
 instalados en tu base para abrir los PDF y escuchar música.
 
-NOVEDADES DE LA BETA.5
+FUNCIONES DE JUEGO QUE SE CONSERVAN DESDE LA BETA.5
 
 En START > Partidas, Velocidad Sondeo viene en Rápida (LNR). PicoArch
 consulta cruceta y botones cada 4 ms y conserva toques breves. Clásica
@@ -89,17 +89,25 @@ START > Sistema > Registros > Rendimiento antes de lanzar el juego.
 Al salir, revisa cubegm/logs/LNR10.TXT. Puede incluir rutas personales.
 Oculta cualquier dato privado antes de compartir el informe.
 
+BIOS MANAGER
+
+Abre 02_INFO-TOOLS/TreeFrogLNR-BIOS-Manager.html en el PC o entra en
+https://paper-dj.github.io/TreeFrogLNR/bios/
+Selecciona la raíz de la tarjeta con tus juegos. Consulta la ruta, el
+núcleo y las alternativas antes de añadir tus archivos. Puedes exportar
+los pendientes y preparar un ZIP local con las BIOS que aportes.
+
 CÓDIGO Y CRÉDITOS
 
 TreeFrogLNR adapta la interfaz, el lanzador y PicoArch de TreeFrogUI.
 Gracias a Tomasz Zubertowski, Desoxyn, Q_ta, neonloop y sus colaboradores.
-Interfaz CC BY-NC-SA 4.0. Consulta las licencias en licencias/ y la de
+Interfaz CC BY-NC-SA 4.0. Consulta las licencias en 03_LICENCIAS/ y la de
 Atkinson Hyperlegible en 01_INSTALAR/frogui/fonts/.
 
 Código, compilación y guía de pruebas de esta versión
-https://github.com/PaPer-DJ/TreeFrogLNR/tree/lnr-v0.1.0-beta.5
-https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/67e51ecbebd5e4368a8da31f1d73d07c012c6da6
+https://github.com/PaPer-DJ/TreeFrogLNR/tree/lnr-v1.0.0-rc.1
+https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/0254b3865ce4d65bcaf429eb57fc33d362dd2bb2
 https://github.com/tzubertowski/TreeFrogUI_picoarch/tree/ffacab91541ef78f7d3289af33c7c278f68c94b3
 
-El ZIP contiene únicamente la actualización, el detector y documentación.
+El ZIP contiene únicamente la actualización, las herramientas y documentación.
 Necesitas tu instalación compatible, tus juegos y las BIOS que correspondan.
