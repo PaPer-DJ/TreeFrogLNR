@@ -1,0 +1,83 @@
+TreeFrogLNR v0.1.0-beta.4  ·  LaNaveRETRO  ·  30/12/2026
+Actualización para SF3500  ·  Beta pública en pruebas
+
+ANTES DE COPIAR
+
+Utiliza este ZIP solo si tu SF3500 ya arranca con TreeFrogUI v2.0.0_g
+y el perfil SF3500, o con una beta de TreeFrogLNR sobre esa misma base.
+Incluye el lanzador de la SF3500. No lo instales en la SF3000 HD, aunque
+la pantalla tenga la misma resolución.
+
+Si solo tienes la tarjeta de fábrica, guárdala intacta y prepara una nueva.
+Usa el detector y sigue «Instrucciones de instalación» para montar y probar
+primero el sistema base y TreeFrogUI con el perfil correcto.
+https://paper-dj.github.io/TreeFrogLNR/#instalacion
+
+También puedes abrir tools/TreeFrogLNR-Detector-Web.html en el PC con
+Chrome o Edge. El detector identifica el software instalado. Una misma
+base puede arrancar en diferentes placas. Ante una duda, detente aquí.
+
+ACTUALIZACIÓN
+
+1. Sal del juego, espera a que vuelva el menú y apaga la consola.
+2. En el PC, haz una copia completa de la microSD que funciona, incluidas
+   las carpetas ocultas, los ajustes, las partidas y los estados.
+3. Extrae el ZIP en el PC. Entra en 01_INSTALAR y copia juntas las tres
+   carpetas cubegm, frogui y roms a la raíz de la tarjeta de pruebas.
+   Combina las carpetas y sustituye los archivos coincidentes.
+4. Debes ver, por ejemplo, E:\cubegm\zhijack.sh y E:\frogui\fonts\.
+   No borres carpetas, no copies 01_INSTALAR como carpeta, no edites los
+   scripts en Windows y no renombres el ZIP como update.zip.
+5. Expulsa la microSD de forma segura, insértala y enciende la SF3500.
+   Retrowave muestra BETA 4. En START > Sistema > Versión del menú debe
+   aparecer v0.1.0-beta.4. Si conservas otro tema, busca Retrowave-LNR en
+   Apariencia. Prueba los botones y el sonido con un juego que ya conozcas.
+
+Si aparece REVISAR ARRANQUE, revisa cubegm/zhijack.sh. Si aparece REVISAR
+PICOARCH, comprueba los dos ejecutables. Copia de nuevo el paquete completo
+y reinicia. Si la consola no arranca, apágala y vuelve a tu tarjeta de
+respaldo. Para regresar a la versión anterior, restaura la copia completa
+en la tarjeta de pruebas tras guardar las partidas nuevas por separado.
+
+PRIMEROS PASOS
+
+START abre los ajustes. En Biblioteca elige Cajas, Capturas, Logos, Clásico
+o Sin imagen. Pulsa Y en Sistemas para pasar de lista a iconos. Dentro de
+una lista de juegos, Y añade o quita un favorito. Con Volver a la lista
+activado volverás al juego seleccionado al salir de una partida.
+
+Para roms/32x/BC Racers (USA).zip puedes añadir tus propios archivos.
+
+   roms/32x/media/boxes/BC Racers (USA).png
+   roms/32x/media/images/BC Racers (USA).png
+   roms/32x/media/wheels/BC Racers (USA).png
+   roms/32x/media/manuals/BC Racers (USA).pdf
+
+Con el juego seleccionado, pulsa SELECT > Consultar manual > A.
+La guía de bolsillo está en roms/Ebook. El lector y Rockbox deben estar
+instalados en tu base para abrir los PDF y escuchar música.
+
+PRUEBAS Y REGISTROS
+
+Los registros de LNR empiezan apagados. En CPS1 y Neo Geo compatibles,
+juega unos segundos y pulsa SELECT + START para ver en pausa la media
+reciente de FPS emulados y el tiempo del ciclo más lento. Sal desde el
+menú de pausa para volver a la lista. Para investigar tirones, elige
+START > Sistema > Registros > Rendimiento antes de lanzar el juego.
+Al salir, revisa cubegm/logs/LNR7.TXT. Puede incluir rutas personales.
+Oculta cualquier dato privado antes de compartir el informe.
+
+CÓDIGO Y CRÉDITOS
+
+TreeFrogLNR adapta la interfaz, el lanzador y PicoArch de TreeFrogUI.
+Gracias a Tomasz Zubertowski, Desoxyn, Q_ta, neonloop y sus colaboradores.
+Interfaz CC BY-NC-SA 4.0. Consulta las licencias en licencias/ y la de
+Atkinson Hyperlegible en 01_INSTALAR/frogui/fonts/.
+
+Código, compilación y guía de pruebas de esta versión
+https://github.com/PaPer-DJ/TreeFrogLNR/tree/lnr-v0.1.0-beta.4
+https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/b4052d96fb904312dbbd0b4b7ed947f37171965b
+https://github.com/tzubertowski/TreeFrogUI_picoarch/tree/ffacab91541ef78f7d3289af33c7c278f68c94b3
+
+El ZIP contiene únicamente la actualización, el detector y documentación.
+Necesitas tu instalación compatible, tus juegos y las BIOS que correspondan.

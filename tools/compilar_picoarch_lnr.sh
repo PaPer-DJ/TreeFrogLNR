@@ -21,16 +21,18 @@ files=(libpicofe/input libpicofe/in_sdl libpicofe/linux/in_evdev libpicofe/linux
 mkdir -p "$tmp/libpicofe/linux"
 if [[ ${LNR_CONTROL:-0} != 1 ]]; then
  ln -s "$pa"/libpicofe/*.h "$tmp/libpicofe/"
- for f in main.c menu.c plat_sf3000.c plat_sdl.c frogui_settings.c frogui_settings.h libpicofe/menu.c; do
+ for f in main.c menu.c plat_sf3000.c plat_sdl.c hwdisp.c core.c frogui_settings.c frogui_settings.h libpicofe/menu.c; do
     git show "$pin:$f" > "$tmp/$f"
  done
- patch -d "$tmp" --batch -p1 < "$tree/patches/picoarch-lnr.patch"
+ patch -d "$tmp" --batch --fuzz=0 -p1 < "$tree/patches/picoarch-lnr.patch"
 fi
 for bin in picoarch picoarch_hi; do
   cpu=(-mtune=74kc -mdspr2); link=()
   if [[ $bin == picoarch_hi ]]; then cpu=(-mtune=24kc); link=(-Ofast -Wl,-Ttext-segment=0x20000000); fi
   flags=(-mips32r2 -march=mips32r2 "${cpu[@]}" -mfp32 -mhard-float -mlong-calls -EL "--sysroot=$sys")
   cc=("$tc"gcc "${flags[@]}" -Wall -fdata-sections -ffunction-sections "-I$tmp" -I./ "-I$ui/common" -I./libretro-common/include/ "-I$sys/usr/include" "-I$sys/usr/include/SDL" -D_GNU_SOURCE=1 -D_REENTRANT '-DPICO_HOME_DIR="/.picoarch/"' '-DCONTENT_DIR="/mnt/SDCARD/Roms"' -DUSE_C_SCALER -DPLATFORM_SF3000 -Ofast -DNDEBUG)
+  # Identify the high-linked frontend separately in D7 reports.
+  if [[ $bin == picoarch_hi ]]; then cc+=(-DLNR_HIGH_LINK=1); fi
   objs=()
   for f in "${files[@]}"; do
     src="$f.c"

@@ -1,4 +1,4 @@
-"""Exercise the actual PicoArch audio loop and geometry using the MIPS SDK.
+"""Exercise the patched PicoArch audio loop, geometry, settings and FPS counter on MIPS.
 Usage: SDK=/path/to/sdk python3 tests/lnr_output.py /path/to/TreeFrogUI_picoarch
 """
 import os
@@ -17,11 +17,13 @@ qemu = shutil.which('qemu-mipsel') or shutil.which('qemu-mipsel-static')
 assert qemu
 with tempfile.TemporaryDirectory() as d:
     local = Path(d)
-    for path in ('frogui_settings.c', 'frogui_settings.h', 'main.c', 'libpicofe/menu.c', 'plat_sdl.c'):
+    for path in ('frogui_settings.c', 'frogui_settings.h', 'main.c', 'libpicofe/menu.c',
+                 'plat_sdl.c', 'core.c', 'menu.c', 'hwdisp.c'):
         p = local / path
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(sp.check_output(['git', 'show', 'ffacab91541ef78f7d3289af33c7c278f68c94b3:'+path], cwd=src))
-    sp.run(['patch','-s','-p1','-i',base/'patches/picoarch-lnr.patch'],cwd=d,check=True)
+    sp.run(['patch', '--batch', '--fuzz=0', '-s', '-p1', '-i', base / 'patches/picoarch-lnr.patch'],
+           cwd=d, check=True)
     s = (local/'plat_sdl.c').read_text()
     sound = s[s.index('if (audio_mono) {',s.index('Downmix with')):s.index('/* Some stock driver variants return immediately',s.index('Downmix with'))]
     ratio = s[s.index('struct aspect_def {'):s.index('const char *const *sf3000_aspect_names')]
@@ -42,6 +44,10 @@ static enum scale_size scale_size;
 struct pair { int16_t left, right; };
 static void run_mix(struct pair *chunk) {
 ''' + sound + '\n}\n' + ratio + r'''
+static void check_log_level(const char *cfg, int expected) {
+    FILE *f=fopen("settings.txt","w"); assert(f); fputs(cfg,f); fclose(f);
+    assert(frogui_log_level()==expected);
+}
 static void test(const char *cfg,int compact,int mono,int asp,double expected) {
     FILE *f=fopen("settings.txt","w"); assert(f); fputs(cfg,f); fclose(f);
     audio_mono=1; aspect_ratio_mode=7;
@@ -58,7 +64,14 @@ static void test(const char *cfg,int compact,int mono,int asp,double expected) {
 int main(void) {
     audio_mono=1; aspect_ratio_mode=5;
     frogui_game_output(&audio_mono,&aspect_ratio_mode,0);
-    assert(audio_mono==1 && aspect_ratio_mode==5);
+    assert(audio_mono==1 && aspect_ratio_mode==5 && frogui_log_level()==0);
+    check_log_level("lnr_logs=0\n",0);
+    check_log_level("lnr_logs=1\r\n",1);
+    check_log_level("lnr_logs=2\n",2);
+    check_log_level("lnr_logs=3",3);
+    check_log_level("lnr_logs=4\n",0);
+    check_log_level("lnr_logs=30\n",0);
+    check_log_level("lnr_logs=on\n",0);
     aspect_ratio=1.5;
     test("custom_aspect_ratios=on\n",0,1,7,1.6);
     test("lnr_audio=stereo\r\nlnr_aspect=core\r\n",0,0,1,1.5);
@@ -68,9 +81,17 @@ int main(void) {
     test("lnr_aspect=oops\nlnr_audio=oops",0,1,7,1.6);
     aspect_ratio=0;
     test("lnr_audio=stereo\nlnr_aspect=core",0,0,1,4.0/3.0);
-    puts("PASS MIPS: audio, channel extremes, aspect ratio, native fallback, GB350 and legacy settings");
+    puts("PASS MIPS: audio, channel extremes, aspect ratio, native fallback, GB350, log levels and legacy settings");
 }
 '''
     (local/'test.c').write_text(test)
-    sp.run([cc,'--sysroot='+str(root),'-mips32r2','-mfp32','-mhard-float','-EL','-I'+str(root/'usr/include'),'-L'+str(root/'usr/lib'),'-O2','-DFROGUI_SETTINGS_FILE="settings.txt"','test.c','frogui_settings.c','-o','test'],cwd=d,check=True)
-    sp.run([qemu,'-cpu','74Kf','-L',root,'./test'],cwd=d,check=True)
+    flags = [cc, '--sysroot=' + str(root), '-mips32r2', '-mfp32', '-mhard-float', '-EL',
+             '-I' + str(root / 'usr/include'), '-L' + str(root / 'usr/lib'), '-O2']
+
+    def run_test(name, *args):
+        sp.run([*flags, *args, '-o', name], cwd=d, check=True)
+        sp.run([qemu, '-cpu', '74Kf', '-L', root, './' + name], cwd=d, check=True)
+
+    run_test('output', '-DFROGUI_SETTINGS_FILE="settings.txt"', 'test.c', 'frogui_settings.c')
+    run_test('counter', '-I' + str(local), '-I' + str(src),
+             base / 'tests/lnr_counter.c', src / 'libpicofe/fonts.c')

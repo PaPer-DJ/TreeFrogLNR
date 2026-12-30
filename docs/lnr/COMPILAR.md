@@ -1,0 +1,58 @@
+# Compilar TreeFrogLNR v0.1.0-beta.4
+
+El paquete es una actualización del perfil **SF3500** sobre TreeFrogUI v2.0.0_g. En esta versión la etiqueta es `lnr-v0.1.0-beta.4`. La revisión de la interfaz queda fijada por el submódulo [TreeFrogLNR-UI](https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/b4052d96fb904312dbbd0b4b7ed947f37171965b). Sigue la [guía de instalación](LEEME.txt) si lo que buscas es usar la descarga ya compilada.
+
+## Preparar el código
+
+Trabaja en Linux x86-64 con Git, Bash, un compilador C nativo, patch, Python 3, QEMU de usuario para MIPS little-endian y el [SDK Buildroot de la SF3000](https://github.com/game-de-it/sf3000/releases/tag/sf3000_toolchain_v0.1). Ajusta la primera ruta al SDK ya extraído.
+
+```bash
+export SDK="$HOME/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot"
+export MIPS="$SDK/opt/ext-toolchain/bin/mips-mti-linux-gnu-"
+export SYSROOT="$SDK/mipsel-buildroot-linux-gnu/sysroot"
+export SOURCE_DATE_EPOCH=1798588800
+git clone --branch lnr-v0.1.0-beta.4 --recursive https://github.com/PaPer-DJ/TreeFrogLNR.git
+git clone https://github.com/tzubertowski/TreeFrogUI_picoarch.git picoarch
+git -C picoarch checkout ffacab91541ef78f7d3289af33c7c278f68c94b3
+git -C picoarch submodule update --init libretro-common
+cd TreeFrogLNR
+git submodule status --recursive
+```
+
+El lanzador SF3500 está en [assets/lnr/zhijack-sf3500.sh](../../assets/lnr/zhijack-sf3500.sh). El parche [picoarch-lnr.patch](../../patches/picoarch-lnr.patch) se aplica durante la compilación en un directorio temporal. Usa una copia limpia de PicoArch con `libretro-common` en `88252880232fb8488296dc0cd4c57d6fb8159b3d`.
+
+## Construir y comprobar
+
+```bash
+set -eu
+mkdir -p out/ui out/pa
+OUTDIR="$PWD/out/ui" sh frogui/build_libretro.sh
+tools/compilar_picoarch_lnr.sh out/pa ../picoarch frogui
+sh frogui/tests/lnr_art.sh
+sh frogui/tests/lnr_manual.sh
+(cd frogui && python3 tests/test_translations.py)
+python3 tests/lnr_output.py ../picoarch
+python3 tests/lnr_logs.py
+sh -n assets/lnr/zhijack-sf3500.sh
+sh tools/preparar_beta_lnr.sh out/01_INSTALAR frogui out/ui/frogui_libretro.so out/pa assets/lnr/xgame-logo.bmp assets/lnr
+```
+
+El destino `out/01_INSTALAR` debe estar libre. La herramienta crea la estructura de la tarjeta y comprueba la imagen de arranque. El árbol de instalación contiene doce archivos. Los binarios de esta actualización están en `cubegm/picoarch`, `cubegm/picoarch_hi` y `cubegm/cores/frogui_libretro.so`. Mantén esos tres ficheros y el lanzador juntos.
+
+## Verificar la distribución
+
+```bash
+(cd dist && sha256sum -c SHA256SUMS.txt)
+unzip -t dist/TreeFrogLNR-v0.1.0-beta.4-SF3500.zip
+unzip -q dist/TreeFrogLNR-v0.1.0-beta.4-SF3500.zip -d out/publicada
+(cd out/publicada && sha256sum -c SHA256SUMS.txt)
+diff -qr out/01_INSTALAR out/publicada/01_INSTALAR
+```
+
+Los archivos de comprobación están pensados para la misma cadena de compilación. Otra versión del SDK puede cambiar los binarios y sus firmas en el detector. Para una versión posterior, actualiza la identificación del menú y del lanzador, recompila, repite las pruebas y verifica que el detector reconoce los archivos finales.
+
+## Referencias
+
+- [Compilación y pruebas de la interfaz](https://github.com/PaPer-DJ/TreeFrogLNR-UI/blob/b4052d96fb904312dbbd0b4b7ed947f37171965b/README.md)
+- [Código base de PicoArch](https://github.com/tzubertowski/TreeFrogUI_picoarch/tree/ffacab91541ef78f7d3289af33c7c278f68c94b3)
+- [Plan de pruebas en la consola](PRUEBAS.md) · [Licencias y créditos](../../LICENSE.md)

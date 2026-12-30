@@ -1,15 +1,36 @@
-# TreeFrogLNR v0.1.0-beta.3 · Prueba privada
+# TreeFrogLNR v0.1.0-beta.4 · SF3500
 
-## Changes since the v0.1.0-beta.2
+**30 de diciembre de 2026 · Primera beta pública de LaNaveRETRO.** Esta actualización parte de TreeFrogUI v2.0.0_g y reúne las pruebas de las tres betas anteriores hasta D7. Queda pendiente comprobar el resultado en más consolas y revisiones.
 
-- Retrowave aprovecha el recuadro derecho para la carátula completa, sin repetir el título ni el tipo de imagen. El área útil en una SF3500 es de 348 × 330 píxeles. La espera sigue en 500 ms para imágenes nuevas.
-- El listado muestra a la derecha el icono del sistema. Pulsa **Y** o **L2** para alternar lista e iconos. También puedes hacerlo en **START → Biblioteca → Vista de sistemas**. La selección se mantiene al cambiar de vista.
-- Guarda el manual en `roms/32x/media/manuals/BC Racers (USA).pdf` para el juego `roms/32x/BC Racers (USA).zip`. En la lista de juegos, pulsa **SELECT → Consultar manual → A**. Solo se busca el PDF al abrir las opciones. MuPDF y Rockbox vienen integrados en las cuatro CLEAN-Base.
-- **Pantalla y sonido** permite usar el indicador original del sistema o el de LNR con porcentaje estimado. Color por nivel solo se aplica al de LNR. El nivel se revisa cada dos segundos. Si el sensor falla, el menú deja de ocultar el indicador original.
-- En **Partidas**, elige **Estéreo** para auriculares o **Mono** para mezclar ambos canales. Selecciona **Núcleo** para conservar la proporción que indica el emulador o fuerza **4:3** o **16:9**. El nuevo PicoArch lee estos valores al iniciar el juego. La conexión del jack no cambia el ajuste. Los reproductores y emuladores externos mantienen sus propios controles. GB350 conserva los ajustes de vídeo en el menú de pausa.
-- En una instalación nueva, la reanudación rápida y el autoguardado con carga automática vienen apagados. Se conservan las preferencias del usuario al actualizar. Las ayudas diferencian los botones mediante paréntesis.
+**[Descargar TreeFrogLNR-v0.1.0-beta.4-SF3500.zip](https://raw.githubusercontent.com/PaPer-DJ/TreeFrogLNR/lnr-v0.1.0-beta.4/dist/TreeFrogLNR-v0.1.0-beta.4-SF3500.zip)** · [Identificar la microSD](https://paper-dj.github.io/TreeFrogLNR/) · [Guía visual](https://github.com/PaPer-DJ/TreeFrogLNR/tree/lnr-v0.1.0-beta.4#readme)
 
-- El detector web del paquete identifica el nuevo menú. Las cuatro instalaciones CLEAN-Base y el parche llevan la pantalla de arranque LNR en `cubegm/xgame-logo.bmp`. La guía de bolsillo incluye manuales por juego, sistemas, audio, vídeo y batería.
-- Se mantienen los perfiles de SF3500 estándar, SF3500 v1.1, SF3500 v1.1b y SF3000 HD v1.1 HDMI. Cada archivo completo incluye una comprobación local de la copia en FAT32. La primera prueba física de la beta.3 está pendiente.
+SHA-256 del ZIP · `3b8d827391e91a5d2fdef4c6fc6d8f3ba7ebef6dff9da213450320c09853f4b1`
 
-El parche actualizado requiere los dos ejecutables de PicoArch que se incluyen en el paquete. Conserva la tarjeta original y una copia de la versión anterior.
+## Antes de instalar
+
+- Usa una SF3500 que ya arranque con TreeFrogUI v2.0.0_g y el perfil SF3500 o con TreeFrogLNR basado en esa versión. La SF3000 HD y los demás perfiles requieren su propio lanzador.
+- Si partes de la tarjeta de fábrica, guárdala y [prepara una tarjeta nueva](https://paper-dj.github.io/TreeFrogLNR/#instalacion). Comprueba el arranque de TreeFrogUI antes de continuar.
+- Haz una copia completa. Extrae el ZIP en el PC y combina **el contenido de `01_INSTALAR`** con la raíz de la tarjeta de pruebas. Sustituye solo los archivos coincidentes. El paquete conserva los ajustes existentes y no incluye firmware de fábrica, juegos ni BIOS.
+- Comprueba **BETA 4** en Retrowave y **START → Sistema → Versión del menú**. Los archivos automáticos *Source code* de GitHub son para desarrollo. Para volver atrás, apaga la consola y recupera la tarjeta anterior o tu respaldo tras apartar las partidas nuevas.
+
+## Cambios desde v0.1.0-beta.3
+
+- **Navegación.** Al salir del juego se recuperan la lista y la selección. Puedes desactivarlo en Biblioteca. La opción Favoritos primero permite fijar al principio los títulos que marques con Y.
+- **Batería.** El indicador LNR comparte la lectura entre aperturas del menú durante un minuto en SF3500. Se ha revisado la transición de vuelta desde una partida para evitar que se superpongan las dos interfaces.
+- **Arcade.** El lanzador espera a que termine el proceso del juego. Prioridad arcade permite comparar Normal y Alta en CPS1 y Neo Geo. Se filtran FBA Fast, FBA 3100 y Capcom de fábrica por problemas de arranque o controles. Los binarios de fábrica son opcionales y se mantienen fuera del ZIP.
+- **PicoArch.** El contador reutiliza el texto cuando no cambia. En los núcleos compatibles de CPS1 y Neo Geo, SELECT + START muestra el promedio reciente y el ciclo más largo de hasta cinco segundos sin tener que dejar los FPS en pantalla.
+- **Registros.** Apagados por defecto, Solo errores, Rendimiento o Completo. Rendimiento toma medidas en memoria y añade un informe al salir en `cubegm/logs/LNR7.TXT`. El nivel no desactiva el guardado de partidas.
+- **Instalación.** Incluimos los recursos del menú, el arranque LNR, los dos ejecutables de PicoArch, el lanzador SF3500, la guía de bolsillo y el detector web 1.0.4 para el PC. La referencia D7 se mantiene en el protocolo de diagnóstico.
+
+## Lo que incorpora desde TreeFrogUI v2.0.0_g
+
+- Portada Retrowave, tipografía Atkinson Hyperlegible, español, iconos, ayuda por ajuste y seis grupos de opciones. Vista de sistemas en lista con ilustración o en cuadrícula, intercambiables con Y o L2.
+- Carátulas más grandes. Cajas, capturas y logos en `media/boxes`, `media/images` y `media/wheels`, con soporte para `.res`. Espera de 500 ms para imágenes nuevas y caché de miniaturas en memoria.
+- Manual en PDF con el nombre de la ROM dentro de `media/manuals`. Pulsa SELECT sobre el juego para consultarlo si tienes el lector. Guía de bolsillo en `roms/Ebook` y acceso a Rockbox para bases que lo incluyan.
+- Indicador de batería original o LNR, color según nivel, mezcla mono o estéreo y formato Núcleo, 4:3 o 16:9 en PicoArch. Reanudación rápida y autoguardado con carga automática apagados al crear una configuración nueva.
+
+## Qué queda por probar
+
+Buscamos comparaciones en **Three Wonders** y **Metal Slug 5**, sobre todo con muchos personajes en pantalla. El contador visible aún puede influir. La opción de desactivar la suspensión puede fallar en algunas instalaciones. Repetid la misma escena con un solo cambio cada vez y anotad versión, base, núcleo, duración y audio. [Cómo repetir una prueba y compartir resultados](https://github.com/PaPer-DJ/TreeFrogLNR/blob/lnr-v0.1.0-beta.4/docs/lnr/PRUEBAS.md).
+
+Gracias a [TreeFrogUI](https://github.com/tzubertowski/TreeFrogUI), FrogUI, PicoArch y sus colaboradores. [Código y licencias](https://github.com/PaPer-DJ/TreeFrogLNR/blob/lnr-v0.1.0-beta.4/LICENSE.md).

@@ -6,9 +6,9 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT INT TERM
 mkdir -p "$TMP/release"
 printf 'old\n' > "$TMP/release/install.md"
-sleep 1
+# The older document must lose the case-insensitive collision even on a fast host.
+touch -d @0 "$TMP/release/install.md"
 printf 'new\n' > "$TMP/release/INSTALL.md"
-touch -d @0 "$TMP/release/INSTALL.md"
 python3 scripts/pack_zip.py --normalize-tree "$TMP/release"
 [ ! -e "$TMP/release/install.md" ]
 python3 scripts/pack_zip.py "$TMP/out.zip" "$TMP" release
