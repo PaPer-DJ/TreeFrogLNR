@@ -21,7 +21,7 @@ files=(libpicofe/input libpicofe/in_sdl libpicofe/linux/in_evdev libpicofe/linux
 mkdir -p "$tmp/libpicofe/linux"
 if [[ ${LNR_CONTROL:-0} != 1 ]]; then
  ln -s "$pa"/libpicofe/*.h "$tmp/libpicofe/"
- for f in main.c menu.c plat_sf3000.c plat_sdl.c hwdisp.c core.c frogui_settings.c frogui_settings.h libpicofe/menu.c; do
+ for f in main.c menu.c plat_sf3000.c plat_sdl.c hwdisp.c core.c frogui_settings.c frogui_settings.h libpicofe/menu.c libpicofe/in_sdl.c; do
     git show "$pin:$f" > "$tmp/$f"
  done
  patch -d "$tmp" --batch --fuzz=0 -p1 < "$tree/patches/picoarch-lnr.patch"

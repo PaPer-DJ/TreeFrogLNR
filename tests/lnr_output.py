@@ -17,7 +17,7 @@ qemu = shutil.which('qemu-mipsel') or shutil.which('qemu-mipsel-static')
 assert qemu
 with tempfile.TemporaryDirectory() as d:
     local = Path(d)
-    for path in ('frogui_settings.c', 'frogui_settings.h', 'main.c', 'libpicofe/menu.c',
+    for path in ('frogui_settings.c', 'frogui_settings.h', 'main.c', 'libpicofe/menu.c', 'libpicofe/in_sdl.c',
                  'plat_sdl.c', 'core.c', 'menu.c', 'hwdisp.c'):
         p = local / path
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -25,24 +25,35 @@ with tempfile.TemporaryDirectory() as d:
     sp.run(['patch', '--batch', '--fuzz=0', '-s', '-p1', '-i', base / 'patches/picoarch-lnr.patch'],
            cwd=d, check=True)
     s = (local/'plat_sdl.c').read_text()
-    sound = s[s.index('if (audio_mono) {',s.index('Downmix with')):s.index('/* Some stock driver variants return immediately',s.index('Downmix with'))]
+    sound = s[s.index('if (mix_mono && !merged) {',s.index('Downmix with')):s.index('/* Some stock driver variants return immediately',s.index('Downmix with'))]
     ratio = s[s.index('struct aspect_def {'):s.index('const char *const *sf3000_aspect_names')]
     ratio += s[s.index('static void sf3000_apply_aspect(void) {'):s.index('static void sf3000_hw_present_frame(const void *src, int w, int h, int pitch) {')]
     main = (local/'main.c').read_text()
     assert main.count('frogui_game_output(&audio_mono, &aspect_ratio_mode, sf3000_is_gb350());') == 1
+    core=(local/'core.c').read_text()
+    assert core.count('lnr_reload_options();') == 3
+    assert 'load_config();' not in core
+    reload = main[main.index('static void load_config_internal('):main.index('void load_config_keys(')]
     test = r'''
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
 #include "frogui_settings.h"
-static int audio_mono, aspect_ratio_mode;
+#include <stdlib.h>
+static int audio_mono, aspect_ratio_mode, config_override, lnr_output_ready;
+static struct { int enabled; const char *config; } lnr;
+static void alloc_config_buffer(char **p){ *p=calloc(1,1); }
+static void config_read(const char *s){ (void)s; aspect_ratio_mode=1; audio_mono=0; }
+static void plat_reinit(void){}
+''' + reload + r'''
 static double aspect_ratio;
 enum scale_size { SCALE_SIZE_NONE, SCALE_SIZE_ASPECT, SCALE_SIZE_FULL };
 static enum scale_size scale_size;
 #define SF3000_ACHUNK 5
 struct pair { int16_t left, right; };
 static void run_mix(struct pair *chunk) {
+    const int mix_mono=audio_mono, merged=0;
 ''' + sound + '\n}\n' + ratio + r'''
 static void check_log_level(const char *cfg, int expected) {
     FILE *f=fopen("settings.txt","w"); assert(f); fputs(cfg,f); fclose(f);
@@ -72,6 +83,13 @@ int main(void) {
     check_log_level("lnr_logs=4\n",0);
     check_log_level("lnr_logs=30\n",0);
     check_log_level("lnr_logs=on\n",0);
+    lnr_output_ready=1;
+    aspect_ratio_mode=3;audio_mono=1;
+    lnr_reload_options();assert(aspect_ratio_mode==3 && audio_mono==1);
+    aspect_ratio_mode=2;lnr_reload_options();assert(aspect_ratio_mode==2 && audio_mono==1);
+    load_config();assert(aspect_ratio_mode==1 && !audio_mono);
+    lnr_output_ready=0;
+    aspect_ratio_mode=2;lnr_reload_options();assert(aspect_ratio_mode==1);
     aspect_ratio=1.5;
     test("custom_aspect_ratios=on\n",0,1,7,1.6);
     test("lnr_audio=stereo\r\nlnr_aspect=core\r\n",0,0,1,1.5);

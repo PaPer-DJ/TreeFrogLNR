@@ -1,1 +1,2 @@
 3b8d827391e91a5d2fdef4c6fc6d8f3ba7ebef6dff9da213450320c09853f4b1  TreeFrogLNR-v0.1.0-beta.4-SF3500.zip
+5b08b0462acbf63d368f4bbf3ec453cff0138520814eec4cd8066b212e276b3f  TreeFrogLNR-v0.1.0-beta.5-SF3500.zip

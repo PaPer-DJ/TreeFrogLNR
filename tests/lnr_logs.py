@@ -22,7 +22,7 @@ d7_after picoarch "$1"
   for rc in ('0','12'):
    r=subprocess.run(['/bin/sh','-c',trial,'sh',rc],cwd=t,check=True,capture_output=True,text=True)
    assert r.stdout.strip()==lval+(' ./scratch.log' if lval=='3' else ' /dev/null'),(value,rc,r)
-   err=l/'lnr7-error.txt'
+   err=l/'lnr10-error.txt'
    assert err.exists()==(lval!='0' and rc!='0')
    if err.exists():
     assert 'rc=12' in err.read_text()
@@ -34,5 +34,5 @@ d7_after picoarch "$1"
 d7_after menu 4
 [ "$D7_SINK" = /dev/null ] && [ "$D7_LEVEL" = 0 ] && [ "$D7_PREV" = 3 ]
 '''],cwd=t,check=True)
- assert not (l/'lnr7-error.txt').exists()
+ assert not (l/'lnr10-error.txt').exists()
 print('launcher levels, invalid/missing, clean and failed exits, transitions OK')

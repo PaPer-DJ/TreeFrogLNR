@@ -3,6 +3,17 @@
 Permanent project history. Per-release announcements are kept separately in
 [`release-notes.md`](release-notes.md).
 
+## TreeFrogLNR v0.1.0-beta.5 · 30/12/2026 · SF3500
+
+- Sondeo rápido de 4 ms en PicoArch y retención de pulsaciones breves. Continúa disponible la lectura clásica de 8 ms.
+- Turbo LNR y sincronización adaptativa. Se preservan el formato y la mezcla de audio al cargar configuraciones de juego.
+- Imágenes en 250 ms si faltan en memoria, hasta 2 MiB de caché en la lista, orden editable y alternativas de núcleo por sistema.
+- Reloj en pasos de 5 s, aviso de batería al 38 %, lector de PDF con guía nueva y detector web v1.0.5.
+
+## TreeFrogLNR v0.1.0-beta.4 · SF3500
+
+Primera beta pública de LaNaveRETRO. Añadió retorno al juego seleccionado, favoritos primero, registros configurables y pruebas de rendimiento en CPS1 y Neo Geo.
+
 ## 2026-11-23
 
 - **v2.0.0_b prerelease:** Added a MuOS-compatible FrogUI renderer and on-device `.muxthm` installer, plus a TreeFrogUI theme packaged for MuOS. Added opaque display-sized backgrounds for 640×480 and 854×480 panels, the original CC0 PrettyTreeFrog background and System View icon packs, corrected MuOS home-screen navigation and Apps exit behavior, and removed the abandoned Switch style profile from release builds.

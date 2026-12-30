@@ -1,3 +1,9 @@
+# TreeFrogLNR en SF3500 · Reloj emulado
+
+En la beta.5, **Avance al reiniciar** añade de 0 a 86 400 segundos a la última hora válida guardada, una vez por arranque. La cruceta cambia 5 segundos por paso. Mantén X para minutos o Y para horas. Sin una hora previa no hay una referencia a la que sumar tiempo.
+
+El valor inicial es 5 s. Una preferencia antigua `rtc_bump_minutes` positiva se convierte a segundos y el antiguo cero predeterminado se migra a 5 s. Elige 0 s en esta beta para guardar `rtc_bump_seconds=0` y desactivar el avance. El reloj no mide el tiempo que la consola permaneció apagada. La información original que sigue describe otras versiones y perfiles.
+
 # Date and Time (Emulation)
 
 TreeFrogUI provides date and time controls for handhelds that do not have a

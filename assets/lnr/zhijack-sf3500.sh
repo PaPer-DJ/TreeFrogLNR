@@ -1,5 +1,5 @@
 #!/bin/sh
-# TreeFrogLNR v0.1.0-beta.4 for SF3500, diagnostic protocol D7.
+# TreeFrogLNR v0.1.0-beta.5 for SF3500, diagnostics D10 with D7 log levels.
 # Original zhijack.sh for sf3500 — GENERATED from hijack/zhijack.tpl.sh by
 # build_release.sh. Do not edit on the SD; edit the template and regenerate.
 #
@@ -61,7 +61,7 @@ d7_after() {
     # Code and child type only. No path, game name or log rotation.
     if [ "$D7_LEVEL" != 0 ] && [ "$2" != 0 ]; then
         mkdir -p "$LOG_DIR" || return 0
-        printf 'TreeFrogLNR v0.1.0-beta.4 | %s | rc=%s\n' "$1" "$2" > "$LOG_DIR/lnr7-error.txt"
+        printf 'TreeFrogLNR v0.1.0-beta.5 | %s | rc=%s\n' "$1" "$2" > "$LOG_DIR/lnr10-error.txt"
     fi
 }
 d7_refresh
@@ -75,42 +75,65 @@ log_event() {
 [ "$D7_LEVEL" != 3 ] || log_event "=== zhijack boot [sf3500] pid=$$ ==="
 sync
 
-# Simulate a battery-backed clock on devices without an RTC. FrogUI updates
-# this file when the user sets the clock or explicitly syncs from USB.
-TIME_FILE_REG=/mnt/sdcard/cubegm/time_save.txt
-if [ -f "$TIME_FILE_REG" ]; then
-    LAST_SAVED_CLK=$(cat "$TIME_FILE_REG" 2>/dev/null)
-    date -s "$LAST_SAVED_CLK" 2>/dev/null
-    [ "$D7_LEVEL" != 3 ] || log_event "Fake RTC restored from SD: $LAST_SAVED_CLK"
-else
-    INIT_CLK_BASE="2026-10-10 12:00:00"
-    printf '%s\n' "$INIT_CLK_BASE" > "$TIME_FILE_REG"
-    date -s "$INIT_CLK_BASE" 2>/dev/null
-    [ "$D7_LEVEL" != 3 ] || log_event "Fake RTC initialized to baseline: $INIT_CLK_BASE"
-    sync
-fi
+# SF3500 saved clock. The handheld cannot count time spent powered off.
+# Run once per boot, including when a successful offline update re-execs us.
+lnr_boot_offset() {
+    lnr_sec=
+    lnr_min=
+    if [ -r /mnt/sdcard/frogui/settings.txt ]; then
+        lnr_cr=$(printf '\r')
+        while IFS= read -r lnr_line || [ -n "$lnr_line" ]; do
+            case "$lnr_line" in
+                rtc_bump_seconds=*|rtc_bump_minutes=*) ;;
+                *) continue ;;
+            esac
+            lnr_value=${lnr_line#*=}
+            lnr_value=${lnr_value%"$lnr_cr"}
+            case "$lnr_value" in ''|*[!0-9]*) continue ;; esac
+            # Strip leading zeroes before BusyBox evaluates decimal arithmetic.
+            lnr_value=${lnr_value#"${lnr_value%%[!0]*}"}
+            [ -n "$lnr_value" ] || lnr_value=0
+            [ "${#lnr_value}" -le 5 ] || continue
+            case "$lnr_line" in
+                rtc_bump_seconds=*) [ "$lnr_value" -gt 86400 ] || lnr_sec=$((lnr_value / 5 * 5)) ;;
+                rtc_bump_minutes=*) [ "$lnr_value" -gt 1440 ] || lnr_min=$lnr_value ;;
+            esac
+        done < /mnt/sdcard/frogui/settings.txt
+    fi
+    if [ -n "$lnr_sec" ]; then RTC_BUMP_SEC=$lnr_sec
+    elif [ "${lnr_min:-0}" -gt 0 ]; then RTC_BUMP_SEC=$((lnr_min * 60))
+    else RTC_BUMP_SEC=5
+    fi
+}
 
-# Advance the saved clock once per launcher boot. FrogUI stores this preference
-# in its existing settings file; malformed or missing values mean no bump.
-RTC_BUMP_MIN=$(sed -n 's/^rtc_bump_minutes=//p' /mnt/sdcard/frogui/settings.txt 2>/dev/null | head -n 1)
-case "$RTC_BUMP_MIN" in ''|*[!0-9]*) RTC_BUMP_MIN=0 ;; esac
-[ "$RTC_BUMP_MIN" -le 1440 ] || RTC_BUMP_MIN=1440
-if [ "$RTC_BUMP_MIN" -gt 0 ]; then
-    RTC_EPOCH=$(date -d "$LAST_SAVED_CLK" +%s 2>/dev/null || echo 0)
-    case "$RTC_EPOCH" in ''|*[!0-9]*) RTC_EPOCH=0 ;; esac
-    if [ "$RTC_EPOCH" -gt 0 ]; then
-        RTC_TARGET=$((RTC_EPOCH + RTC_BUMP_MIN * 60))
-        if date -s "@$RTC_TARGET" >/dev/null 2>&1; then
-            date '+%Y-%m-%d %H:%M:%S' 2>/dev/null > "$TIME_FILE_REG"
-            [ "$D7_LEVEL" != 3 ] || log_event "Fake RTC bumped $RTC_BUMP_MIN minutes on boot"
+lnr_boot_time() {
+    [ ! -e /tmp/lnr-sf3500-clock.done ] || return 0
+    lnr_boot_offset
+    if [ -f "$TIME_FILE_REG" ]; then
+        LAST_SAVED_CLK=$(cat "$TIME_FILE_REG" 2>/dev/null | tr -d '\r')
+    else
+        LAST_SAVED_CLK='2026-10-10 12:00:00'
+        RTC_BUMP_SEC=0
+    fi
+    RTC_EPOCH=$(date -d "$LAST_SAVED_CLK" +%s 2>/dev/null)
+    case "$RTC_EPOCH" in ''|*[!0-9]*) return 1 ;; esac
+    [ "$RTC_EPOCH" -gt 0 ] && [ "$RTC_EPOCH" -le "$((2147483647 - RTC_BUMP_SEC))" ] || return 1
+    RTC_TARGET=$((RTC_EPOCH + RTC_BUMP_SEC))
+    date -s "@$RTC_TARGET" >/dev/null 2>&1 || return 1
+    : > /tmp/lnr-sf3500-clock.done
+    if [ "$RTC_BUMP_SEC" -gt 0 ] || [ ! -f "$TIME_FILE_REG" ]; then
+        if date '+%Y-%m-%d %H:%M:%S' > "$TIME_FILE_REG.lnr" 2>/dev/null &&
+            [ -s "$TIME_FILE_REG.lnr" ] && mv -f "$TIME_FILE_REG.lnr" "$TIME_FILE_REG"; then
             sync
         else
-            [ "$D7_LEVEL" != 3 ] || log_event "Fake RTC boot bump failed"
+            rm -f "$TIME_FILE_REG.lnr"
+            return 1
         fi
-    else
-        [ "$D7_LEVEL" != 3 ] || log_event "Fake RTC boot bump skipped; saved timestamp is invalid"
     fi
-fi
+    [ "$D7_LEVEL" != 3 ] || log_event "Clock restored, boot offset $RTC_BUMP_SEC s"
+}
+TIME_FILE_REG=/mnt/sdcard/cubegm/time_save.txt
+lnr_boot_time || { [ "$D7_LEVEL" != 3 ] || log_event "Clock could not be restored or saved"; }
 
 # Offline updates: users drop the official update.zip into the SD-card root.
 # Run a /tmp copy so the updater can atomically replace its own
@@ -204,10 +227,18 @@ d6_once() {
     d6_target=$(pidof cubevol 2>/dev/null)
     # Avoid acting on an ambiguous or absent service. Try on next handoff.
     case "$d6_target" in
-        ''|*[!0-9]*|0|1) LNR6_NOSLEEP=pending; return 0 ;;
+        ''|0|1) LNR6_NOSLEEP=pending; return 0 ;;
+        *[!0-9]*) LNR6_NOSLEEP=ambiguous; return 0 ;;
     esac
     if [ "$d6_seen" = "$d6_target" ]; then
         LNR6_NOSLEEP=once
+        return 0
+    fi
+    if [ ! -f /mnt/sdcard/cubegm/nosleep ]; then
+        LNR6_NOSLEEP=missing
+        return 0
+    elif [ ! -x /mnt/sdcard/cubegm/nosleep ]; then
+        LNR6_NOSLEEP=not_exec
         return 0
     fi
     if [ -x /mnt/sdcard/cubegm/nosleep ] &&
@@ -234,14 +265,26 @@ LAUNCH=/mnt/sdcard/cubegm/frogui_launch.txt
 # LNR D6. Verify the protocol once, before any game runs. The stock
 # launch path stays available after an incomplete copy or a partial restore.
 LNR5_SUPERVISOR=legacy
-if [ "$TF_DEVICE" = SF3500 ] &&
-   "$PICOARCH" --help 2>/dev/null | grep -q '^LNR6_EVENT_V1$' &&
-   "$PICOARCH_HI" --help 2>/dev/null | grep -q '^LNR6_EVENT_V1$'; then
-    LNR5_SUPERVISOR=wait-v1
+LNR10_FRONTENDS=0
+if [ "$TF_DEVICE" = SF3500 ]; then
+    d9_normal=$("$PICOARCH" --help 2>/dev/null)
+    d9_high=$("$PICOARCH_HI" --help 2>/dev/null)
+    case "$d9_normal" in
+      *LNR6_EVENT_V1*) case "$d9_high" in
+          *LNR6_EVENT_V1*) LNR5_SUPERVISOR=wait-v1 ;;
+      esac ;;
+    esac
+    case "$d9_normal" in
+      *LNR10_TURBO_V1*) case "$d9_high" in
+          *LNR10_TURBO_V1*) LNR10_FRONTENDS=1 ;;
+      esac ;;
+    esac
+    unset d9_normal d9_high
 fi
+export LNR10_FRONTENDS
 export LNR5_SUPERVISOR
 export LNR6_LAUNCHER=event-v1
-[ "$D7_LEVEL" != 3 ] || log_event "D7 supervisor=$LNR5_SUPERVISOR disable_sleep=$LNR6_NOSLEEP"
+[ "$D7_LEVEL" != 3 ] || log_event "beta.5 supervisor=$LNR5_SUPERVISOR frontends=$LNR10_FRONTENDS disable_sleep=$LNR6_NOSLEEP"
 
 process_running() {
     [ -r "/proc/$1/status" ] || return 1

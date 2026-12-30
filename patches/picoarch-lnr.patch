@@ -1,5 +1,3 @@
-diff --git a/core.c b/core.c
-index 41cae08..e7d07a8 100644
 --- a/core.c
 +++ b/core.c
 @@ -14,6 +14,7 @@
@@ -19,6 +17,33 @@ index 41cae08..e7d07a8 100644
  		}
  		break;
  	}
+@@ -479,7 +480,7 @@
+ 		options_free();
+ 		if (vars) {
+ 			options_init_variables(vars);
+-			load_config();
++			lnr_reload_options();
+ 		}
+ 		break;
+ 	}
+@@ -528,7 +529,7 @@
+ 			 * pointer-to-pointer. The extra deref read options[0].key as the
+ 			 * array base → garbage key → strlen segfault (FBA2012 hit this). */
+ 			options_init((const struct retro_core_option_definition *)data);
+-			load_config();
++			lnr_reload_options();
+ 		}
+ 		break;
+ 	}
+@@ -537,7 +538,7 @@
+ 		if (options && options->us) {
+ 			options_free();
+ 			options_init(options->us);
+-			load_config();
++			lnr_reload_options();
+ 		}
+ 		break;
+ 	}
 @@ -611,7 +612,7 @@
  		/* Trace the callback before filtering NULL/quit frames.  This is the
  		 * authoritative boundary between the libretro core and the frontend. */
@@ -28,8 +53,11 @@ index 41cae08..e7d07a8 100644
  			dbg_log("DBG video_refresh entry pid=%d n=%u data=%p size=%ux%u pitch=%zu quit=%d\n",
  			        getpid(), sf_refresh_n + 1, data, width, height, pitch, should_quit);
  			fprintf(stderr, "TFDBG video_refresh pid=%d n=%u data=%p size=%ux%u pitch=%zu quit=%d\n",
-@@ -621,11 +622,10 @@
+@@ -619,13 +620,13 @@
+ 		}
+ 		++sf_refresh_n;
  	#endif
++    if (!should_quit) d10_video_mode(data ? width : 0, data ? height : 0);
  	if (data && !should_quit) {
  		pa_track_render();
 -		plat_video_process(data, width, height, pitch);
@@ -42,7 +70,7 @@ index 41cae08..e7d07a8 100644
  	if (profile_limit < 0) {
  		const char *limit = getenv("PICOARCH_PROFILE_FRAMES");
  		profile_limit = limit ? atoi(limit) : 0;
-@@ -640,12 +640,16 @@
+@@ -640,13 +641,18 @@
  }
  
  static size_t pa_audio_sample_batch(const int16_t *data, size_t frames) {
@@ -59,9 +87,20 @@ index 41cae08..e7d07a8 100644
  static void pa_input_poll(void) {
 +	uint64_t lnr_in=lnr_cb_begin();
  	int actions[IN_BINDTYPE_COUNT] = { 0, };
++    if (lnr_in) d10_poll_count();
  	in_update(actions);
  	handle_emu_action(EACTION_NONE);
-@@ -744,6 +748,7 @@
+ 
+@@ -656,7 +662,7 @@
+ 	extern uint32_t sf3000_keys_to_buttons(uint32_t);
+ 
+ 	if (sf3000_keys_ptr) {
+-		uint32_t raw = sf3000_keys_filtered;  /* race-filtered (see plat_sdl.c) */
++		uint32_t raw = __atomic_load_n(&sf3000_keys_filtered,__ATOMIC_ACQUIRE);  /* race-filtered (see plat_sdl.c) */
+ 		static uint32_t prev_raw = 0;   /* for rising-edge combo detection */
+ 
+ 		/* Hardware hotkeys: FN or SELECT+START = menu; SELECT+R2 save; SELECT+L2 load; SELECT+R1 fast-forward. */
+@@ -744,6 +750,7 @@
  #else
  	buttons = actions[IN_BINDTYPE_PLAYER12];
  #endif
@@ -69,8 +108,6 @@ index 41cae08..e7d07a8 100644
  }
  
  static int16_t pa_input_state(unsigned port, unsigned device, unsigned index, unsigned id) {
-diff --git a/frogui_settings.c b/frogui_settings.c
-index 51685c0..cfaae50 100644
 --- a/frogui_settings.c
 +++ b/frogui_settings.c
 @@ -4,7 +4,9 @@
@@ -83,7 +120,7 @@ index 51685c0..cfaae50 100644
  
  /* One shared pass over the file: find `key`, copy its raw value into
   * val_buf (newline/CR trimmed).  Returns 0 when found, -1 when absent. */
-@@ -47,3 +49,28 @@
+@@ -47,3 +49,39 @@
  		return def;
  	return atoi(v);
  }
@@ -112,23 +149,32 @@ index 51685c0..cfaae50 100644
 +        v[0]<'1' || v[0]>'3') return 0;
 +    return v[0]-'0';
 +}
-diff --git a/frogui_settings.h b/frogui_settings.h
-index 40e3cbf..d420ba9 100644
++
++/* Only read at game start. Existing installations have no lnr_turbo key. */
++enum lnr_turbo_mode frogui_turbo_mode(void)
++{
++    char v[16];
++    if (!frogui_setting_lookup("lnr_turbo", v, sizeof v)) {
++        if (!strcmp(v,"off")) return LNR_TURBO_OFF;
++        if (!strcmp(v,"auto")) return LNR_TURBO_AUTO;
++    }
++    return LNR_TURBO_ON;
++}
 --- a/frogui_settings.h
 +++ b/frogui_settings.h
-@@ -20,5 +20,10 @@
+@@ -20,5 +20,12 @@
  /* Returns the integer value of `key` (atoi semantics), or `def` when the
   * key is absent or the file is missing. */
  int frogui_setting_int(const char *key, int def);
 +int frogui_log_level(void);
++enum lnr_turbo_mode { LNR_TURBO_OFF, LNR_TURBO_AUTO, LNR_TURBO_ON };
++enum lnr_turbo_mode frogui_turbo_mode(void);
 +
 +/* Typed preferences for a newly launched game. Keep the existing PicoArch
 + * value when an older menu has not written the corresponding key yet. */
 +void frogui_game_output(int *mono, int *aspect, int compact_video);
  
  #endif
-diff --git a/hwdisp.c b/hwdisp.c
-index 20746e9..ec0b182 100644
 --- a/hwdisp.c
 +++ b/hwdisp.c
 @@ -400,9 +400,18 @@
@@ -162,8 +208,79 @@ index 20746e9..ec0b182 100644
  }
  
  void hwdisp_leave_game(void)
-diff --git a/libpicofe/menu.c b/libpicofe/menu.c
-index cc0085c..ac22b94 100644
+--- a/libpicofe/in_sdl.c
++++ b/libpicofe/in_sdl.c
+@@ -13,6 +13,9 @@
+ #include <SDL.h>
+ #include "input.h"
+ #include "in_sdl.h"
++#ifdef PLATFORM_SF3000
++#include "lnr_pad10.h"
++#endif
+ 
+ #define IN_SDL_PREFIX "sdl:"
+ /* should be machine word for best performace */
+@@ -24,6 +27,10 @@
+ 	SDL_Joystick *joy;
+ 	int joy_id;
+ 	int axis_keydown[2];
++#ifdef PLATFORM_SF3000
++    const int *d10_binds;
++    unsigned d10_down;
++#endif
+ 	keybits_t keystate[SDLK_LAST / KEYBITS_WORD_BITS + 1];
+ 	// emulator keys should always be processed immediately lest one is lost
+ 	keybits_t emu_keys[SDLK_LAST / KEYBITS_WORD_BITS + 1];
+@@ -268,6 +275,20 @@
+ 		return -1;
+ 
+ 	emu = get_keystate(state->emu_keys, event->key.keysym.sym);
++#ifdef PLATFORM_SF3000
++    /* collect_events can drain both edges in one game poll. Only latch
++     * down edges from the eight game keys, using current player bindings. */
++    if (state->d10_binds && !kc_out && !emu && event->type==SDL_KEYDOWN) {
++        int k=event->key.keysym.sym;
++        switch (k) {
++            case SDLK_UP: case SDLK_RIGHT: case SDLK_LEFT: case SDLK_DOWN:
++            case SDLK_SPACE: case SDLK_LCTRL: case SDLK_LSHIFT: case SDLK_LALT:
++                if (!get_keystate(state->keystate,k))
++                    state->d10_down|=state->d10_binds[IN_BIND_OFFS(k,IN_BINDTYPE_PLAYER12)];
++                break;
++        }
++    }
++#endif
+ 	update_keystate(state->keystate, event->key.keysym.sym,
+ 		event->type == SDL_KEYDOWN);
+ 	if (kc_out != NULL)
+@@ -412,7 +433,14 @@
+ 	keybits_t mask;
+ 	int i, sym, bit, b;
+ 
++#ifdef PLATFORM_SF3000
++    state->d10_down=0;
++    state->d10_binds=(!state->joy && d10_fast()) ? binds : NULL;
++#endif
+ 	collect_events(state, NULL, NULL);
++#ifdef PLATFORM_SF3000
++    state->d10_binds=NULL;
++#endif
+ 
+ 	for (i = 0; i < SDLK_LAST / KEYBITS_WORD_BITS + 1; i++) {
+ 		mask = state->keystate[i];
+@@ -428,6 +456,13 @@
+ 		}
+ 	}
+ 
++#ifdef PLATFORM_SF3000
++    if (state->d10_down) {
++        unsigned tap=d10_taps(state->d10_down,result[IN_BINDTYPE_PLAYER12]);
++        result[IN_BINDTYPE_PLAYER12] |= tap;
++        if (tap) d10_observe_input(tap);
++    }
++#endif
+ 	return 0;
+ }
+ 
 --- a/libpicofe/menu.c
 +++ b/libpicofe/menu.c
 @@ -630,45 +630,36 @@
@@ -242,13 +359,31 @@ index cc0085c..ac22b94 100644
  /* "Battery Colour Mode" from frogui/settings.txt (cached): solid colour light.
   * Read through the ONE shared parser (frogui_settings.h) - no third copy of
   * the settings-file parsing here. */
-diff --git a/lnr_ab.inc b/lnr_ab.inc
-new file mode 100644
-index 0000000..a24e4d8
+@@ -708,6 +699,7 @@
+ 		fillc = charging ? 0x2FE6 : (pct >= 70) ? 0x2FE6 : (pct >= 30) ? 0x041F : 0xF800;
+ 	else
+ 		fillc = charging ? 0x2FE6 : ((pct <= 15) ? 0xF800 : out);
++	if (pct <= D10_BATT_LOW) { out = 0xF800; if (!charging) fillc = 0xF800; }
+ 	if (x < 0 || y + bh >= g_menuscreen_h) return;
+ 	/* outline */
+ 	for (int i = 0; i < bw; i++) { fb[y*pp+x+i] = out; fb[(y+bh-1)*pp+x+i] = out; }
+@@ -719,6 +711,12 @@
+ 	/* fill */
+ 	int inner = bw - 2*pad, fwid = inner*pct/100; if (fwid < 0) fwid = 0; if (fwid > inner) fwid = inner;
+ 	for (int j = pad; j < bh-pad; j++) for (int i = 0; i < fwid; i++) fb[(y+j)*pp+x+pad+i] = fillc;
++	if (!charging && pct <= D10_BATT_LOW) {
++        const int cx=x+bw-6;
++        for (int j=2;j<=8;j++) if (j!=7) {
++            fb[(y+j)*pp+cx]=0xffff; fb[(y+j)*pp+cx+1]=0xffff;
++        }
++    }
+ 	if (charging) { int cx = x+bw/2; for (int j = pad; j < bh-pad; j++) fb[(y+j)*pp+cx + ((j<bh/2)?-1:1)] = 0xFFFF; }
+ }
+ 
 --- /dev/null
 +++ b/lnr_ab.inc
-@@ -0,0 +1,347 @@
-+/* D7 diagnostics. No overrides of any core option. The game and core
+@@ -0,0 +1,416 @@
++/* D10 diagnostics. No overrides of any core option. The game and core
 + * identifiers in the report and filenames come from fixed allowlists. */
 +#ifndef LNR_MIN_ACTIVE_US
 +#define LNR_MIN_ACTIVE_US 15000000ULL
@@ -259,58 +394,39 @@ index 0000000..a24e4d8
 +#define LNR_BINARY "picoarch"
 +#endif
 +
-+/* SF3500 FBA only. No clock changes, realtime class, affinity or third-party
-+ * task changes. On Linux nice applies to the calling thread. Only try when
-+ * explicitly enabled. Revert before menus, fast forward and process handoff. */
++/* The former arcade_priority preference is inert in D10. Read-only telemetry. */
 +static struct {
-+    int requested, saved, active, original, effective, error, restore_error;
++    int saved, original, error;
 +    unsigned gaps2, over, streak, longest, cpu18, cpu20;
 +    long online;
 +} d6;
 +static const char *d6_mode(void) {
 +    const char *s=getenv("LNR6_NOSLEEP");
-+    if (s && (!strcmp(s,"once") || !strcmp(s,"off") || !strcmp(s,"pending") || !strcmp(s,"failed"))) return s;
++    if (s && (!strcmp(s,"once") || !strcmp(s,"off") || !strcmp(s,"pending") || !strcmp(s,"failed") ||
++              !strcmp(s,"missing") || !strcmp(s,"not_exec") || !strcmp(s,"ambiguous"))) return s;
 +    return "n/d";
 +}
 +static void d6_configure(void) {
-+    const char *dev=getenv("TF_DEVICE");
 +    d6.online=sysconf(_SC_NPROCESSORS_ONLN);
-+    d6.requested=dev && !strcmp(dev,"SF3500") && lnr.platform &&
-+        (!strcmp(lnr.platform,"cps1") || !strcmp(lnr.platform,"neogeo")) &&
-+        frogui_setting_is("arcade_priority","on");
 +    errno=0;
 +    int p=getpriority(PRIO_PROCESS,0);
 +    if (p==-1 && errno) {d6.error=errno;return;}
 +    d6.saved=1;
-+    d6.effective=d6.original=p;
-+}
-+static void d6_enter(void) {
-+    if (!d6.requested || !d6.saved || d6.error || d6.active || d6.original<=-3) return;
-+    if (setpriority(PRIO_PROCESS,0,-3)) {d6.error=errno;return;}
-+    d6.active=1;
-+    errno=0;
-+    int p=getpriority(PRIO_PROCESS,0);
-+    if (p==-1 && errno) d6.error=errno;
-+    else d6.effective=p;
-+}
-+static void d6_leave(void) {
-+    if (!d6.active) return;
-+    if (setpriority(PRIO_PROCESS,0,d6.original)) d6.restore_error=errno;
-+    else d6.active=0;
++    d6.original=p;
 +}
 +static void d6_report(FILE *f) {
 +    const char *launcher=getenv("LNR6_LAUNCHER");
 +    fprintf(f,"lanzador_d6=%s\nsuspension_servicio=%s\nprocesadores_online=%ld\n"
 +           "prioridad_solicitada=%s\n",
 +           launcher && !strcmp(launcher,"event-v1")?"event-v1":"anterior",
-+           d6_mode(),d6.online,d6.requested?"alta":"normal");
-+    if(d6.saved) fprintf(f,"nice_inicial=%d\nnice_juego=%d\n",d6.original,d6.effective);
++           d6_mode(),d6.online,"normal");
++    if(d6.saved) fprintf(f,"nice_inicial=%d\nnice_juego=%d\n",d6.original,d6.original);
 +    else fputs("nice_inicial=n/d\nnice_juego=n/d\n",f);
 +    fprintf(f,"error_prioridad=%d\nerror_restaurar_prioridad=%d\n"
 +           "intervalos_lentos_1990_2070_ms=%u\n"
 +           "hilo_sobre_presupuesto=%u\nhilo_sobre_18ms=%u\nhilo_sobre_20ms=%u\n"
 +           "racha_hilo_sobre_presupuesto=%u\n",
-+           d6.error,d6.restore_error,d6.gaps2,d6.over,d6.cpu18,d6.cpu20,d6.longest);
++           d6.error,0,d6.gaps2,d6.over,d6.cpu18,d6.cpu20,d6.longest);
 +}
 +
 +static int d5_wait_active(void)
@@ -376,17 +492,76 @@ index 0000000..a24e4d8
 +    {"libemu_capcom",      "capcom",      "mame2003_frameskip", "mame2003_cpu_clock_scale"}
 +};
 +static const char *d4_stock_id;
++static enum lnr_turbo_mode d9_mode;
++static int d9_active, d9_validated;
++static const char *d9_core="otro";
++static const char *d9_system(const char *path)
++{
++    static const char *const known[]={
++        "32x","a26","a5200","a78","a800","amiga",
++        "amstrad","amstradb","arcade","arduboy","arduous","atari-st",
++        "audio","c64","c64f","c64fc","c64sc","c64v",
++        "cavestory","cdg","chip8","classicube","col","cps1",
++        "cps2","cps3","dblcherrygb","diablo","duke3d","ebook",
++        "epub","fake08","fc","fcf","fds","flashback",
++        "frogshell","gb","gba","gbac","gbaf","gbav",
++        "gbb","gbc","gbgb","geolith","gg","gme",
++        "gong","gpgx","gw","images","int","j2me",
++        "jnb","lgpt","lnx","lowres-nx","m2k","mcpe",
++        "md","mgba","msx","music","nds","neogeo",
++        "nes","nesq","nest","ngpc","o2em","openbor",
++        "openclaw","outrun","pc8800","pce","pcesgx","pcfx",
++        "photos","picante8","pico286","pico8","pokem","pokket",
++        "prboom","ps","ps1","ps1r","psp","psx",
++        "qpsx","quake","quake2","retro8","rockbox","scummvm",
++        "sega","segacd","sfc","sms","snes","snes02",
++        "snesz","spec","thom","tic80","undertale","vapor",
++        "vb","vec","vic20","video","videos","wolf3d",
++        "wsv","wswan","xmil","xrick","zsnes","zx81",
++    };
++    const char *dir="/mnt/sdcard/roms/";
++    if (!strncasecmp(path,dir,strlen(dir))) {
++        const char *p=path+strlen(dir);
++        size_t n=strcspn(p,"/");
++        if (p[n]) for (unsigned i=0;i<sizeof known/sizeof *known;++i)
++            if (n==strlen(known[i]) && !strncasecmp(known[i],p,n)) return known[i];
++    }
++    return d9_core;
++}
++static const char *d9_core_label(void) {
++    static const char *const known[]={
++        "81","a5200","ardens","arduous","atari800","cannonball",
++        "cap32","castaway","crocods","ecwolf","fake08","fbalpha2012_cps1",
++        "fbalpha2012_cps2","fbalpha2012_cps3","fbalpha2012_neogeo","fbneo","fceumm","freechaf",
++        "freeintv","frodo","froggyreader","frogshell","frogui","fuse",
++        "gambatte","gearboy","gearcoleco","gearsystem","genesis_plus_gx","geolith",
++        "gme","gong","gpsp","gpsp_multicore","gw","handy",
++        "j2me","jumpnbump","libemu_md","lowresnx","mame2000","mame2003_plus",
++        "mednafen_lynx","mednafen_pce_fast","mednafen_pcfx","mednafen_supergrafx","mednafen_vb","mednafen_wswan",
++        "mgba","nestopia","nxengine","o2em","openbor","pcsx_rearmed",
++        "picante8","picodrive","pocketcdg","pokemini","pokket","potator",
++        "ppsspp","prboom","prosystem","qpsx","quasi88","quicknes",
++        "race","reminiscence","retro8","scummvm","snes9x-Z","snes9x2002",
++        "snes9x2005","snes9x2005_plus","snes9x2010","stella2014","tgbdual","theodore",
++        "tic80","tyrquake","uae","vba_next","vecx","vice_x64",
++        "vitaquake2","x68k","xrick",
++    };
++    for (unsigned i=0;i<sizeof known/sizeof *known;++i)
++        if (!strcasecmp(core_name,known[i])) return known[i];
++    return "otro";
++}
++
 +static void lnr_path(char *s, size_t n, const char *suffix)
 +{
-+    snprintf(s,n,LNR_PERF_LOGDIR "/lnr7-%s-%s%s%s.txt",lnr.platform,ab.profile,
++    snprintf(s,n,LNR_PERF_LOGDIR "/lnr10-%s-%s%s%s.txt",lnr.platform,ab.profile,
 +             !strcmp(lnr.game,"otro") ? "-otro" : "",suffix);
 +}
 +
 +/* Keep successive sessions in a single journal next to individual reports. Only fixed identifiers.
 + * Explicit header and size checks protect unrelated files with this name.
 + * Keep all writes outside the emulation loop. */
-+#define D7_JOURNAL LNR_PERF_LOGDIR "/LNR7.TXT"
-+#define D7_HEADER "TreeFrogLNR SF3500 | D7\n"
++#define D7_JOURNAL LNR_PERF_LOGDIR "/LNR10.TXT"
++#define D7_HEADER "TreeFrogLNR SF3500 | D10\n"
 +static FILE *d4_open_journal(void)
 +{
 +    struct stat s;
@@ -433,15 +608,15 @@ index 0000000..a24e4d8
 +    if (!lnr_verbose()) return;
 +    if (state) d4_stage(state);
 +    if (!ab.profile) return;
-+    char path[sizeof LNR_PERF_LOGDIR + 48];
++    char path[sizeof LNR_PERF_LOGDIR + 128];
 +    lnr_path(path,sizeof path,"-inicio");
 +    if (!state) { unlink(path); return; }
 +    if (mkdir(LNR_PERF_LOGDIR,0755) && errno!=EEXIST) return;
 +    int fd = open(path, O_CREAT|O_TRUNC|O_WRONLY|O_NOFOLLOW|O_CLOEXEC, 0644);
 +    if (fd<0) return;
-+    dprintf(fd, "TreeFrogLNR v0.1.0-beta.4 | Stock D7\nsistema=%s\njuego=%s\nprueba=%s\n"
++    dprintf(fd, "TreeFrogLNR v0.1.0-beta.5 | Inicio\nsistema=%s\njuego=%s\nprueba=%s\n"
 +            "ejecutable=%s\nnucleo=%s\nestado=%s\n",
-+            lnr.platform,lnr.game,ab.profile,LNR_BINARY,core_name,state);
++            lnr.platform,lnr.game,ab.profile,LNR_BINARY,d9_core,state);
 +    close(fd);
 +}
 +
@@ -453,21 +628,43 @@ index 0000000..a24e4d8
 +}
 +static void lnr_select(const char *path)
 +{
++    const char *device=getenv("TF_DEVICE");
++    /* Exclude menu, tools and media even if launched through the same frontend. */
++    if (!device || strcmp(device,"SF3500") || !*core_name ||
++        !strcasecmp(core_name,"frogui") || !strcasecmp(core_name,"froggyreader") ||
++        !strcasecmp(core_name,"frogshell") || !strcasecmp(core_name,"gme") ||
++        !strcasecmp(core_name,"pocketcdg") || !strcasecmp(core_name,"ffmpeg") ||
++        !strcasecmp(core_name,"imageviewer") || !strcasecmp(core_name,"mupdf") ||
++        !strcasecmp(core_name,"rockbox")) return;
++    d9_core=d9_core_label();
 +    const char *base = strrchr(path,'/');
 +    base = base ? base+1 : path;
 +    for (unsigned i=0; i<sizeof d4_cores/sizeof *d4_cores; i++) {
 +        if (strcasecmp(core_name,d4_cores[i].core)) continue;
 +        d4_stock_id=d4_cores[i].id;
++        d9_core=d4_cores[i].core;
 +        ab.key=d4_cores[i].frameskip;
 +        ab.cpu_key=d4_cores[i].cpu;
 +        break;
 +    }
 +    if (!strcasecmp(core_name,"fbalpha2012_cps1")) {
 +        lnr.platform="cps1";
++        d9_validated=1;
 +        ab.key="fba2012cps1_frameskip";
 +        ab.cpu_key="fba2012cps1_cpu_speed_adjust";
 +        ab.profile="lnr";
++    } else if (!strcasecmp(core_name,"fbalpha2012_cps2")) {
++        lnr.platform="cps2";
++        ab.key="fba2012cps2_frameskip";
++        ab.cpu_key="fba2012cps2_cpu_speed_adjust";
++        ab.profile="lnr";
++    } else if (!strcasecmp(core_name,"fbalpha2012_cps3")) {
++        lnr.platform="cps3";
++        ab.key="fbalpha2012_cps3_frameskip";
++        ab.cpu_key="fbalpha2012_cps3_cpu_speed_adjust";
++        ab.profile="lnr";
 +    } else if (!strcasecmp(core_name,"fbalpha2012_neogeo")) {
++        d9_validated=1;
 +        lnr.platform="neogeo";
 +        ab.key="fbalpha2012_neogeo_frameskip";
 +        ab.cpu_key="fbalpha2012_neogeo_cpu_speed_adjust";
@@ -475,7 +672,14 @@ index 0000000..a24e4d8
 +    } else if (d4_stock_id) {
 +        ab.profile=d4_stock_id;
 +        lnr.platform="arcade";
-+    } else return;
++    } else {
++        /* Unknown game cores still use the global option. Only the diagnostic
++         * labels are restricted, never the game or its existing save name. */
++        lnr.platform=d9_system(path);
++        ab.profile=d9_core;
++        if (!strcasecmp(core_name,"picodrive")) ab.key="picodrive_frameskip";
++        if (!strcasecmp(core_name,"pcsx_rearmed")) ab.key="pcsx_rearmed_frameskip_type";
++    }
 +    lnr.game="otro";
 +    if (lnr_basename_is(base,"3wonders")) {
 +        lnr.game="3wonders";
@@ -595,15 +799,13 @@ index 0000000..a24e4d8
 +          "Cada tramo activo excluye pausas, avance rapido y rebobinado. CPU 0 en una fila = sin lectura.\n"
 +          "Las listas guardan hasta 1024 ciclos lentos y 512 perdidas de precarga. Los totales no tienen ese limite.\n",f);
 +}
-diff --git a/lnr_battery_minute.h b/lnr_battery_minute.h
-new file mode 100644
-index 0000000..3ae53ba
 --- /dev/null
 +++ b/lnr_battery_minute.h
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,67 @@
 +#ifndef LNR_BATTERY_MINUTE_H
 +#define LNR_BATTERY_MINUTE_H
 +#include <stdio.h>
++#define D10_BATT_LOW 38
 +#include <unistd.h>
 +#include <string.h>
 +#ifndef D6_BATT_CACHE
@@ -617,6 +819,18 @@ index 0000000..3ae53ba
 +    if (raw <= 153) return (raw-64)*50/89;
 +    if (raw < 180) return 50+(raw-153)*50/27;
 +    return 100;
++}
++/* Retain the ADC calibration and the shared minute sample. Do not mask
++ * entry into the low range, even if it is only a single percentage point.
++ * On battery, damp upward voltage rebounds after a load change. */
++static inline int d10_gauge_filter(D6Gauge old, int next, int charging, long long age) {
++    if (old.pct < 0 || age >= 180000 || old.plug != charging) return next;
++    if (next <= D10_BATT_LOW && next < old.pct) return next;
++    if (charging && next == 100) return next;
++    int diff = next - old.pct;
++    if (diff >= -2 && diff <= 2) return old.pct;
++    if (!charging && diff > 0) return old.pct + diff / 3;
++    return next;
 +}
 +static int d6_gauge_update(long long now, int (*adc)(int), int *plug, long long *due) {
 +    static D6Gauge state={-1,-1,0};
@@ -640,13 +854,9 @@ index 0000000..3ae53ba
 +            state.pct=-1; state.plug=0; state.stamp=now;
 +            return -1;
 +        }
-+        int next=d6_gauge_value(raw), chg=adc(1)>=64;
-+        int diff=next-state.pct;
-+        /* Ignore two-point ADC jitter. Follow genuine changes, plug changes,
-+         * deep discharge, full charge and long periods away immediately. */
-+        if (age<180000 && state.pct>10 && state.pct<100 && next>10 && next<100 &&
-+            state.plug==chg && diff>=-2 && diff<=2)
-+            next=state.pct;
++        int power=adc(1);
++        int chg=power<0 ? state.plug : power>=64;
++        int next=d10_gauge_filter(state,d6_gauge_value(raw),chg,age);
 +        state=(D6Gauge){now,next,chg};
 +        FILE *f=fopen(D6_BATT_CACHE ".new","wb");
 +        if (f) {
@@ -659,9 +869,225 @@ index 0000000..3ae53ba
 +    return state.pct;
 +}
 +#endif
-diff --git a/lnr_overlay.inc b/lnr_overlay.inc
-new file mode 100644
-index 0000000..baaf157
+--- /dev/null
++++ b/lnr_d8.h
+@@ -0,0 +1,148 @@
++#ifndef LNR_D8_H
++#define LNR_D8_H
++/* Private D8. Caller provides struct audio_frame, ring size and DAC geometry.
++ * No floating point, allocation, I/O, clock access or locking in these helpers.
++ * The consumer still sends one 10 ms block at the fixed 48 kHz DAC rate. */
++#include <stdint.h>
++#include <string.h>
++#if SF3000_ACHUNK != 480 || SF3000_ARING_FRAMES != 4096
++#error D8 needs the SF3500 48 kHz ring geometry
++#endif
++enum {
++    D8_N = SF3000_ACHUNK, D8_MASK = SF3000_ARING_MASK,
++    D8_LOW = 1344, D8_HIGH = 3024, D8_RISE = 80,
++    D8_FADE = 128, D8_MIN = 160, D8_MAX = 320
++};
++struct d8_state { unsigned credit; };
++
++static inline unsigned d8_dist(int a, int b) {
++    return (unsigned)(a >= b ? a-b : b-a);
++}
++/* Score the overlap in both channels with the same lag. Irregular offsets
++ * avoid locking to one phase of a short periodic signal. */
++static inline unsigned d8_error(const struct audio_frame *a, int lag, unsigned best) {
++    static const unsigned char taps[] = {2,13,22,32,45,54,67,75,84,96,109,122};
++    unsigned err=0;
++    for (unsigned i=0; i<sizeof taps; ++i) {
++        const struct audio_frame *p=a+taps[i], *q=p+lag;
++        err += d8_dist(p->left,q->left) + d8_dist(p->right,q->right);
++        if (err>=best) break;
++    }
++    return err;
++}
++static inline unsigned d8_match(const struct audio_frame *a,int sign,unsigned cap) {
++    unsigned best=~0u,pick=D8_MIN;
++    for (unsigned s=D8_MIN; s<=cap; s+=4) {
++        unsigned e=d8_error(a,sign*(int)s,best);
++        if (e<best) { best=e; pick=s; }
++        if (!best) return pick;
++    }
++    unsigned anchor=pick;
++    for (unsigned s=anchor-3; s<=anchor+3 && s<=cap; ++s) {
++        if (s<D8_MIN || s==anchor) continue;
++        unsigned e=d8_error(a,sign*(int)s,best);
++        if (e<best) { best=e; pick=s; }
++    }
++    return pick;
++}
++static inline void d8_copy(struct audio_frame *dst,const struct audio_frame *ring,
++                           unsigned r,unsigned n) {
++    unsigned start=r&D8_MASK, first=SF3000_ARING_FRAMES-start;
++    if (first>n) first=n;
++    memcpy(dst,ring+start,first*sizeof(*dst));
++    if (first<n) memcpy(dst+first,ring,(n-first)*sizeof(*dst));
++}
++/* Precondition: at least D8_N frames available, dst holds D8_N+D8_MAX.
++ * Use queue depth as feedback and a bounded credit so we cannot stretch
++ * indefinitely on a stalled producer. Time-scale by overlap/add only when
++ * necessary. A lag larger than the fade leaves the input taps untouched.
++ * Last output exactly matches the source just before the new read cursor. */
++static inline unsigned d8_pull(struct d8_state *c,struct audio_frame *dst,
++                               const struct audio_frame *ring,unsigned r,unsigned avail) {
++    unsigned limit=c->credit+D8_RISE;
++    c->credit=limit>D8_MAX ? D8_MAX : limit;
++    int sign = avail<D8_LOW ? -1 : (avail>D8_HIGH ? 1 : 0);
++    if (!sign || c->credit < 240) {
++        d8_copy(dst,ring,r,D8_N);
++        return D8_N;
++    }
++    d8_copy(dst,ring,r,D8_N+(sign>0 ? c->credit : 0));
++    struct audio_frame *a=dst+(D8_N-D8_FADE);
++    unsigned n=d8_match(a,sign,c->credit);
++    int lag=sign*(int)n;
++    c->credit-=n;
++    for (int i=0;i<D8_FADE;i++) {
++        int f=i+1, b=D8_FADE-f;
++        a[i].left =(int16_t)((a[i].left*b +a[i+lag].left*f )>>7);
++        a[i].right=(int16_t)((a[i].right*b+a[i+lag].right*f)>>7);
++    }
++    return (unsigned)(D8_N+lag);
++}
++
++/* Exact linear interpolation. Signed weights sum to 65536, so the sum of
++ * products is in [-2147483648,2147418112] even for opposite extrema.
++ * 0.5 <= step/65536 <= 1 emits at most two outputs per input. The caller
++ * checks that the ring can accept the entire batch before entering. */
++static inline int d8_has_room(unsigned step,int count,unsigned queued) {
++    return step>=32768u && step<=65536u && count>0 && queued<=SF3000_ARING_FRAMES
++        && (unsigned)count <= (SF3000_ARING_FRAMES-queued)/2u;
++}
++static inline unsigned d8_write(struct audio_frame *ring,unsigned w,
++                                const struct audio_frame *data,int count,uint32_t step,
++                                uint32_t *phase,struct audio_frame *prev) {
++    struct audio_frame a=*prev;
++    uint32_t pos=*phase;
++    for (int i=0;i<count;i++) {
++        struct audio_frame b=data[i];
++        while (pos<65536u) {
++            int u=(int)pos,v=65536-u;
++            struct audio_frame out;
++            out.left =(int16_t)((a.left *v+b.left *u)>>16);
++            out.right=(int16_t)((a.right*v+b.right*u)>>16);
++            ring[w++&D8_MASK]=out;
++            pos+=step;
++        }
++        pos-=65536u;
++        a=b;
++    }
++    *phase=pos;
++    *prev=a;
++    return w;
++}
++
++/* The stock order is per-channel gain, then mono. Keep both roundings.
++ * This path runs on the DAC thread and touches each sample only once. */
++static inline void d8_gain_mono(struct audio_frame *a,int gain) {
++    for (unsigned i=0; i<D8_N; i++) {
++        int l=(a[i].left*gain)>>8, r=(a[i].right*gain)>>8;
++        a[i].left=a[i].right=(int16_t)((l+r)>>1);
++    }
++}
++
++/* Limit active waiting when Linux wakes us on time. If the device timer
++ * is too coarse, fall back to the existing guard for the rest of the run. */
++struct d8_pacer {
++    unsigned guard, misses, fallback, sleeps, late, max_late;
++    uint64_t requested, spin;
++};
++static inline unsigned d8_sleep(const struct d8_pacer *q,unsigned budget) {
++    if (q->fallback) return budget>2000 ? budget-1000 : 0;
++    return budget>q->guard+250 ? budget-q->guard : 0;
++}
++static inline void d8_wake(struct d8_pacer *q,unsigned planned,int64_t overshoot) {
++    q->sleeps++;
++    q->requested+=planned;
++    if (q->fallback || overshoot<0) return;
++    if (overshoot > q->guard) {
++        unsigned late=(unsigned)(overshoot-q->guard);
++        ++q->late;
++        if (late>q->max_late) q->max_late=late;
++        /* A one-off scheduling stall is not a coarse clock. */
++        if (++q->misses>=3) q->fallback=1;
++    } else if (q->misses) --q->misses;
++    unsigned want=overshoot>=850 ? 1000 : (unsigned)overshoot+150;
++    if (want<250) want=250;
++    if (want>q->guard) q->guard=want;
++    else q->guard-=(q->guard-want+31)>>5;
++}
++#endif
+--- /dev/null
++++ b/lnr_diag10.inc
+@@ -0,0 +1,65 @@
++/* SF3500, counters maintained by the emulation thread. No per-event
++ * timestamps/files. Captured taps are accepted changes, not physical counts. */
++static int d10_requested;
++static unsigned d10_polls,d10_kept,d10_directions,d10_actions;
++static unsigned d10_dupes,d10_other;
++static struct { unsigned w,h,count; } d10_mode[12];
++static char d10_initial[640];
++void d10_poll_count(void) {
++    if (lnr.recording && lnr.in_run) ++d10_polls;
++}
++void d10_observe_input(unsigned taps) {
++    if (!lnr.recording || !lnr.in_run) return;
++    if (taps) ++d10_kept;
++    if (taps&0xf0u) ++d10_directions;
++    if (taps&~0xf0u) ++d10_actions;
++}
++void d10_video_mode(unsigned w, unsigned h) {
++    if (!lnr.recording || !lnr.in_run) return;
++    if (!w || !h) {++d10_dupes;return;}
++    for (unsigned i=0;i<sizeof d10_mode/sizeof *d10_mode;++i) {
++        if (!d10_mode[i].count || (d10_mode[i].w==w && d10_mode[i].h==h)) {
++            d10_mode[i].w=w;d10_mode[i].h=h;++d10_mode[i].count;
++            return;
++        }
++    }
++    ++d10_other;
++}
++static void d10_read_mode(char *dst,size_t cap) {
++    static const char *const psx[]={
++        "drc","gpu_unai_skipline","gpu_unai_blending","gpu_unai_fast_lighting",
++        "gpu_thread_rendering","dithering","frameskip_type","frameskip_interval",
++        "spu_thread","fractional_framerate","cd_readahead",NULL};
++    static const char *const pico[]={
++        "drc","renderer","sound_rate","overclk68k","frameskip","frameskip_threshold","audio_filter",NULL};
++    static const char *const cps[]={"cpu_speed_adjust","frameskip","samplerate",NULL};
++    const char *const *fields=!strcmp(d9_core,"pcsx_rearmed") ? psx :
++        !strcmp(d9_core,"picodrive") ? pico : !strcmp(d9_core,"fbalpha2012_cps3") ? cps : NULL;
++    dst[0]=0;
++    for (;fields && *fields;++fields) {
++        char key[96];
++        snprintf(key,sizeof key,"%s_%s",d9_core,*fields);
++        const char *v=options_get_value(key);
++        if (!v || !*v || strlen(v)>28 || strspn(v,"0123456789._-+% abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")!=strlen(v))
++            v="n/d";
++        int n=snprintf(dst,cap,"%s=%s\n",key,v);
++        if (n<0 || (size_t)n>=cap) break;
++        cap-=n;dst+=n;
++    }
++}
++static void d10_report(FILE *f) {
++    fprintf(f,"\n[mando_d10]\nlectura=%s\nintervalo_juego_us=%u\nmuestras_filtro=3\n"
++            "sondeos_core=%u\nsondeos_con_toque_breve=%u\ncon_direccion_breve=%u\ncon_accion_breve=%u\n",
++            d10_requested?"fast":"classic",d10_requested?4000u:8000u,d10_polls,d10_kept,d10_directions,d10_actions);
++    fprintf(f,"\n[video_d10]\nbateria_igr=%s\nfb1_oculto_al_arrancar=%d\n"
++              "avisos_sin_imagen=%u\notras_imagenes=%u\n",
++              g_stock_battery?"stock":"lnr",d4_layer_blank,d10_dupes,d10_other);
++    for (unsigned i=0;i<sizeof d10_mode/sizeof *d10_mode && d10_mode[i].count;++i)
++        fprintf(f,"origen_%ux%u=%u\n",d10_mode[i].w,d10_mode[i].h,d10_mode[i].count);
++    if (*d10_initial) {
++        char end[sizeof d10_initial];
++        d10_read_mode(end,sizeof end);
++        fprintf(f,"\n[nucleo_inicio_d10]\n%s",d10_initial);
++        if (strcmp(d10_initial,end)) fprintf(f,"\n[nucleo_salida_d10]\n%s",end);
++    }
++}
 --- /dev/null
 +++ b/lnr_overlay.inc
 @@ -0,0 +1,90 @@
@@ -755,9 +1181,48 @@ index 0000000..baaf157
 +    }
 +    return c->pixels;
 +}
-diff --git a/lnr_pause.inc b/lnr_pause.inc
-new file mode 100644
-index 0000000..8be3eed
+--- /dev/null
++++ b/lnr_pad10.h
+@@ -0,0 +1,39 @@
++#ifndef LNR_PAD10_H
++#define LNR_PAD10_H
++#include <stdint.h>
++/* Physical bits 4..7 and 12..15 are the d-pad and ABXY.
++ * Sample system keys and shoulders on the old cadence, even in fast mode. */
++#define D10_GAME_KEYS 0xf0f0u
++typedef struct { uint32_t stable, last, last2; unsigned fast, half; } D10Filter;
++static inline uint32_t d10_filter(D10Filter *f, uint32_t raw, unsigned fast)
++{
++    if (fast!=f->fast) {
++        f->last=f->last2=f->half=0;
++        f->fast=fast;
++    }
++    uint32_t mask = (fast && (f->half^=1u)) ? D10_GAME_KEYS : 0xffffffffu;
++    uint32_t changed = (f->stable ^ raw) & mask;
++    uint32_t accept = changed & f->last & f->last2;
++    f->stable ^= accept;
++    f->last2 = (f->last2 & ~mask) | (f->last & mask & ~accept);
++    f->last = (f->last & ~mask) | (changed & ~accept);
++    return f->stable;
++}
++/* Virtual joypad bits (after the user's remapping). No synthetic system
++ * combos, no opposite directions, no queue spanning game polls. */
++static inline uint32_t d10_taps(uint32_t pressed,uint32_t held)
++{
++    uint32_t tap=pressed & ~held & 0x0000fff3u;
++    if (((tap|held)&0x30u)==0x30u) tap&=~0x30u;
++    if (((tap|held)&0xc0u)==0xc0u) tap&=~0xc0u;
++    return tap;
++}
++extern unsigned d10_input_active;
++static inline int d10_fast(void) {
++    return __atomic_load_n(&d10_input_active,__ATOMIC_ACQUIRE)!=0;
++}
++static inline void d10_pad_gate(int on) {
++    __atomic_store_n(&d10_input_active,(unsigned)on,__ATOMIC_RELEASE);
++}
++void d10_observe_input(unsigned taps);
++#endif
 --- /dev/null
 +++ b/lnr_pause.inc
 @@ -0,0 +1,38 @@
@@ -799,12 +1264,9 @@ index 0000000..8be3eed
 +    menu_font_draw_text((uint16_t *)g_menuscreen_ptr,g_menuscreen_w,g_menuscreen_h,x,y+rh+tdy,cut+1,ink);
 +    return 2;
 +}
-diff --git a/lnr_perf.h b/lnr_perf.h
-new file mode 100644
-index 0000000..5604b1f
 --- /dev/null
 +++ b/lnr_perf.h
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,44 @@
 +#ifndef LNR_PERF_H
 +#define LNR_PERF_H
 +#include <stdint.h>
@@ -820,12 +1282,18 @@ index 0000000..5604b1f
 +}
 +struct lnr_audio {
 +	unsigned underruns, refills, drops, faults, recovered;
-+	uint64_t refill_us, in, out, drained;
++	uint64_t refill_us, in, out, drained, added, trimmed;
++    unsigned expanded, compressed, held, adapted;
 +};
 +struct lnr_sound {
 +	struct lnr_audio all, stable, by_fps[2];
 +	unsigned hz, cap, prefill, chunk, polls;
 +};
++void lnr_reload_options(void);
++void lnr8_configure(int enabled);
++void lnr8_suspend(void);
++void lnr8_resume(void);
++void lnr8_report(FILE *f);
 +void lnr_sound_gate(unsigned stage, unsigned mode, struct lnr_sound *snapshot);
 +void lnr_set_rate(const char *text);
 +void lnr_clear_rate(void);
@@ -835,19 +1303,18 @@ index 0000000..5604b1f
 +uint64_t lnr_hud_begin(void);
 +void lnr_hud_end(uint64_t start,int ok,int rate,unsigned changed,size_t bytes);
 +void lnr_present(int stock);
++void d10_video_mode(unsigned w, unsigned h);
++void d10_poll_count(void);
 +void lnr_video_process(const void *data, unsigned width, unsigned height, size_t pitch);
 +const char *lnr_variable(const char *key,const char *value);
 +uint64_t lnr_cb_begin(void);
 +void lnr_cb_end(uint64_t t, int input);
 +void lnr_audio_timeline(FILE *f, uint64_t origin);
 +#endif
-diff --git a/lnr_perf.inc b/lnr_perf.inc
-new file mode 100644
-index 0000000..9fee6cb
 --- /dev/null
 +++ b/lnr_perf.inc
-@@ -0,0 +1,361 @@
-+/* D7 performance report. Seven explicit core IDs. Unknown ROM names stay private.
+@@ -0,0 +1,393 @@
++/* D10 performance report. Fixed core labels. Unknown ROM names stay private.
 + * Never log paths, free-form filenames, core metadata or configuration text. */
 +#include "lnr_perf.h"
 +#ifndef LNR_PERF_LOGDIR
@@ -927,6 +1394,8 @@ index 0000000..9fee6cb
 +} lnr;
 +static unsigned d7_fps;
 +#include "lnr_ab.inc"
++#include "lnr_pad10.h"
++#include "lnr_diag10.inc"
 +static inline void lnr_add(struct lnr_run *r,uint64_t dt);
 +static void lnr_stats(FILE *,const char *,const struct lnr_run *,const struct lnr_audio *);
 +#include "lnr_windows.inc"
@@ -936,13 +1405,18 @@ index 0000000..9fee6cb
 +{
 +	const char *key = ab.key;
 +    if (!strcmp(suffix,"cpu_speed_adjust")) key=ab.cpu_key;
-+    if (!strcmp(suffix,"frameskip_threshold"))
-+        key=d4_stock_id ? NULL : (!strcmp(lnr.platform,"cps1") ?
-+            "fba2012cps1_frameskip_threshold" : "fbalpha2012_neogeo_frameskip_threshold");
++    if (!strcmp(suffix,"frameskip_threshold")) {
++        key=!ab.key ? NULL :
++            !strcmp(ab.key,"picodrive_frameskip") ? "picodrive_frameskip_threshold" :
++            !strcmp(ab.key,"pcsx_rearmed_frameskip_type") ? "pcsx_rearmed_frameskip_threshold" :
++            !strcmp(ab.key,"fba2012cps1_frameskip") ? "fba2012cps1_frameskip_threshold" :
++            !strcmp(ab.key,"fba2012cps2_frameskip") ? "fba2012cps2_frameskip_threshold" :
++            !strcmp(ab.key,"fbalpha2012_neogeo_frameskip") ? "fbalpha2012_neogeo_frameskip_threshold" : NULL;
++    }
 +    if (!key) return "n/d";
 +    const char *v = options_get_value(key);
 +	if (!v || !*v || strlen(v) > 16) return "n/d";
-+	if (!strcasecmp(v, "disabled") || !strcasecmp(v, "auto") || !strcasecmp(v, "manual") ||
++	if (!strcasecmp(v, "auto_threshold") || !strcasecmp(v, "fixed_interval") || !strcasecmp(v, "disabled") || !strcasecmp(v, "auto") || !strcasecmp(v, "manual") ||
 +	    !strcasecmp(v, "enabled") || strspn(v, "0123456789.+-% ") == strlen(v)) return v;
 +	return "n/d";
 +}
@@ -969,12 +1443,16 @@ index 0000000..9fee6cb
 +static void lnr_begin(int rw)
 +{
 +    if (!ab.profile) return;
-+    d6_configure();
-+    const char *device=getenv("TF_DEVICE");
-+    d7_console=device && !strcmp(device,"SF3500") && lnr.platform &&
-+        (!strcmp(lnr.platform,"cps1") || !strcmp(lnr.platform,"neogeo"));
++    d7_console=1; /* lnr_select already checked TF_DEVICE and excluded apps. */
++    d9_mode=frogui_turbo_mode();
++    d10_requested=!frogui_setting_is("lnr_input","classic");
++    d9_active=!d4_stock_id && (d9_mode==LNR_TURBO_ON ||
++        (d9_mode==LNR_TURBO_AUTO && d9_validated));
++    lnr8_configure(d9_active);
 +    lnr.enabled = 1;
 +    if (d7_logs<2) return;
++    d6_configure();
++    d10_read_mode(d10_initial,sizeof d10_initial);
 +    ab.events=calloc(LNR_MAX_SLOW,sizeof *ab.events);
 +    ab.cpu_valid=lnr_thread_us()!=0;
 +    ab.supported=current_core.retro_audio_buffer_status!=NULL;
@@ -990,7 +1468,8 @@ index 0000000..9fee6cb
 +
 +static void lnr_break(void)
 +{
-+    d6_leave();
++    d10_pad_gate(0);
++    lnr8_suspend();
 +    d6.streak=0;
 +    d5_last_slow=0;
 +	if (lnr.stage && d7_logs>=2) lnr_sound_gate(0, 0, NULL);
@@ -1011,11 +1490,11 @@ index 0000000..9fee6cb
 +static inline void lnr_frame(void)
 +{
 +	if (!lnr.enabled || g_ff_level) return;
++    if (!lnr.stage) { d10_pad_gate(d10_requested); lnr8_resume(); }
 +    if (d7_logs<2) {
 +        if (!lnr.stage) {
 +            d7_pos=d7_used=0;
 +            lnr.stage=1;
-+            d6_enter();
 +        }
 +        return;
 +    }
@@ -1025,7 +1504,6 @@ index 0000000..9fee6cb
 +        d7_close_interval(0);
 +        if (!lnr.stage || d7_fps!=selected) d7_pos=d7_used=0;
 +        d7_fps = selected;
-+        if(!lnr.stage) d6_enter();
 +		lnr_sound_gate(stage, d7_fps, NULL);
 +        if (stage==2) d7_open_interval();
 +		lnr.stage = stage;
@@ -1117,6 +1595,20 @@ index 0000000..9fee6cb
 +	        a->underruns, a->refills, a->refill_us / 1000.0, a->drops,
 +	        a->faults, a->recovered, (unsigned long long)a->in,
 +	        (unsigned long long)a->out, (unsigned long long)a->drained);
++    fprintf(f, "bloques_alargados=%u\nbloques_acortados=%u\n"
++               "muestras_anadidas=%llu\nmuestras_recortadas=%llu\n",
++            a->expanded,a->compressed,(unsigned long long)a->added,
++            (unsigned long long)a->trimmed);
++    /* Each queued output block has 480 stereo frames. "held" counts the
++     * observed reserve only, never hypothetical avoided dropouts. */
++    uint64_t queued=a->drained+a->added-a->trimmed;
++    uint64_t blocks=queued/480u;
++    fprintf(f, "bloques_salida=%llu\nbloques_con_turbo=%u\nreservas_recuperadas=%u\n",
++        (unsigned long long)blocks,a->adapted,a->held);
++    if (blocks) fprintf(f, "bloques_corregidos_pct=%.3f\najuste_neto_muestras_pct=%.3f\n",
++        100.0*((double)a->expanded+a->compressed)/blocks,
++        100.0*((double)a->added-a->trimmed)/queued);
++    else fputs("bloques_corregidos_pct=n/d\najuste_neto_muestras_pct=n/d\n",f);
 +}
 +
 +static void d4_report(FILE *f,int rw,const struct lnr_sound *audio,
@@ -1126,8 +1618,8 @@ index 0000000..9fee6cb
 +    const struct lnr_sound snd=*audio;
 +    const struct lnr_cpu cpu_end=*cpu;
 +	lnr_options(final, sizeof final, rw);
-+	fprintf(f, "TreeFrogLNR v0.1.0-beta.4 | Ritmo D7\nsistema=%s\njuego=%s\nprueba=%s\nnucleo=%s\n"
-+            "ejecutable=%s\nframeskip_solicitado=%s\nlecturas_frameskip=%u\nmonitor_audio_registrado=%u\n"
++	fprintf(f, "TreeFrogLNR v0.1.0-beta.5 | Turbo LNR\nsistema=%s\njuego=%s\nprueba=%s\nnucleo=%s\n"
++            "ejecutable=%s\nturbo_solicitado=%s\nturbo_activo=%d\nturbo_motivo=%s\nframeskip_solicitado=%s\nlecturas_frameskip=%u\nmonitor_audio_registrado=%u\n"
 +            "duracion_suficiente=%d\nfps_objetivo=%.4f\npresupuesto_us=%u\n"
 +	        "config_picoarch=%s\npausas=%u\ncambios_avance_rapido=%u\n"
 +	        "audio_core_hz=%.2f\naudio_salida_hz=%u\nanillo=%u\nprecarga=%u\n"
@@ -1135,7 +1627,11 @@ index 0000000..9fee6cb
 +	        "cpu0_governor_inicio=%s\ncpu0_cur_khz_inicio=%s\ncpu0_max_khz_inicio=%s\n"
 +	        "cpu0_governor_salida=%s\ncpu0_cur_khz_salida=%s\ncpu0_max_khz_salida=%s\n"
 +	        "\n[ajustes_inicio]\n%s",
-+	        lnr.platform,lnr.game,ab.profile,core_name,LNR_BINARY,"configurado",
++	        lnr.platform,lnr.game,ab.profile,d9_core,LNR_BINARY,
++            d9_mode==LNR_TURBO_ON?"on":d9_mode==LNR_TURBO_AUTO?"auto":"off",d9_active,
++            d4_stock_id?"stock_legacy":d9_mode==LNR_TURBO_OFF?"desactivado":
++            d9_mode==LNR_TURBO_ON?"global":d9_validated?"validado_d8":"auto_sin_validar",
++            "configurado",
 +            ab.reads, ab.supported, (int)(lnr.all.elapsed>=LNR_MIN_ACTIVE_US),lnr.fps, lnr.budget,
 +	        lnr.config ? lnr.config : "predeterminada", lnr.pauses, lnr.ffs, lnr.hz,
 +	        snd.hz, snd.cap, snd.prefill, snd.chunk, snd.polls,
@@ -1146,12 +1642,14 @@ index 0000000..9fee6cb
 +	lnr_stats(f, "tras_5_s_activos", &lnr.stable, &snd.stable);
 +	lnr_detail(f);
 +    d7_dump(f,audio);
++    lnr8_report(f);
++    d10_report(f);
 +    fprintf(f,"\n[politica_cpu]\nfuente_inicio=%s\ndriver_inicio=%s\nmin_khz_inicio=%s\nhwmax_khz_inicio=%s\n"
 +            "fuente_salida=%s\ndriver_salida=%s\nmin_khz_salida=%s\nhwmax_khz_salida=%s\n",
 +            lnr.cpu.source,lnr.cpu.driver,lnr.cpu.min,lnr.cpu.hwmax,
 +            cpu_end.source,cpu_end.driver,cpu_end.min,cpu_end.hwmax);
 +
-+    fputs("\nD7 no fuerza el salto de fotogramas. n/d indica que la opcion no se pudo consultar.\n"
++    fputs("\nD10 no fuerza el salto de fotogramas. n/d indica que la opcion no se pudo consultar.\n"
 +          "Sin pausas, avance rapido ni rebobinado. retro_run incluye callbacks.\n"
 +	      "Video = plat_video_process por imagen. Resto por ciclo incluye entrada y audio.\n"
 +	      "Presentados = envios al driver de video, no refrescos fisicos.\n"
@@ -1162,7 +1660,7 @@ index 0000000..9fee6cb
 +static int d4_save_detail(int rw,const struct lnr_sound *audio,
 +                          const struct lnr_cpu *cpu)
 +{
-+    char path[sizeof LNR_PERF_LOGDIR + 48],tmp[sizeof path + 8];
++    char path[sizeof LNR_PERF_LOGDIR + 128],tmp[sizeof path + 8];
 +    lnr_path(path,sizeof path,lnr.all.elapsed<LNR_MIN_ACTIVE_US ? "-corto" : "");
 +    snprintf(tmp,sizeof tmp,"%s.tmp",path);
 +    if (mkdir(LNR_PERF_LOGDIR,0755) && errno!=EEXIST) return errno;
@@ -1183,7 +1681,8 @@ index 0000000..9fee6cb
 +{
 +    if (!lnr.enabled) return;
 +    lnr.enabled=0;
-+    d6_leave();
++    d10_pad_gate(0);
++    lnr8_suspend();
 +    if (d7_logs<2) return;
 +    d5_snapshot(&d5_exit);
 +    struct lnr_sound snd;
@@ -1208,9 +1707,6 @@ index 0000000..9fee6cb
 +    }
 +    free(ab.events); ab.events=NULL;
 +}
-diff --git a/lnr_rate.inc b/lnr_rate.inc
-new file mode 100644
-index 0000000..61f4850
 --- /dev/null
 +++ b/lnr_rate.inc
 @@ -0,0 +1,45 @@
@@ -1259,9 +1755,6 @@ index 0000000..61f4850
 +    }
 +    ++vsyncs;
 +}
-diff --git a/lnr_recent.inc b/lnr_recent.inc
-new file mode 100644
-index 0000000..c80f93c
 --- /dev/null
 +++ b/lnr_recent.inc
 @@ -0,0 +1,31 @@
@@ -1296,12 +1789,9 @@ index 0000000..c80f93c
 +    *span10=(unsigned)((elapsed+50000u)/100000u);
 +    return 1;
 +}
-diff --git a/lnr_sound.inc b/lnr_sound.inc
-new file mode 100644
-index 0000000..56454fd
 --- /dev/null
 +++ b/lnr_sound.inc
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,79 @@
 +/* Included after sf3000_aring_mtx. Both threads access these counters under
 + * that mutex. No extra per-chunk locks or time calls in normal playback. */
 +#include "lnr_perf.h"
@@ -1344,10 +1834,17 @@ index 0000000..56454fd
 +	pthread_mutex_unlock(&sf3000_aring_mtx);
 +}
 +
-+static inline void lnr_sound_chunk(void)
++static inline void lnr_sound_chunk(unsigned taken)
 +{
 +	if (!lnr_stage) return;
-+	LNR_SOUND_ADD(lnr_stage, drained, SF3000_ACHUNK);
++	LNR_SOUND_ADD(lnr_stage, drained, taken);
++    if (taken<SF3000_ACHUNK) {
++        LNR_SOUND_ADD(lnr_stage, expanded, 1);
++        LNR_SOUND_ADD(lnr_stage, added, SF3000_ACHUNK-taken);
++    } else if (taken>SF3000_ACHUNK) {
++        LNR_SOUND_ADD(lnr_stage, compressed, 1);
++        LNR_SOUND_ADD(lnr_stage, trimmed, taken-SF3000_ACHUNK);
++    }
 +	if (lnr_waiting) {
 +		uint64_t t = lnr_usec();
 +		LNR_SOUND_ADD(lnr_waiting, refills, 1);
@@ -1374,9 +1871,6 @@ index 0000000..56454fd
 +    }
 +	lnr_served = 0;
 +}
-diff --git a/lnr_windows.inc b/lnr_windows.inc
-new file mode 100644
-index 0000000..3038fcb
 --- /dev/null
 +++ b/lnr_windows.inc
 @@ -0,0 +1,151 @@
@@ -1531,8 +2025,6 @@ index 0000000..3038fcb
 +    fputs("# Maximo 300 tramos. CPU -1 si no disponible o tramo incompleto. CPU del proceso incluye el hilo principal.\n"
 +          "# HUD forma parte del tiempo de video. Incluye otros avisos. Percentiles en intervalos de 500 us.\n",f);
 +}
-diff --git a/main.c b/main.c
-index ddd3d85..3fd83c5 100644
 --- a/main.c
 +++ b/main.c
 @@ -205,59 +205,27 @@
@@ -1615,16 +2107,17 @@ index ddd3d85..3fd83c5 100644
  }
  
  static void sig_hex(char *b, int *n, unsigned long v) {
-@@ -302,6 +270,8 @@
+@@ -302,6 +270,9 @@
   * all (max the CPU can do), present every 2nd frame (frameskip). See
   * plat_sdl.c. Audio mutes while FF. */
  int g_ff_level = 0;
++static int d4_layer_blank;
 +#include "lnr_perf.inc"
 +#include "lnr_rate.inc"
  
  static void toggle_fast_forward(int force_off)
  {
-@@ -312,6 +282,8 @@
+@@ -312,6 +283,8 @@
  		return;
  	}
  	if (!ff_enabled) return;   /* per-core: fast-forward off */
@@ -1633,7 +2126,7 @@ index ddd3d85..3fd83c5 100644
  	if (g_ff_level == 0) enable_audio_was = enable_audio;  /* snapshot on entry */
  	g_ff_level = (g_ff_level + 1) % 4;               /* off → 2x → 3x → uncapped → off */
  	enable_audio = g_ff_level ? 0 : enable_audio_was;      /* mute while FF */
-@@ -459,11 +431,13 @@
+@@ -459,11 +432,13 @@
  	}
  	if (mem) memset(mem, 0, len);
  }
@@ -1642,7 +2135,7 @@ index ddd3d85..3fd83c5 100644
 -	if (fd < 0) return;
 -	ioctl(fd, FBIOBLANK, visible ? FB_BLANK_UNBLANK : FB_BLANK_NORMAL);
 -	close(fd);
-+static int d4_layer_blank;
++
 +static int fb1_set_visible(int visible) {
 +    int fd = open("/dev/fb1", O_RDWR);
 +    if (fd < 0) return 0;
@@ -1652,7 +2145,7 @@ index ddd3d85..3fd83c5 100644
  }
  /* Custom mode clears cubevol's OSD. Stock mode blanks the plane during play
   * without destroying it, then reveals it in PicoArch and FrogUI menus. */
-@@ -487,6 +461,7 @@
+@@ -487,6 +462,7 @@
  static void fb1_menu_enter(void) {
  	if (g_is_frogui) return;
  	if (g_stock_battery) fb1_set_visible(1);
@@ -1660,8 +2153,31 @@ index ddd3d85..3fd83c5 100644
  	/* Filter is locked per-process (set from FrogUI settings at startup);
  	 * no need to track or react to filter changes mid-game. */
  }
-@@ -592,6 +567,8 @@
+@@ -582,23 +558,41 @@
+ 	length = ftell(config_file);
+ 	fseek(config_file, 0, SEEK_SET);
+ 
+-	*config_ptr = calloc(1, length);
+-
+-	fread(*config_ptr, 1, length, config_file);
++	/* The config parser uses NUL-terminated string lookups. */
++    if (length < (size_t)-1) *config_ptr = calloc(1, length + 1);
++    if (*config_ptr && fread(*config_ptr, 1, length, config_file) != length) {
++        free(*config_ptr);
++        *config_ptr = NULL;
++    }
+ 	fclose(config_file);
+ }
+ 
+-void load_config(void)
++/* A core may register its variables in retro_init, retro_load_game or
++ * later. That reload is for options, not a request to change the live
++ * SF3500 display shape or channel mix. Explicit IGR commands are separate. */
++static int lnr_output_ready;
++static void load_config_internal(int options_only)
  {
++    const int keep_output = options_only && lnr_output_ready;
++    const int active_ratio = aspect_ratio_mode, active_mono = audio_mono;
  	char *config = NULL;
  	alloc_config_buffer(&config);
 +	if (!lnr.enabled)
@@ -1669,7 +2185,23 @@ index ddd3d85..3fd83c5 100644
  
  	if (config) {
  		config_read(config);
-@@ -696,6 +673,8 @@
+ 		free(config);
+ 	}
+-	plat_reinit();
+-}
++    if (keep_output) {
++        aspect_ratio_mode = active_ratio;
++        audio_mono = active_mono;
++    }
++    plat_reinit();
++}
++
++void load_config(void) { load_config_internal(0); }
++void lnr_reload_options(void) { load_config_internal(1); }
+ 
+ void load_config_keys(void)
+ {
+@@ -696,6 +690,8 @@
  		break;
  	case EACTION_MENU:
  	{
@@ -1678,7 +2210,7 @@ index ddd3d85..3fd83c5 100644
  		plat_sound_pause_for_menu();
  #ifdef PLATFORM_SF3000
  		extern int sf3000_use_hwdisp;
-@@ -803,55 +782,7 @@
+@@ -803,55 +799,7 @@
  }
  
  void pa_track_render(void) {
@@ -1735,7 +2267,14 @@ index ddd3d85..3fd83c5 100644
  }
  
  static void adjust_audio(void) {
-@@ -980,7 +911,15 @@
+@@ -974,13 +922,22 @@
+ 	extern volatile uint32_t *sf3000_keys_ptr;
+ 	extern volatile uint32_t sf3000_keys_filtered;
+ 	if (!sf3000_keys_ptr) return 0;
+-	uint32_t r = sf3000_keys_filtered;  /* race-filtered */
++	uint32_t r = __atomic_load_n(&sf3000_keys_filtered,__ATOMIC_ACQUIRE);  /* race-filtered */
+ 	return (r & ((1u << 0) | (1u << 14))) == ((1u << 0) | (1u << 14)); /* SELECT+B */
+ }
  #endif
  
  int main(int argc, char **argv) {
@@ -1744,6 +2283,7 @@ index ddd3d85..3fd83c5 100644
 +        puts("LNR5_WAIT_V1");
 +        puts("LNR6_EVENT_V1");
 +        puts("LNR7_LOG_V1");
++        puts("LNR10_TURBO_V1");
 +        puts("Usage: picoarch libretro_core content [NONE DMG LCD SCANLINE]");
 +        return 0;
 +    }
@@ -1752,7 +2292,7 @@ index ddd3d85..3fd83c5 100644
  	setvbuf(stderr, NULL, _IONBF, 0);
  	/* The device launches us with a very low open-file limit (~16). Steady state
  	 * is ~14 fds, so saving a state (state file + screenshot BMP) tips it over →
-@@ -1069,10 +1008,10 @@
+@@ -1069,10 +1026,10 @@
  	g_is_frogui = argc > 1 && argv[1] && strcmp(argv[1], FROGUI_CORE) == 0;
  	const char *profile_env = getenv("PICOARCH_MEMORY_PROFILE");
  	int j2me_profile = argc > 1 && argv[1] && strstr(argv[1], "j2me_libretro.so");
@@ -1765,11 +2305,11 @@ index ddd3d85..3fd83c5 100644
  		mkdir("/mnt/sdcard/cubegm/logs", 0777);
  		unlink(memory_profile_path);
  		#ifdef PLATFORM_SF3000
-@@ -1112,15 +1051,29 @@
+@@ -1112,15 +1069,33 @@
  	
  	get_tag_name(content_path, tag_name);
  	core_extract_name(core_path, core_name, sizeof(core_name));
-+	lnr_select(content_path);
++	if (!g_is_frogui) lnr_select(content_path);
 +    if (getenv("TF_DEVICE") && !strcmp(getenv("TF_DEVICE"),"SF3500") &&
 +        (!strcasecmp(core_name,"libemu_fba3100") || !strcasecmp(core_name,"libemu_fbafast") ||
 +         !strcasecmp(core_name,"libemu_capcom"))) {
@@ -1779,7 +2319,11 @@ index ddd3d85..3fd83c5 100644
 +    }
 +    /* Isolate per-core SRAM, state slots, configuration and game overrides. */
 +    if (d4_stock_id) snprintf(tag_name,sizeof tag_name,"lnr4_%s",d4_stock_id);
-+    if (g_is_frogui) setenv("LNR7_REGISTRO", !lnr_verbose() ? "q" : d4_stage("menu") ? "1" : "0",1);
++    if (g_is_frogui) {
++        const char *pair=getenv("LNR10_FRONTENDS");
++        if (pair && !strcmp(pair,"0")) unsetenv("LNR10_REGISTRO");
++        else setenv("LNR10_REGISTRO", !lnr_verbose() ? "q" : d4_stage("menu") ? "1" : "0",1);
++    }
 +    else d4_status(ab.profile ? "inicio" : "otro_nucleo_sin_medicion");
  
  	memory_profile("core_open_begin");
@@ -1795,7 +2339,7 @@ index ddd3d85..3fd83c5 100644
  		PA_ERROR("Couldn't allocate memory for content path\n");
  		quit(-1);
  	}
-@@ -1134,6 +1087,12 @@
+@@ -1134,6 +1109,19 @@
  	 * only; FrogUI stays SW). */
  	if (strcmp(core_path, FROGUI_CORE) != 0) {
  		load_frogui_settings();
@@ -1804,11 +2348,18 @@ index ddd3d85..3fd83c5 100644
 +		 * The existing output thread already mixes both channels using 32-bit
 +		 * arithmetic. The pause menu can still change either value in-session. */
 +		extern int sf3000_is_gb350(void);
-+		frogui_game_output(&audio_mono, &aspect_ratio_mode, sf3000_is_gb350());
++		const char *lnr_device = getenv("TF_DEVICE");
++        if (lnr_device && !strcmp(lnr_device, "SF3500")) {
++            /* Match the menu even before its first save on a new card. */
++            aspect_ratio_mode = 1;
++            audio_mono = 0;
++            lnr_output_ready = 1;
++        }
++        frogui_game_output(&audio_mono, &aspect_ratio_mode, sf3000_is_gb350());
  		/* Re-apply brightness for games: plat_init's driver re-init reset the
  		 * backlight to default, and only FrogUI restores its own. */
  		if (g_brightness >= 0) apply_brightness(g_brightness);
-@@ -1160,9 +1119,11 @@
+@@ -1160,9 +1148,11 @@
  	dbg_log("DBG M5: core_load done\n");
  
  	if (core_load_content(content)) {
@@ -1820,7 +2371,7 @@ index ddd3d85..3fd83c5 100644
  	dbg_log("DBG M6: content loaded, entering run loop\n");
  	unlink("/tmp/resume_tries");   /* content runs: reset the quick-resume failure cap */
  
-@@ -1170,7 +1131,11 @@
+@@ -1170,7 +1160,11 @@
  	 * for FrogUI (the menu core) so the menu still shows battery. */
  	if (!g_is_frogui) {
  		if (g_stock_battery) fb1_set_visible(0);
@@ -1833,7 +2384,7 @@ index ddd3d85..3fd83c5 100644
  	}
  
  	load_config_keys();
-@@ -1189,24 +1154,30 @@
+@@ -1189,24 +1183,30 @@
  	rewind_init();
  #endif
  
@@ -1865,7 +2416,7 @@ index ddd3d85..3fd83c5 100644
  			/* capture every REWIND_INTERVAL frames — per-frame serialize is too
  			 * heavy (chops audio) and drains the ring too fast. */
  			if (g_rw_buf && (++rw_fc % REWIND_INTERVAL) == 0)
-@@ -1231,15 +1202,18 @@
+@@ -1231,15 +1231,18 @@
  		/* cubevol repaints its fb1 OSD only on a charge-% tick or volume press
  		 * (rare), so re-clearing ~once a minute is plenty to keep it hidden with
  		 * effectively zero in-game cost. */
@@ -1886,7 +2437,7 @@ index ddd3d85..3fd83c5 100644
  		playtime_add(content_path, played);
  		play_session_add(content_path, played);
  	}
-@@ -1251,7 +1225,26 @@
+@@ -1251,7 +1254,26 @@
  
  /* moved to top of file */
  
@@ -1913,7 +2464,7 @@ index ddd3d85..3fd83c5 100644
  	menu_finish();
  #ifdef PLATFORM_SF3000
  	/* Final autosave before unloading core. */
-@@ -1266,7 +1259,8 @@
+@@ -1266,7 +1288,8 @@
  #endif
  	core_unload();
  	/* Preserve and reveal cubevol's stock indicator across the exec back to FrogUI. */
@@ -1923,7 +2474,7 @@ index ddd3d85..3fd83c5 100644
  	else fb1_clear();
  	fb1_blank(0);   /* restore OSD overlay; next process re-blanks if needed */
  
-@@ -1284,7 +1278,7 @@
+@@ -1284,7 +1307,7 @@
  	int next_is_video_player = 0;
  	int next_is_image_viewer = 0;
  	char core_path[512] = "", rom_path[512] = "", standalone_rom[512] = "";
@@ -1932,7 +2483,7 @@ index ddd3d85..3fd83c5 100644
  	if (lf) {
  		if (fgets(core_path,      sizeof(core_path),      lf)) core_path[strcspn(core_path,           "\n")] = 0;
  		if (fgets(rom_path,       sizeof(rom_path),       lf)) rom_path[strcspn(rom_path,             "\n")] = 0;
-@@ -1297,7 +1291,7 @@
+@@ -1297,7 +1320,7 @@
  		next_is_image_viewer = next_is_standalone &&
  			strstr(rom_path, "/image_viewer") != NULL;
  	}
@@ -1941,7 +2492,7 @@ index ddd3d85..3fd83c5 100644
  		snprintf(core_path, sizeof(core_path), "%s", restart_core_path);
  		snprintf(rom_path, sizeof(rom_path), "%s", restart_content_path);
  		content_restart_requested = 0;
-@@ -1309,7 +1303,7 @@
+@@ -1309,7 +1332,7 @@
  	/* Clean exit to FrogUI: clear last-game marker so next boot lands on
  	 * FrogUI instead of auto-resuming.  Going to another game/standalone
  	 * doesn't clear — that new launch will overwrite the marker. */
@@ -1950,7 +2501,7 @@ index ddd3d85..3fd83c5 100644
  		clear_last_game();
  		DBG("DBG quit: cleared last_game marker (going to FrogUI)\n");
  	}
-@@ -1329,7 +1323,17 @@
+@@ -1329,7 +1352,17 @@
  		hwdisp_deinit();
  		DBG("DBG quit: hwdisp_deinit done\n");
  	}
@@ -1969,7 +2520,7 @@ index ddd3d85..3fd83c5 100644
  	 * audio engine so the firmware player can initialize its own path. */
  	if (next_is_video_player || next_is_image_viewer) {
  		extern void sf3000_sound_finish_for_exec(void);
-@@ -1365,7 +1369,9 @@
+@@ -1365,7 +1398,9 @@
  		sf3000_sound_finish_for_exec();
  	}
  	DBG("DBG exec FrogUI fallback: bin=%s\n", PICOARCH_BIN);
@@ -1980,8 +2531,6 @@ index ddd3d85..3fd83c5 100644
  	DBG("DBG exec FrogUI FAILED: errno=%d (%s)\n", errno, strerror(errno));
  	/* execl failed — fall through to normal cleanup and exit */
  #endif
-diff --git a/menu.c b/menu.c
-index 9725c8f..23dd1b5 100644
 --- a/menu.c
 +++ b/menu.c
 @@ -7,6 +7,7 @@
@@ -2000,7 +2549,7 @@ index 9725c8f..23dd1b5 100644
  static void minui_draw_main(menu_entry *menu, int sel) {
  	/* Colours come from skin.txt (written by FrogUI from the active theme):
  	 * TEXT = theme select-text, PILL = theme select-bg. */
-@@ -1116,15 +1118,18 @@
+@@ -1116,14 +1118,17 @@
  
  	/* core library name + version (from retro_system_info), under the thumbnail */
  	extern char core_lib_name[64], core_lib_version[32];
@@ -2012,19 +2561,91 @@ index 9725c8f..23dd1b5 100644
  		else
  			snprintf(cinfo, sizeof(cinfo), "%s", core_lib_name);
 -		menu_font_draw_text((uint16_t *)g_menuscreen_ptr, W, H, tx, ty + th + 6 + tdy, cinfo, WHITE);
+-	}
 +		d7_lines=d7_core_line(cinfo,tx,ty+th+6,tw,rh,tdy,WHITE);
- 	}
- 
-+	d7_draw_recent(tx,ty+th+6+rh*d7_lines,tw,rh,tdy,WHITE);
++	}
 +
++	d7_draw_recent(tx,ty+th+6+rh*d7_lines,tw,rh,tdy,WHITE);
+ 
  	const char *leg = tr_or("pico.legend.back_ok", "B-BACK   A-OKAY");
  	int lw = menu_font_measure(leg);
- 	menu_font_draw_text((uint16_t *)g_menuscreen_ptr, W, H, W - lw - pad, H - rh + tdy, leg, WHITE);
-diff --git a/plat_sdl.c b/plat_sdl.c
-index a192bd4..beec9bf 100644
 --- a/plat_sdl.c
 +++ b/plat_sdl.c
-@@ -586,6 +586,7 @@
+@@ -37,10 +37,9 @@
+ /* cubevol shared memory: ftok("/tmp/joy_key", 'a') → 4-byte key state.
+    Low 16 bits = button bitmask (bit set = pressed). */
+ volatile uint32_t *sf3000_keys_ptr = NULL;
+-/* Filtered key state: rkgame AND cubevol both write joy_key (fork keeps rkgame
+- * alive), so the raw value flickers at press/release edges → missed + ghost
+- * inputs. The input thread publishes a majority-of-3 filtered value here; ALL
+- * readers (menu, game core, hotkeys) use this instead of the raw shm. */
++/* The SF3500 publishes three agreeing samples per bit. */
++#include "lnr_pad10.h"
++unsigned d10_input_active;
+ volatile uint32_t sf3000_keys_filtered = 0;
+ 
+ /* Background thread: polls cubevol and injects SDL events so menu works.
+@@ -142,33 +141,18 @@
+     else fprintf(stderr, "SF3000 FN: HAS_FN=NO (bit %d FN will still surface if pressed, data-driven, diag=%d)\n", SF3000_FN_BIT, sf3000_fn_diag);
+ }
+ 
+-/* Debounce depth: a bit flips state only after this many consecutive samples
+- * agree on the new state. At 8ms/sample, 3 = 24ms (real presses are >50ms). */
+-#define SF3000_DEBOUNCE_N 3
+-
+ static void *sf3000_input_thread_fn(void *unused) {
+     uint32_t prev = 0;
+-    uint32_t stable = 0;               /* debounced published state */
+-    uint8_t  cnt[32] = {0};            /* per-bit consecutive-disagreement count */
++    D10Filter filter={0};
+     while (1) {
+-        usleep(8000);                  /* ~8ms sample */
++        unsigned fast=d10_fast();
++        usleep(fast ? 4000 : 8000);
+         if (!sf3000_keys_ptr) continue;
+         uint32_t raw = *sf3000_keys_ptr;
+-        /* Per-bit debounce: reject flicker in BOTH directions (press AND release).
+-         * A bit must hold its new value for N samples before we accept it — this
+-         * kills the rkgame+cubevol two-writer race AND short analog-stick drift
+-         * blips, unlike majority-of-3 which let a 2-sample glitch through. */
+-        for (int b = 0; b < 32; b++) {
+-            uint32_t m = 1u << b;
+-            if ((raw & m) != (stable & m)) {
+-                if (++cnt[b] >= SF3000_DEBOUNCE_N) { stable ^= m; cnt[b] = 0; }
+-            } else {
+-                cnt[b] = 0;
+-            }
+-        }
+-        sf3000_keys_filtered = stable;
+-        uint32_t cur = stable & 0x0001FFFFu;
+-        uint32_t changed = cur ^ prev;
++        uint32_t stable=d10_filter(&filter,raw,fast);
++        __atomic_store_n(&sf3000_keys_filtered,stable,__ATOMIC_RELEASE);
++        uint32_t cur=stable & 0x0001ffffu;
++        uint32_t changed=cur ^ prev;
+ #ifdef FN_DIAGNOSTIC
+         if (changed) {
+             uint32_t pressed = cur & changed;
+@@ -198,13 +182,14 @@
+             uint32_t mask = 1u << bit;
+             if (!(changed & mask)) continue;
+             SDLKey k = sf3000_bit_to_sdlkey(bit);
+-            if (k == SDLK_UNKNOWN) continue;
++            if (k == SDLK_UNKNOWN) {prev ^= mask; continue;}
+             SDL_Event ev; memset(&ev, 0, sizeof(ev));
+             ev.type = (cur & mask) ? SDL_KEYDOWN : SDL_KEYUP;
+             ev.key.keysym.sym = k;
+-            SDL_PushEvent(&ev);
+-        }
+-        prev = cur;
++            /* Retry a rejected event on the next sample. Never let a full
++             * queue strand a key in the pressed state. */
++            if (SDL_PushEvent(&ev)==0) prev ^= mask;
++        }
+     }
+     return NULL;
+ }
+@@ -586,6 +571,7 @@
  struct audio_state audio;
  
  static char msg[HUD_LEN];
@@ -2032,7 +2653,7 @@ index a192bd4..beec9bf 100644
  static unsigned msg_priority = 0;
  static unsigned msg_expire = 0;
  
-@@ -660,6 +661,7 @@
+@@ -660,6 +646,7 @@
  static void video_expire_msg(void)
  {
  	msg[0] = '\0';
@@ -2040,7 +2661,7 @@ index a192bd4..beec9bf 100644
  	msg_priority = 0;
  	msg_expire = 0;
  }
-@@ -905,12 +907,25 @@
+@@ -905,11 +892,24 @@
  	} else if (priority >= msg_priority) {
  		snprintf(msg, HUD_LEN, "%s", new_msg);
  		string_truncate(msg, HUD_LEN - 1);
@@ -2050,7 +2671,7 @@ index a192bd4..beec9bf 100644
  	}
  }
  
- 
++
 +void lnr_set_rate(const char *text)
 +{
 +    video_update_msg();
@@ -2062,45 +2683,147 @@ index a192bd4..beec9bf 100644
 +{
 +    if (d7_is_rate) video_expire_msg();
 +}
-+
+ 
  static SDL_Surface* clean_screen = NULL;
  static const void* framebuffer; // NOTE: we don't own this
- static int g_game_w = 256, g_game_h = 224; /* actual game dimensions from core */
-@@ -1258,6 +1273,7 @@
+@@ -1258,6 +1258,36 @@
  static unsigned           sf3000_aring_r = 0;   /* consumer: audio thread */
  static unsigned           sf3000_overruns = 0;
  static pthread_mutex_t    sf3000_aring_mtx = PTHREAD_MUTEX_INITIALIZER;
 +#include "lnr_sound.inc"
++#include "lnr_d8.h"
++/* d8_target, d8_running and d8_pace belong to the emulation thread.
++ * The consumer reads d8_flow and uses d8_ctl only under the ring mutex. */
++static int d8_target, d8_running, d8_flow;
++static struct d8_state d8_ctl;
++static struct d8_pacer d8_pace;
++void lnr8_configure(int enabled) {
++    d8_target=enabled;
++    d8_pace=(struct d8_pacer){.guard=350};
++}
++static void d8_set(int running) {
++    if (!d8_target || running==d8_running) return;
++    d8_running=running;
++    pthread_mutex_lock(&sf3000_aring_mtx);
++    d8_flow=running;
++    d8_ctl.credit=0;
++    pthread_mutex_unlock(&sf3000_aring_mtx);
++}
++void lnr8_suspend(void) { d8_set(0); }
++void lnr8_resume(void) { d8_set(1); }
++void lnr8_report(FILE *f) {
++    fprintf(f,"\n[adaptacion_d10]\nsincronia_adaptativa=%d\numbral_bajo=%u\numbral_alto=%u\n"
++            "esperas_cpu=%u\nespera_solicitada_us=%llu\nespera_activa_us=%llu\n"
++            "margen_final_us=%u\nretrasos_calibracion=%u\nretraso_calibracion_max_us=%u\n"
++            "espera_original_restaurada=%u\n",d8_target,(unsigned)D8_LOW,(unsigned)D8_HIGH,
++            d8_pace.sleeps,(unsigned long long)d8_pace.requested,
++            (unsigned long long)d8_pace.spin,d8_pace.guard,d8_pace.late,
++            d8_pace.max_late,d8_pace.fallback);
++}
  static pthread_t          sf3000_audio_thread;
  static volatile int       sf3000_audio_running = 0;
  static volatile int       sf3000_audio_menu_paused = 0;
-@@ -1344,6 +1360,7 @@
+@@ -1305,7 +1335,7 @@
+ static void *sf3000_audio_thread_fn(void *unused)
+ {
+ 	(void)unused;
+-	struct audio_frame chunk[SF3000_ACHUNK];
++	struct audio_frame chunk[SF3000_ACHUNK+D8_MAX];
+ 	uint64_t next_us = 0;
+ 	int primed = 0;
+ 	int driver_active = 0;
+@@ -1343,7 +1373,8 @@
+ 	sf3000_audio_init_rc = 1;
  
  	while (sf3000_audio_running) {
- 		int have_chunk = 0;
+-		int have_chunk = 0;
++		int have_chunk = 0, d8_mix = 0;
 +		unsigned lnr_id = 0, lnr_play_stage = 0;
  		/* Live Volume (Settings slider): re-read sndgain.txt ~once a second
  		 * so a level change applies without a reboot.  Games get it through
  		 * their pause menu too; this covers the launcher and in-game. */
-@@ -1380,6 +1397,9 @@
- 				sf3000_aring_r++;
- 			}
+@@ -1354,6 +1385,7 @@
+ 		if (sf3000_audio_menu_paused) {
+ 			pthread_mutex_lock(&sf3000_aring_mtx);
+ 			sf3000_aring_r = sf3000_aring_w;
++            d8_ctl.credit=0;
+ 			pthread_mutex_unlock(&sf3000_aring_mtx);
+ 			primed = 0;
+ 			next_us = 0;
+@@ -1368,18 +1400,31 @@
+ 			/* The menu deliberately flushed the queue.  Do not force playback
+ 			 * from that empty queue; wait for the normal prefill below. */
+ 			sf3000_audio_resume_immediate = 0;
++            d8_ctl.credit=0;
++            if (d8_flow) { primed=0; short_polls=0; next_us=0; }
+ 		}
+-		/* Libretro cores submit audio in one-video-frame bursts. Buffer 30ms
++		/* Libretro cores submit audio in one-video-frame bursts. Buffer 50ms
+ 		 * before starting, then feed the non-blocking stock driver at a steady
+ 		 * 48kHz instead of inheriting that burst cadence. */
+ 		if (!primed && avail >= (launcher ? 1u : SF3000_APREFILL))
+ 			primed = 1;
+ 		if (primed && avail >= SF3000_ACHUNK) {
+-			for (int i = 0; i < SF3000_ACHUNK; i++) {
+-				chunk[i] = sf3000_aring[sf3000_aring_r & SF3000_ARING_MASK];
+-				sf3000_aring_r++;
+-			}
++            unsigned taken=SF3000_ACHUNK;
++            d8_mix=d8_flow;
++            if (d8_flow)
++                taken=d8_pull(&d8_ctl,chunk,sf3000_aring,sf3000_aring_r,avail);
++            else
++                d8_copy(chunk,sf3000_aring,sf3000_aring_r,SF3000_ACHUNK);
++            sf3000_aring_r+=taken;
  			have_chunk = 1;
 +			lnr_id = lnr_epoch;
 +			lnr_play_stage = lnr_stage;
-+			lnr_sound_chunk();
++			lnr_sound_chunk(taken);
++            if (lnr_stage && d8_mix) {
++                LNR_SOUND_ADD(lnr_stage, adapted, 1);
++                if (avail < 2u*SF3000_ACHUNK && avail-taken >= SF3000_ACHUNK)
++                    LNR_SOUND_ADD(lnr_stage, held, 1);
++            }
  			short_polls = 0;
  		} else if (launcher && primed && avail > 0) {
  			/* Menu sounds are discrete events; pad their final partial chunk with silence. */
-@@ -1395,6 +1415,7 @@
+@@ -1395,6 +1440,8 @@
  			have_chunk = 1;
  		} else if (primed && avail < SF3000_ACHUNK) {
  			if (++short_polls >= SF3000_AGRACE_POLLS) {
 +				lnr_sound_short();
++                d8_ctl.credit=0;
  				primed = 0;
  				short_polls = 0;
  				next_us = 0;
-@@ -1438,6 +1459,11 @@
+@@ -1412,10 +1459,14 @@
+ 		 * mapping is linear, so low system-volume settings stay loud. Scaling our
+ 		 * own output down lets the user run the system volume higher, making the
+ 		 * low end actually quiet. q8 fixed-point; 256 = 1.0 = unchanged. */
+-		if (sf3000_snd_gain_q8 < 256) {
++		const int mix_mono=audio_mono, gain_d8=sf3000_snd_gain_q8;
++        int merged=d8_mix && mix_mono && gain_d8<256;
++        if (merged) {
++            d8_gain_mono(chunk,gain_d8);
++        } else if (gain_d8<256) {
+ 			for (int i = 0; i < SF3000_ACHUNK; i++) {
+-				chunk[i].left  = (int16_t)(((int)chunk[i].left  * sf3000_snd_gain_q8) >> 8);
+-				chunk[i].right = (int16_t)(((int)chunk[i].right * sf3000_snd_gain_q8) >> 8);
++				chunk[i].left  = (int16_t)(((int)chunk[i].left  * gain_d8) >> 8);
++				chunk[i].right = (int16_t)(((int)chunk[i].right * gain_d8) >> 8);
+ 			}
+ 		}
+ 
+@@ -1423,7 +1474,7 @@
+ 		 * driver hard-panned stereo can therefore lose whichever channel is not
+ 		 * wired to that speaker (very obvious in Mega Drive music).  Downmix with
+ 		 * 32-bit accumulation to avoid overflow, then feed mono to both lanes. */
+-		if (audio_mono) {
++		if (mix_mono && !merged) {
+ 			for (int i = 0; i < SF3000_ACHUNK; i++) {
+ 				/* Arithmetic shift is cheaper than division on this MIPS target.
+ 				 * The one-bit negative rounding difference is inaudible. */
+@@ -1438,6 +1489,11 @@
  		int play_rc = sf3000_sound_driver_playframe
  			? sf3000_sound_driver_playframe(chunk, SF3000_ACHUNK) : -1;
  		if (play_rc < 0) {
@@ -2112,24 +2835,49 @@ index a192bd4..beec9bf 100644
  			/* A failed write means the firmware lost AUDDEC/I2SO ownership.
  			 * Reopen it here, on its owner thread, then refill from a clean ring. */
  			dbg_log("DBG A: playframe failed rc=%d; recovering audio driver\n", play_rc);
-@@ -1454,6 +1480,8 @@
+@@ -1454,7 +1510,10 @@
  				break;
  			driver_active = 1;
  			pthread_mutex_lock(&sf3000_aring_mtx);
 +			if (lnr_id == lnr_epoch) LNR_SOUND_ADD(lnr_play_stage, recovered, 1);
 +			lnr_served = 0;
  			sf3000_aring_r = sf3000_aring_w;
++            d8_ctl.credit=0;
  			pthread_mutex_unlock(&sf3000_aring_mtx);
  			primed = 0;
-@@ -1703,6 +1731,7 @@
+ 			next_us = 0;
+@@ -1702,10 +1761,28 @@
+ 	if (sf3000_audio_running) {
  		int in_rate = audio.in_sample_rate > 0
  			? audio.in_sample_rate : audio.out_sample_rate;
++        if (!data || frames<=0 || in_rate<=0 || audio.out_sample_rate<=0) return;
  		pthread_mutex_lock(&sf3000_aring_mtx);
 +		unsigned lnr_first = sf3000_aring_w;
  		/* Phase step per output sample, 16.16 fixed: in_rate/out_rate. */
- 		uint32_t step = (uint32_t)(((uint64_t)in_rate << 16) / audio.out_sample_rate);
- 		for (int i = 0; i < frames; i++) {
-@@ -1716,6 +1745,7 @@
+-		uint32_t step = (uint32_t)(((uint64_t)in_rate << 16) / audio.out_sample_rate);
+-		for (int i = 0; i < frames; i++) {
++		static int last_in, last_out;
++        static uint32_t cached;
++        uint32_t step;
++        if (d8_flow && cached && last_in==in_rate && last_out==audio.out_sample_rate) {
++            step=cached;
++        } else {
++            uint64_t ratio=((uint64_t)in_rate << 16) / audio.out_sample_rate;
++            if (!ratio || ratio>UINT32_MAX-65535u) {
++                pthread_mutex_unlock(&sf3000_aring_mtx);
++                return;
++            }
++            step=(uint32_t)ratio;
++            if (d8_flow) { last_in=in_rate; last_out=audio.out_sample_rate; cached=step; }
++        }
++        if (d8_flow && d8_has_room(step,frames,sf3000_aring_w-sf3000_aring_r)) {
++            sf3000_aring_w=d8_write(sf3000_aring,sf3000_aring_w,data,frames,step,
++                                     &sf3000_rs_phase,&sf3000_rs_prev);
++        } else for (int i = 0; i < frames; i++) {
+ 			struct audio_frame cur = data[i];
+ 			/* emit outputs positioned between prev and cur */
+ 			while (sf3000_rs_phase < 0x10000) {
+@@ -1716,6 +1793,7 @@
  					 * slow frame adds latency and eventually makes the discontinuity
  					 * worse when the remainder of this batch is dropped. */
  					sf3000_aring_r += SF3000_ACHUNK;
@@ -2137,7 +2885,7 @@ index a192bd4..beec9bf 100644
  					if (++sf3000_overruns <= 8 ||
  					    !(sf3000_overruns & (sf3000_overruns - 1)))
  						dbg_log("DBG A: overrun #%u; dropped %u oldest frames\n",
-@@ -1735,6 +1765,8 @@
+@@ -1735,6 +1813,8 @@
  			sf3000_rs_phase -= 0x10000;
  			sf3000_rs_prev = cur;
  		}
@@ -2146,7 +2894,15 @@ index a192bd4..beec9bf 100644
  		pthread_mutex_unlock(&sf3000_aring_mtx);
  	}
  #else
-@@ -2094,8 +2126,8 @@
+@@ -1810,6 +1890,7 @@
+ 	sf3000_audio_menu_paused = 1;
+ 	pthread_mutex_lock(&sf3000_aring_mtx);
+ 	sf3000_aring_r = sf3000_aring_w;
++            d8_ctl.credit=0;
+ 	pthread_mutex_unlock(&sf3000_aring_mtx);
+ #endif
+ }
+@@ -2094,8 +2175,8 @@
      }
      /* Write per-process init log to dedicated file with fsync, so it
       * survives even when stderr buffer is lost on power-cycle. */
@@ -2157,7 +2913,7 @@ index a192bd4..beec9bf 100644
      if (initlog >= 0) {
          dprintf(initlog, "\n=== picoarch init pid=%d ppid=%d ===\n",
                  getpid(), getppid());
-@@ -2307,6 +2339,7 @@
+@@ -2307,6 +2388,7 @@
          deadline_us = now_us;
          last_target = target;
          last_ff = g_ff_level;
@@ -2165,15 +2921,45 @@ index a192bd4..beec9bf 100644
          return;
      }
      /* Advance the deadline instead of timing each call from its predecessor;
-@@ -2321,6 +2354,7 @@
-             now_us = (long long)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
-         } while (now_us < deadline_us);
-     }
+@@ -2314,13 +2396,30 @@
+     deadline_us += target;
+     if (now_us < deadline_us) {
+         long long sleep_us = deadline_us - now_us;
+-        if (sleep_us > 2000)
+-            usleep(sleep_us - 1000);
+-        do {
+-            clock_gettime(CLOCK_MONOTONIC, &ts);
+-            now_us = (long long)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
+-        } while (now_us < deadline_us);
+-    }
++        if (d8_running && !g_ff_level && sleep_us<=250000) {
++            unsigned delay=d8_sleep(&d8_pace,(unsigned)sleep_us);
++            if (delay) {
++                long long due=now_us+delay;
++                usleep(delay);
++                clock_gettime(CLOCK_MONOTONIC, &ts);
++                now_us=(long long)ts.tv_sec*1000000+ts.tv_nsec/1000;
++                d8_wake(&d8_pace,delay,now_us-due);
++            }
++            long long start=now_us;
++            while (now_us<deadline_us) {
++                clock_gettime(CLOCK_MONOTONIC, &ts);
++                now_us=(long long)ts.tv_sec*1000000+ts.tv_nsec/1000;
++            }
++            d8_pace.spin+=(uint64_t)(now_us-start);
++        } else {
++            if (sleep_us>2000) usleep(sleep_us-1000);
++            do {
++                clock_gettime(CLOCK_MONOTONIC, &ts);
++                now_us=(long long)ts.tv_sec*1000000+ts.tv_nsec/1000;
++            } while (now_us<deadline_us);
++        }
++    }
 +    lnr_paced(now_us);
  }
  
  /* Runtime device detection — one SD image, N devices, profile chosen at boot.
-@@ -2562,6 +2596,7 @@
+@@ -2562,6 +2661,7 @@
      fprintf(stderr, "screenshot saved: %s\n", path);
  }
  
@@ -2181,7 +2967,16 @@ index a192bd4..beec9bf 100644
  static void sf3000_fb_blit(const void *src, int width, int height, int pitch, int gameplay) {
      static int was_game;
      int hw_game = gameplay && !sf3000_is_gb350();
-@@ -2745,72 +2780,23 @@
+@@ -2633,7 +2733,7 @@
+         extern volatile uint32_t sf3000_keys_filtered;
+         static int prev_combo = 0;
+         uint32_t combo = (1u << 0) | (1u << 10);
+-        int now = (sf3000_keys_filtered & combo) == combo;
++        int now = (__atomic_load_n(&sf3000_keys_filtered,__ATOMIC_ACQUIRE) & combo) == combo;
+         if (now && !prev_combo) sf3000_screenshot(src, width, height, pitch);
+         prev_combo = now;
+     }
+@@ -2745,72 +2845,23 @@
              hwdisp_set_filter(filter);
          }
  
@@ -2265,7 +3060,7 @@ index a192bd4..beec9bf 100644
          if (hw_game) {
              const struct aspect_def *mode = &aspect_defs[aspect_ratio_mode];
              static int prev_mode = -1;
-@@ -2822,6 +2808,8 @@
+@@ -2822,6 +2873,8 @@
              }
              if (!game_display_present(src, width, height, pitch, scale_size, target, PANEL_W, PANEL_H))
                  hwdisp_present_game_stock(src, width, height, pitch, scale_size != SCALE_SIZE_FULL);

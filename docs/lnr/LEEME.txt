@@ -1,4 +1,4 @@
-TreeFrogLNR v0.1.0-beta.4  ·  LaNaveRETRO  ·  30/12/2026
+TreeFrogLNR v0.1.0-beta.5  ·  LaNaveRETRO  ·  30/12/2026
 Actualización para SF3500  ·  Beta pública en pruebas
 
 ANTES DE COPIAR
@@ -29,8 +29,8 @@ ACTUALIZACIÓN
    No borres carpetas, no copies 01_INSTALAR como carpeta, no edites los
    scripts en Windows y no renombres el ZIP como update.zip.
 5. Expulsa la microSD de forma segura, insértala y enciende la SF3500.
-   Retrowave muestra BETA 4. En START > Sistema > Versión del menú debe
-   aparecer v0.1.0-beta.4. Si conservas otro tema, busca Retrowave-LNR en
+   Retrowave muestra BETA 5. En START > Sistema > Versión del menú debe
+   aparecer v0.1.0-beta.5. Si conservas otro tema, busca Retrowave-LNR en
    Apariencia. Prueba los botones y el sonido con un juego que ya conozcas.
 
 Si aparece REVISAR ARRANQUE, revisa cubegm/zhijack.sh. Si aparece REVISAR
@@ -57,6 +57,28 @@ Con el juego seleccionado, pulsa SELECT > Consultar manual > A.
 La guía de bolsillo está en roms/Ebook. El lector y Rockbox deben estar
 instalados en tu base para abrir los PDF y escuchar música.
 
+NOVEDADES DE LA BETA.5
+
+En START > Partidas, Velocidad Sondeo viene en Rápida (LNR). PicoArch
+consulta cruceta y botones cada 4 ms y conserva toques breves. Clásica
+(Stock) recupera los 8 ms de TreeFrogUI. Turbo LNR ajusta el audio y
+las esperas por separado. Ambos se pueden cambiar antes de abrir un juego.
+
+Formato de pantalla empieza en Núcleo. Para forzar 16:9 o 4:3 elige
+el formato y vuelve a abrir el juego en PicoArch. Conserva los archivos
+de configuración. PCSX4ALL usa sus propios ajustes. SELECT sobre un juego
+de PS1 permite elegir PCSX ReARMed si está instalado.
+
+En Biblioteca > Ordenar sistemas usa A para coger y soltar, cruceta para
+mover, START para guardar, B para cancelar y X para volver al orden inicial.
+En la lista se precargan imágenes cercanas en memoria. Si la imagen aún
+no está en caché, la espera es de 250 ms.
+
+En Reloj emulado > Avance al reiniciar, cada paso suma o resta 5 s.
+Mantén X para minutos o Y para horas. 0 s desactiva el avance.
+Al arrancar se suma el ajuste a la última hora guardada. No se conoce
+el tiempo real que la consola pasó apagada. Revisa la hora manualmente.
+
 PRUEBAS Y REGISTROS
 
 Los registros de LNR empiezan apagados. En CPS1 y Neo Geo compatibles,
@@ -64,7 +86,7 @@ juega unos segundos y pulsa SELECT + START para ver en pausa la media
 reciente de FPS emulados y el tiempo del ciclo más lento. Sal desde el
 menú de pausa para volver a la lista. Para investigar tirones, elige
 START > Sistema > Registros > Rendimiento antes de lanzar el juego.
-Al salir, revisa cubegm/logs/LNR7.TXT. Puede incluir rutas personales.
+Al salir, revisa cubegm/logs/LNR10.TXT. Puede incluir rutas personales.
 Oculta cualquier dato privado antes de compartir el informe.
 
 CÓDIGO Y CRÉDITOS
@@ -75,8 +97,8 @@ Interfaz CC BY-NC-SA 4.0. Consulta las licencias en licencias/ y la de
 Atkinson Hyperlegible en 01_INSTALAR/frogui/fonts/.
 
 Código, compilación y guía de pruebas de esta versión
-https://github.com/PaPer-DJ/TreeFrogLNR/tree/lnr-v0.1.0-beta.4
-https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/b4052d96fb904312dbbd0b4b7ed947f37171965b
+https://github.com/PaPer-DJ/TreeFrogLNR/tree/lnr-v0.1.0-beta.5
+https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/67e51ecbebd5e4368a8da31f1d73d07c012c6da6
 https://github.com/tzubertowski/TreeFrogUI_picoarch/tree/ffacab91541ef78f7d3289af33c7c278f68c94b3
 
 El ZIP contiene únicamente la actualización, el detector y documentación.
