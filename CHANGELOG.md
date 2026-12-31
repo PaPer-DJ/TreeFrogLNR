@@ -1,6 +1,16 @@
 # Historial de cambios
 
-[Notas de la 1.0 RC2](release-notes.md) · [Descargas para la SF3500](README.md#descargas) · [Instalación](docs/lnr/INSTALACION.md)
+[Notas de la 1.0 RC3](release-notes.md) · [Descargas para la SF3500](README.md#descargas) · [Instalación](docs/lnr/INSTALACION.md)
+
+## TreeFrogLNR v1.0.0-rc.3 · SF3500
+
+[Descargas y huellas SHA-256 de la RC3](https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.3)
+
+- Java ME sigue reproduciendo MIDI con el sintetizador interno. Las tres CLEAN-Base dejan fuera el banco Roland_SC-55.sf2. Si prefieres el timbre anterior, BIOS Manager reconoce tu copia y te ayuda a colocarla en cubegm/bios/.
+- La carpeta cubegm/bios/vice queda vacía. VICE genera su propio volcado al arrancar. La nota antigua sobre las ROM se conserva entre las referencias históricas de 04_LICENCIAS.
+- Se mantienen los recursos de Java ME, ECWolf, FreeDOS y PPSSPP. Ya tienes preparada la carpeta roms/psp para tus juegos.
+- El detector reconoce el menú y el perfil de la RC3. Se han actualizado las guías, el verificador, las huellas y el índice de núcleos. Cada base conserva su arranque y sus emuladores.
+- Update identifica la nueva versión y conserva el contenido que tengas en la carpeta de BIOS. Si ya tienes la RC2, puedes seguir jugando sin actualizar.
 
 ## TreeFrogLNR v1.0.0-rc.2 · SF3500
 

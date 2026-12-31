@@ -1,8 +1,8 @@
-# Compilar TreeFrogLNR v1.0.0-rc.2
+# Compilar TreeFrogLNR v1.0.0-rc.3
 
 Para usar la consola basta con [instalar el archivo 7z CLEAN-Base de tu revisión o actualizar con Update](INSTALACION.md). Esta página es para quienes desarrollan o mantienen el proyecto.
 
-Hay dos tareas independientes. La etiqueta `lnr-v1.0.0-rc.2` fija el código de la RC2 y la revisión de [TreeFrogLNR-UI](https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/14886751046479fdadedc315c7207afeb95c7f6f). Los comandos de los apartados siguientes reproducen los componentes de **Update**. Para [empaquetar las tres bases completas](#generar-clean-base-para-distribución) usa la misma etiqueta.
+Hay dos tareas independientes. La etiqueta `lnr-v1.0.0-rc.3` fija el código de la RC3 y la revisión de [TreeFrogLNR-UI](https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/ad7959b38ac6d53fda8e620773c5874a7b5a6213). Los comandos de los apartados siguientes reproducen los componentes de **Update**. Para [empaquetar las tres bases completas](#generar-clean-base-para-distribución) usa la misma etiqueta.
 
 ## Preparar el código
 
@@ -13,7 +13,7 @@ export SDK="$HOME/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot"
 export MIPS="$SDK/opt/ext-toolchain/bin/mips-mti-linux-gnu-"
 export SYSROOT="$SDK/mipsel-buildroot-linux-gnu/sysroot"
 export SOURCE_DATE_EPOCH=1798588800
-git clone --branch lnr-v1.0.0-rc.2 --recursive https://github.com/PaPer-DJ/TreeFrogLNR.git
+git clone --branch lnr-v1.0.0-rc.3 --recursive https://github.com/PaPer-DJ/TreeFrogLNR.git
 git clone https://github.com/tzubertowski/TreeFrogUI_picoarch.git picoarch
 git -C picoarch checkout ffacab91541ef78f7d3289af33c7c278f68c94b3
 git -C picoarch submodule update --init libretro-common
@@ -51,8 +51,8 @@ Con las bibliotecas de ejecución de una copia local de la SF3500, indica en `LI
 
 ```bash
 (cd dist && sha256sum -c SHA256SUMS.txt)
-unzip -t dist/TreeFrogLNR-Update-SF3500-v1.0.0-rc.2.zip
-unzip -q dist/TreeFrogLNR-Update-SF3500-v1.0.0-rc.2.zip -d out/publicada
+unzip -t dist/TreeFrogLNR-Update-SF3500-v1.0.0-rc.3.zip
+unzip -q dist/TreeFrogLNR-Update-SF3500-v1.0.0-rc.3.zip -d out/publicada
 (cd out/publicada && sha256sum -c SHA256SUMS.txt)
 diff -qr out/01_INSTALAR out/publicada/01_INSTALAR
 ```
@@ -61,18 +61,22 @@ Los archivos de comprobación están pensados para la misma cadena de compilaci�
 
 ## Generar CLEAN-Base para distribución
 
-**Solo para mantenedores.** Desde la raíz de la etiqueta `lnr-v1.0.0-rc.2`, utiliza Python 3.9 o posterior, `curl` y 7-Zip para Linux (`7zz`, `7za` o `7z`). Si quieres preparar la consola, ve directamente a la [instalación](INSTALACION.md).
+**Solo para mantenedores.** El empaquetador de la RC3 utiliza como punto de partida los tres archivos .7z y el ZIP Update de la [RC2](https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.2). Los contrasta con cuatro SHA-256 fijos. Para instalar en la consola basta con descargar un único paquete de la RC3.
+
+Usa Python 3.10 o posterior, 7-Zip, curl y una carpeta de salida vacía. Desde la raíz del proyecto, ejecuta estos comandos tras preparar `out/01_INSTALAR`.
 
 ```bash
-python3 tools/clean-base/rc2.py --cache out/cache --out out/clean-base --update dist/TreeFrogLNR-Update-SF3500-v1.0.0-rc.2.zip
+mkdir -p out/rc2
+base=https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.2
+for f in TreeFrogLNR-CLEAN-Base-SF3500-Rev0{1,2,3}-v1.0.0-rc.2.7z TreeFrogLNR-Update-SF3500-v1.0.0-rc.2.zip
+do
+  curl -fL --retry 3 "$base/$f" -o "out/rc2/$f"
+done
+python3 tools/clean-base/rc3.py --cache out/rc2 --overlay out/01_INSTALAR --out out/clean-base
 (cd out/clean-base && sha256sum -c SHA256SUMS.txt)
 ```
 
-[El empaquetador de RC2](../../tools/clean-base/rc2.py) usa las tres CLEAN-Base completas publicadas en la RC1 como entradas de referencia y valida sus SHA-256. En cada revisión coteja la lista de carpetas, cada archivo y los cinco cambios previstos para la tarjeta. Regenera el manifiesto y el verificador. Después comprime la tarjeta y la documentación por separado, comprueba los datos, extrae el resultado y coteja de nuevo los archivos. Con la caché completa puedes añadir `--offline`.
-
-Para generar también el ZIP de Update desde tu compilación, añade `--overlay out/01_INSTALAR` y cambia el argumento de `--update` por una ruta libre que termine en `TreeFrogLNR-Update-SF3500-v1.0.0-rc.2.zip`. La compilación local debe usar la misma revisión. El generador comprueba qué componentes han cambiado. Una versión diferente de 7-Zip puede producir otra huella del archivo comprimido aunque la tarjeta extraída coincida.
-
-La [publicación de RC2](https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.2) contiene tres archivos 7z, un ZIP de Update común y el archivo de huellas SHA256SUMS.txt.
+[El empaquetador](../../tools/clean-base/rc3.py) comprueba las exclusiones por nombre y huella, conserva el firmware de cada revisión, revisa los 86 módulos y los 272 textos de referencia y vuelve a extraer cada .7z. Con `--workers 3` puedes procesar las tres tarjetas a la vez. Si quieres utilizar el Update que ya se ha comprobado en el repositorio, usa `--update dist/TreeFrogLNR-Update-SF3500-v1.0.0-rc.3.zip` en lugar de `--overlay out/01_INSTALAR`. Es el modo empleado en [GitHub Actions](../../.github/workflows/cleanbase-rc3.yml). La lista de descargas de la publicación recoge las huellas de las copias finales.
 
 ### Probar las herramientas del PC
 
@@ -85,6 +89,6 @@ CHROME_BIN=/ruta/a/chromium python3 tests/lnr_bios_manager.py
 
 ## Referencias
 
-- [Compilación y pruebas de la interfaz](https://github.com/PaPer-DJ/TreeFrogLNR-UI/blob/14886751046479fdadedc315c7207afeb95c7f6f/README.md)
+- [Compilación y pruebas de la interfaz](https://github.com/PaPer-DJ/TreeFrogLNR-UI/blob/ad7959b38ac6d53fda8e620773c5874a7b5a6213/README.md)
 - [Código base de PicoArch](https://github.com/tzubertowski/TreeFrogUI_picoarch/tree/ffacab91541ef78f7d3289af33c7c278f68c94b3)
 - [Plan de pruebas en la consola](PRUEBAS.md) · [Licencias y créditos](../../LICENSE.md)

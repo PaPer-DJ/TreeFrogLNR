@@ -1,6 +1,6 @@
 # Cómo instalar TreeFrogLNR en la SF3500
 
-**LaNaveRETRO · 1.0 RC2 · Versión en pruebas** · [Volver a la portada](../../README.md) · [Detector de microSD](https://paper-dj.github.io/TreeFrogLNR/) · [BIOS Manager](https://paper-dj.github.io/TreeFrogLNR/bios/)
+**LaNaveRETRO · 1.0 RC3 · Versión pública en pruebas** · [Volver a la portada](../../README.md) · [Detector de microSD](https://paper-dj.github.io/TreeFrogLNR/) · [BIOS Manager](https://paper-dj.github.io/TreeFrogLNR/bios/)
 
 Si acabas de sacar la consola de la caja y te has encontrado con tres descargas que se llaman casi igual, vamos a averiguar cuál te sirve. **Solo tienes que descargar un archivo**. Te explico cómo preparar una tarjeta nueva y comprobar que la consola arranca antes de pasar tus juegos.
 
@@ -55,7 +55,7 @@ Si el informe señala archivos de distintas revisiones o un perfil de arranque i
 
 Si has confirmado que es una SF3500 y no queda una copia utilizable, puedes probar las bases a mano en una **microSD nueva**. Abre el [detector sin tarjeta](https://paper-dj.github.io/TreeFrogLNR/#instalacion) y pulsa **Sin tarjeta o el PC no la reconoce**. En **Instrucciones de instalación → Consultar la guía sin microSD**, elige una revisión. Aparecerá el enlace a una sola descarga. La selección manual te enseña los pasos. Solo al probar el arranque sabrás si esa base te sirve.
 
-[![Selector manual del detector con la Rev03 de la SF3500 v1.1 b](img/detector-clean-base-rc2.png)](img/detector-clean-base-rc2.png)
+[![Selector manual del detector con la Rev03 de la SF3500 v1.1 b](img/detector-clean-base-rc3.png)](img/detector-clean-base-rc3.png)
 
 1. Empieza por **Rev03**, la que más nos encontramos en la comunidad. Completa los pasos 2 a 5. Si arranca y funcionan la pantalla, los botones y el sonido, **ya has terminado la prueba**. Apunta la revisión y guarda el archivo.
 2. Si la copia está verificada y el formato es correcto pero la consola no arranca, apágala. Deja vacía la tarjeta de pruebas y repite los pasos 2 a 5 con **Rev02**.
@@ -75,16 +75,16 @@ Si has confirmado que es una SF3500 y no queda una copia utilizable, puedes prob
 
 | Si el detector indica… | Descarga solo este archivo |
 |---|---|
-| SF3500 v1.1 b | [**CLEAN-Base · Rev03** · 7z](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.2/TreeFrogLNR-CLEAN-Base-SF3500-Rev03-v1.0.0-rc.2.7z) |
-| SF3500 v1.1 | [**CLEAN-Base · Rev02** · 7z](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.2/TreeFrogLNR-CLEAN-Base-SF3500-Rev02-v1.0.0-rc.2.7z) |
-| SF3500 estándar | [**CLEAN-Base · Rev01** · 7z](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.2/TreeFrogLNR-CLEAN-Base-SF3500-Rev01-v1.0.0-rc.2.7z) |
+| SF3500 v1.1 b | [**CLEAN-Base · Rev03** · 7z](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/TreeFrogLNR-CLEAN-Base-SF3500-Rev03-v1.0.0-rc.3.7z) |
+| SF3500 v1.1 | [**CLEAN-Base · Rev02** · 7z](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/TreeFrogLNR-CLEAN-Base-SF3500-Rev02-v1.0.0-rc.3.7z) |
+| SF3500 estándar | [**CLEAN-Base · Rev01** · 7z](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/TreeFrogLNR-CLEAN-Base-SF3500-Rev01-v1.0.0-rc.3.7z) |
 
-Por ejemplo, para la **SF3500 v1.1 b** el archivo se llama `TreeFrogLNR-CLEAN-Base-SF3500-Rev03-v1.0.0-rc.2.7z`. En la [publicación de GitHub](https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.2), *Assets* es la lista de archivos. Los enlaces *Source code* son para descargar el código de desarrollo. Para la consola elige el `.7z` con **CLEAN-Base** y tu revisión.
+Por ejemplo, para la **SF3500 v1.1 b** el archivo se llama `TreeFrogLNR-CLEAN-Base-SF3500-Rev03-v1.0.0-rc.3.7z`. En la [publicación de GitHub](https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.3), *Assets* es la lista de archivos. Los enlaces *Source code* son para descargar el código de desarrollo. Para la consola elige el `.7z` con **CLEAN-Base** y tu revisión.
 
 <details>
 <summary><strong>Cómo saber si el archivo se ha descargado bien</strong></summary>
 
-En el [detector en línea](https://paper-dj.github.io/TreeFrogLNR/#checksum), abre **Comprobar una descarga .7z o .zip → Elegir archivo comprimido**. Selecciona tu archivo. El detector calcula su huella SHA-256 en el PC. Comprueba que coincide con la del mismo nombre en la [lista de huellas de la RC2](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.2/SHA256SUMS.txt). Si no coincide, repite la descarga antes de continuar.
+En el [detector en línea](https://paper-dj.github.io/TreeFrogLNR/#checksum), abre **Comprobar una descarga .7z o .zip → Elegir archivo comprimido**. Selecciona tu archivo. El detector calcula su huella SHA-256 en el PC. Comprueba que coincide con la del mismo nombre en la [lista de huellas de la RC3](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/SHA256SUMS.txt). Si no coincide, repite la descarga antes de continuar.
 
 </details>
 
@@ -155,7 +155,7 @@ Al volver a conectar la tarjeta, Windows puede enseñarte esta ranita y el nombr
 
 [![Comprobación de la copia en la microSD antes de encender la consola](img/verificar-copia.png)](img/verificar-copia.png)
 
-Cuando la copia coincida, expulsa la tarjeta, métela en la consola apagada y enciéndela. Deberías ver el logo de LaNaveRETRO y el menú **1.0 RC2**. Prueba la cruceta, los botones, el volumen y un segundo encendido. Si todo va bien, **ya está instalada**. No hace falta aplicar Update.
+Cuando la copia coincida, expulsa la tarjeta, métela en la consola apagada y enciéndela. Deberías ver el logo de LaNaveRETRO y el menú **1.0 RC3**. Prueba la cruceta, los botones, el volumen y un segundo encendido. Si todo va bien, **ya está instalada**. No hace falta aplicar Update.
 
 Si la copia está verificada y la pantalla sigue negra, apaga la consola. Revisa el formato y el ejemplo de `E:\cubegm\`. Si estabas probando a mano, [pasa a la siguiente revisión](#si-el-pc-no-reconoce-la-tarjeta).
 
@@ -164,6 +164,8 @@ Si la copia está verificada y la pantalla sigue negra, apaga la consola. Revisa
 ### 6. Prueba un juego antes de pasar toda la colección
 
 **¿La lista de juegos está vacía? Es normal.** Los paquetes públicos vienen sin colección de juegos ni paquete de BIOS. Apaga la consola, conecta la tarjeta al PC y pon un juego tuyo en la carpeta de su sistema. Por ejemplo, los de Mega Drive van en **`roms/sega`**. Deja la carpeta `MD` de la raíz como está, que interviene en el arranque.
+
+En las bases nuevas de la RC3, el sintetizador interno reproduce el MIDI de los juegos Java. Si prefieres el timbre de la RC2, abre `02_INFO-TOOLS/TreeFrogLNR-BIOS-Manager.html` y selecciona tu copia de `Roland_SC-55.sf2`. Su ruta es `cubegm/bios/Roland_SC-55.sf2`. Si actualizas, el archivo que ya tengas se conserva. VICE puede crear `vicerc-dump-C64` al arrancar. Puedes dejarlo donde está.
 
 Algunos emuladores necesitan una **BIOS**, un archivo del sistema original. Añade primero tus juegos para que el gestor pueda identificar qué sistemas usas.
 
@@ -182,12 +184,12 @@ En el PC puedes abrir los archivos `TreeFrogLNR-Detector-Web.html` y `TreeFrogLN
 
 ## Actualizar sin empezar de cero
 
-Si ya te arranca TreeFrogLNR o **TreeFrogUI v2.0.0_g con el perfil SF3500**, puedes usar el mismo **[ZIP Update para las tres revisiones](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.2/TreeFrogLNR-Update-SF3500-v1.0.0-rc.2.zip)**. Si vienes de la RC1, la RC2 reorganiza las descargas y las guías e identifica la nueva versión en el menú. El rendimiento de los juegos sigue igual. Puedes seguir usando la RC1.
+Si ya te arranca TreeFrogLNR o **TreeFrogUI v2.0.0_g con el perfil SF3500**, puedes usar el mismo **[ZIP Update para las tres revisiones](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/TreeFrogLNR-Update-SF3500-v1.0.0-rc.3.zip)**. Si tienes la RC2, actualizar es opcional. Update conserva los archivos de tu carpeta de BIOS y las partidas.
 
 1. Apaga la consola y haz una copia completa de la microSD, incluidas las [partidas y tarjetas de memoria de PlayStation](../cores/save-files.md). **Aquí no se formatea.** Usa un duplicado para las pruebas. No copies CLEAN-Base encima de tu instalación porque incluye tarjetas virtuales de PS1 vacías y podrías sobrescribir las tuyas.
 2. Extrae **Update** en el PC con 7-Zip. Lee `00_LEEME.txt`. Abre **`01_INSTALAR`** y copia juntas `cubegm`, `frogui` y `roms` a la raíz de la tarjeta que vas a actualizar. Esta vez sí, combina las carpetas y acepta los reemplazos.
-3. Expulsa la tarjeta, colócala en la consola apagada y comprueba **START → Sistema → Versión del menú**. Debe indicar `v1.0.0-rc.2`. [Si algo falla, aquí tienes cómo recuperar tu instalación](LEEME.txt).
+3. Expulsa la tarjeta, colócala en la consola apagada y comprueba **START → Sistema → Versión del menú**. Debe indicar `v1.0.0-rc.3`. [Si algo falla, aquí tienes cómo recuperar tu instalación](LEEME.txt).
 
-En el PC se quedan `02_INFO-TOOLS`, `03_DOCS` con el historial de cambios, `04_LICENCIAS` y el `SHA256SUMS.txt` del interior del ZIP. Para comprobar la descarga antes de extraerla, usa la [lista de huellas de la RC2](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.2/SHA256SUMS.txt).
+En el PC se quedan `02_INFO-TOOLS`, `03_DOCS` con el historial de cambios, `04_LICENCIAS` y el `SHA256SUMS.txt` del interior del ZIP. Para comprobar la descarga antes de extraerla, usa la [lista de huellas de la RC3](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/SHA256SUMS.txt).
 
 [Volver al manual ilustrado del menú](../../README.md#un-paseo-por-la-consola) · [Guía rápida en PDF](TreeFrogLNR-Inicio.pdf) · [Manual completo en PDF](TreeFrogLNR-Manual.pdf) · [Ver todas las versiones](https://github.com/PaPer-DJ/TreeFrogLNR/releases)

@@ -29,7 +29,7 @@ def smoke(context, tmp):
     page.goto(HTML.as_uri())
     page.add_style_tag(content='html {scroll-behavior:auto !important}')
     first = page.locator
-    assert 'TreeFrogLNR 1.0 RC2' in page.title()
+    assert 'TreeFrogLNR 1.0 RC3' in page.title()
     assert first('#detectorLink').get_attribute('href') == './TreeFrogLNR-Detector-Web.html'
     target = urlsplit(first('#detectorLink').evaluate('el => el.href'))
     assert target.scheme == 'file' and not target.fragment
@@ -37,6 +37,14 @@ def smoke(context, tmp):
     assert first('#count').text_content() == '156 de 156'
     assert first('#profileBox').is_hidden()
     assert page.evaluate('modules.length') == 86
+    assert page.evaluate("modules.find(m=>m[0]==='j2me_libretro.so')[3].includes('opcional')")
+    assert page.evaluate("rows.filter(d=>d.status==='Incluido').length") == 25
+    assert page.evaluate("rows.filter(d=>d.status==='Incluido').every(d=>!d.pack&&d.sha)")
+    assert page.evaluate("rows[131].status==='Opcional' && rows[131].layer==='Recursos'")
+    assert page.evaluate("rows[131].sha") == 'fca3e514b635a21789d4224e84865d2954a2a914d46b64aa8219ddb565c44869'
+    assert page.evaluate("rows[131].path") == 'cubegm/bios/Roland_SC-55.sf2'
+    assert first('#row131 a[href^="http"]').count() == 0
+    assert 'Incluido en las bases' not in first('#row131').text_content()
     assert page.evaluate('Object.values(board).reduce((n, o) => n + Object.keys(o).length, 0)') == 653
     assert first('#origins a[href^="https://"]').count() >= 5
     assert page.evaluate("document.querySelector('meta[http-equiv=Content-Security-Policy]').content.includes(\"connect-src 'none'\")")
@@ -176,6 +184,53 @@ def smoke(context, tmp):
     scan({'cubegm/bios/placeholder.txt': b'x'})
     assert 'No se han detectado juegos' in first('#profileTitle').inner_text()
 
+    # Java ME works with its built-in synthesizer. Only classes.zip is bundled.
+    # Positive SHA-256 cases use test-only digests of zero-filled fixtures.
+    first('#reset').click()
+    first('#quick > summary').click()
+    first('#chooser').select_option(value='j2me')
+    assert 'Opcional' in first('#quickOutput').inner_text()
+    assert 'sintetizador interno' in first('#quickOutput').inner_text()
+    scan({'roms/j2me/demo.jar': b'x'})
+    counts(0, 0, 0, 0, 1, 0)
+    assert 'classes.zip' in first('#pending').text_content()
+    assert 'Roland' not in first('#pending').text_content()
+    with page.expect_download() as downloaded:
+        first('#pendingCsv').click()
+    content = downloaded.value.path().read_text(encoding='utf-8-sig')
+    assert 'classes.zip' in content and 'Roland' not in content
+    page.evaluate("async()=>{rows[132].sha=await digest256(new ArrayBuffer(rows[132].size))}")
+    java = {'roms/j2me/demo.jar': b'x', 'cubegm/bios/classes.zip': bytes(2141133)}
+    scan(java)
+    counts(0, 0, 0, 0, 0, 1)
+    assert first('#pendingCsv').is_disabled()
+    assert first('#profileTitle').inner_text() == 'Sin ausencias obligatorias detectadas'
+    assert 'timbre' in first('#row131').text_content()
+    assert 'Recupera el recurso' not in first('#row131').text_content()
+    sound = tmp / 'Roland_SC-55.sf2'
+    sound.write_bytes(bytes(3283278))
+    first('#source').set_input_files(sound)
+    first('#cardButton:enabled').wait_for()
+    assert 'SHA-256' in first('#review').inner_text()
+    assert page.evaluate("given.get(131).mode==='stop' && !eligible(rows[131]) && !marked.has(131)")
+    assert first('#save').is_disabled() and first('#write').is_disabled()
+    page.evaluate("async()=>{rows[131].sha=await digest256(new ArrayBuffer(rows[131].size))}")
+    first('#reset').click()
+    first('#source').set_input_files(sound)
+    first('#cardButton:enabled').wait_for()
+    assert 'SHA-256 reconocido' in first('#review').inner_text()
+    assert first('#save').is_disabled()
+    first('#review [data-include="131"]').check()
+    with page.expect_download() as generated:
+        first('#save').click()
+    with zipfile.ZipFile(generated.value.path()) as archive:
+        assert archive.namelist() == ['cubegm/bios/Roland_SC-55.sf2']
+        assert archive.read(archive.namelist()[0]) == sound.read_bytes()
+    scan({**java, 'cubegm/bios/Roland_SC-55.sf2': sound.read_bytes()})
+    counts(0, 0, 0, 0, 0, 2)
+    assert first('#save').is_disabled() and first('#row131 [data-pick]').count() == 0
+    first('#reset').click()
+
     # Supply a test-only reference in the page to exercise a positive MD5.
     page.evaluate("rows[18].md5.push(window.md5(new ArrayBuffer(8192)))")
     scan({'roms/fds/test.fds': b'x', 'cubegm/bios/disksys.rom': bytes(8192)})
@@ -219,7 +274,7 @@ def smoke(context, tmp):
       };
       await dir("rootfs");await dir("cubegm/bios");
       await testFile('roms/fds/test.fds','juego de prueba');
-      await testFile('cubegm/zhijack.sh','# TreeFrogLNR v1.0.0-rc.2 for SF3500');
+      await testFile('cubegm/zhijack.sh','# TreeFrogLNR v1.0.0-rc.3 for SF3500');
       await testFile('frogui/schemes/Retrowave-LNR.ini','');
       rows[18].md5.push(window.md5(new ArrayBuffer(8192)));
       window.biosDir=await dir('cubegm/bios');
@@ -257,6 +312,26 @@ def smoke(context, tmp):
     until("!waiting && prompts===3")
     assert 'Ya existían · 1' in first('#result').inner_text(),first('#result').inner_text()
     assert page.evaluate('async()=> (await (await biosDir.getFileHandle("DISKSYS.ROM")).getFile()).text()')=='conservar'
+    first('#reset').click()
+    # Local-only MIDI banks cannot be written with an unknown fingerprint.
+    first('#cardButton').click()
+    until('rootReady && !waiting && !!card')
+    first('#source').set_input_files(sound)
+    until('!waiting && given.has(131)')
+    assert first('#write').is_disabled() and first('#save').is_disabled()
+    assert page.evaluate('!canInstall(131) && prompts===3')
+    page.evaluate("async()=>{rows[131].sha=await digest256(new ArrayBuffer(rows[131].size))}")
+    first('#reset').click()
+    first('#cardButton').click()
+    until('rootReady && !waiting && !!card')
+    first('#source').set_input_files(sound)
+    until('!waiting && given.has(131)')
+    first('#review [data-include="131"]').check()
+    first('#write').click()
+    assert 'cubegm/bios/Roland_SC-55.sf2' in first('#writePlan').inner_text()
+    first('#confirmWrite').click()
+    until('!waiting && prompts===4')
+    assert page.evaluate("findOnCard(rows[131]).mode==='ok' && !canInstall(131) && !marked.size")
     first('#reset').click()
     page.evaluate('async()=>sd.removeEntry("rootfs",{recursive:true})')
     first('#cardButton').click()

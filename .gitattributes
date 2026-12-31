@@ -1,3 +1,6 @@
 patches/picoarch-lnr.patch -text -diff
 
 assets/lnr/zhijack-sf3500.sh text eol=lf
+
+assets/lnr/*.pdf binary
+docs/lnr/*.pdf binary

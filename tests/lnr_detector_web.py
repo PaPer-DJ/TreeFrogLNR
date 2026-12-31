@@ -3,6 +3,7 @@
 
 Requires Python Playwright. Set CHROME_BIN for a local Chromium executable.
 """
+import hashlib
 import json
 import os
 import re
@@ -13,20 +14,24 @@ from playwright.sync_api import sync_playwright
 
 SOURCE = Path(__file__).resolve().parents[1] / 'tools' / 'TreeFrogLNR-Detector-Web.html'
 SITE = 'https://paper-dj.github.io/TreeFrogLNR/'
-BASE = 'https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.2/'
+BASE = 'https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/'
+UPDATE = BASE + 'TreeFrogLNR-Update-SF3500-v1.0.0-rc.3.zip'
+CHECKSUMS = BASE + 'SHA256SUMS.txt'
 DOWNLOADS = 'https://raw.githubusercontent.com/PaPer-DJ/TreeFrogLNR/lnr/'
 MODELS = {'sf3500b': '03', 'sf3500a': '02', 'sf3500': '01'}
 
 
 def pack(n):
-    return BASE + f'TreeFrogLNR-CLEAN-Base-SF3500-Rev{n}-v1.0.0-rc.2.7z'
+    return BASE + f'TreeFrogLNR-CLEAN-Base-SF3500-Rev{n}-v1.0.0-rc.3.7z'
 
 
 def run(ctx):
     html = SOURCE.read_text(encoding='utf-8')
     config = json.loads(re.search(r'^const cleanPacks=(.+);$', html, re.M)[1])
-    assert 'CLEAN-Base-SF3500-Rev03-v1.0.0-rc.2.7z' in html
-    assert 'CLEAN-Base-SF3500-Rev03-v1.0.0-rc.2.zip' not in html
+    assert 'CLEAN-Base-SF3500-Rev03-v1.0.0-rc.3.7z' in html
+    assert 'CLEAN-Base-SF3500-Rev03-v1.0.0-rc.3.zip' not in html
+    assert 'lnr-v1.0.0-rc.2/' not in html and 'rc.2.7z' not in html and 'rc.2.zip' not in html
+    assert 'ZIP de pruebas' not in html and 'Alternativa pública' not in html
     assert '03_DOCS' in html and '04_LICENCIAS' in html
     assert html.count('/* LNR_PUBLIC_CHECKSUMS */') == 1
     assert config == {n: {'url': pack(n), 'auto': ''} for n in MODELS.values()}
@@ -49,6 +54,7 @@ def run(ctx):
         assert link.count() == 1 and link.get_attribute('data-system') == n
         assert link.get_attribute('href') == pack(n)
         assert loc(where + ' a').count() == 1
+        assert 'RC3' in link.text_content()
         assert loc('#extract code').text_content() == pack(n).split('/')[-1]
         assert '01_MICROSD' in loc('#prepare').text_content()
         assert '_02_VERIFICAR.html' in loc('#lnrSteps').text_content()
@@ -81,13 +87,18 @@ def run(ctx):
     assert js("document.activeElement.id === 'prepare'")
     loc('#showChecksum').click()
     assert js("by('checksum').open")
+    assert loc('#checkPublic a').get_attribute('href') == CHECKSUMS
+    assert not js('publicDigests')
+    loc('#check').set_input_files({'name': UPDATE.split('/')[-1], 'mimeType': 'application/zip',
+                                   'buffer': b'synthetic'})
+    loc('#sha').filter(has_text='Compara la huella').wait_for()
     loc('#check').set_input_files({'name': 'synthetic.7z', 'mimeType': 'application/x-7z-compressed',
                                    'buffer': b'synthetic'})
     loc('#sha.warn').wait_for()
     assert 'No coincide' in loc('#sha').inner_text()
     loc('#backToGuide').click()
     loc('#updateStart').click()
-    assert loc('#updateLink').get_attribute('href') == BASE + 'TreeFrogLNR-Update-SF3500-v1.0.0-rc.2.zip'
+    assert loc('#updateLink').get_attribute('href') == UPDATE
     assert loc('#updateLink').is_visible()
     assert '01_INSTALAR' in loc('#actualizar').inner_text()
     # Read a synthetic directory containing no files. The browser asks for
@@ -148,13 +159,30 @@ def run(ctx):
     assert 'actualizar' in loc('#match').inner_text()
     loc('#match button').first.click()
     assert loc('#updateLink').is_visible()
-    js("preview(analyse(byBase('sf3500b').keys.concat(['1543696:578EFC72','20115:9A590A39',launcher])))")
-    assert 'Tu RC1' in loc('#match').inner_text()
-    assert not loc('#updateBody').is_hidden() or loc('#updateStart').is_visible()
-    js("preview(analyse(byBase('sf3500b').keys.concat(['1543696:0A644433','20115:7335D183',launcher])))")
-    assert 'Ya tienes instalado' in loc('#match').inner_text()
-    assert loc('#updateBody').is_hidden()
-    assert loc('#match a[data-system]').is_hidden()
+    # Older compatible menus remain recognised. RC1 and RC2 can keep playing.
+    for sig in js("Array.from(menus.keys()).filter(k=>menus.get(k).includes('beta.'))"):
+        js("sig=>preview(analyse(byBase('sf3500b').keys.concat([sig,'15442:24BF6DFA',launcher])))", sig)
+        assert 'beta.' in loc('#ui').inner_text() and UPDATE in loc('#report').text_content()
+    for model in MODELS:
+        for rc, menu, profile in [(1, '1543696:578EFC72', '20115:9A590A39'),
+                                  (2, '1543696:0A644433', '20115:7335D183')]:
+            js("([m,u,p])=>preview(analyse(byBase(m).keys.concat([u,p,launcher])))", [model, menu, profile])
+            assert f'Tu RC{rc}' in loc('#match').inner_text()
+            for selector in ('#match', '#report'):
+                text = loc(selector).text_content()
+                assert 'opcional' in text and 'conserva el banco de sonido MIDI de Java ME' in text
+            assert UPDATE in loc('#report').text_content() and CHECKSUMS in loc('#report').text_content()
+            loc('#match button').first.click()
+            assert loc('#updateLink').is_visible() and loc('#updateLink').get_attribute('href') == UPDATE
+            assert 'v1.0.0-rc.3' in loc('#updateBody').inner_text()
+        js("preview(analyse(byBase('"+model+"').keys.concat(['1543696:802B513B','20115:2BEE6715',launcher])))")
+        assert 'Ya tienes instalado el menú 1.0 RC3' in loc('#match').inner_text()
+        assert pack(MODELS[model]) in loc('#report').text_content()
+        assert UPDATE not in loc('#report').text_content() and 'Update' not in loc('#match').inner_text()
+        assert loc('#updateStart').is_hidden() and loc('#updateLink').is_hidden()
+        assert loc('#updateBody').is_hidden() and loc('#match a[data-system]').is_hidden()
+    js('reset()')
+    assert loc('#updateStart').is_visible()
 
     # Deep links select instructions only. They must never fabricate a result.
     page.reload()
@@ -186,10 +214,24 @@ def run(ctx):
     assert not requests, requests
     assert not errors, errors
     # The only HTTP request below is fulfilled from the local source string.
-    page.route(SITE, lambda route: route.fulfill(body=html, content_type='text/html'))
+    # Emulate Pages' checksum injection using synthetic data, never a real package.
+    assets = [pack(n) for n in MODELS.values()] + [UPDATE]
+    digests = [{'file': url.split('/')[-1], 'sha': hashlib.sha256(url.encode()).hexdigest()} for url in assets]
+    published = html.replace('/* LNR_PUBLIC_CHECKSUMS */', json.dumps(digests)[1:-1] + ',')
+    page.route(SITE, lambda route: route.fulfill(body=published, content_type='text/html'))
     page.goto(SITE)
     check_pdfs(DOWNLOADS + 'docs/lnr/')
     assert loc('#biosManager').get_attribute('href') == SITE + 'bios/'
+    assert js('publicDigests') and loc('#checkPublic a').get_attribute('href') == CHECKSUMS
+    loc('#checksum summary').click()
+    for url in assets:
+        filename = url.split('/')[-1]
+        loc('#check').set_input_files({'name': filename, 'mimeType': 'application/octet-stream',
+                                       'buffer': url.encode()})
+        loc('#sha.ok').filter(has_text=filename).wait_for()
+    loc('#check').set_input_files({'name': UPDATE.split('/')[-1], 'mimeType': 'application/zip',
+                                   'buffer': b'changed'})
+    loc('#sha.warn').wait_for()
     assert requests == [SITE] and not errors, (requests, errors)
 
 
