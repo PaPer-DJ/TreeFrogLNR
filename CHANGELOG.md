@@ -1,30 +1,52 @@
-# Changelog
+# Historial de cambios
 
-Permanent project history. Per-release announcements are kept separately in
-[`release-notes.md`](release-notes.md).
+[Notas de la 1.0 RC2](release-notes.md) · [Descargas para la SF3500](README.md#descargas) · [Instalación](docs/lnr/INSTALACION.md)
+
+## TreeFrogLNR v1.0.0-rc.2 · SF3500
+
+- Cada revisión de la SF3500 tiene una CLEAN-Base en formato `.7z`. El ZIP de Update sigue siendo común a las tres revisiones. Los cuatro archivos y sus huellas SHA-256 se reúnen en la [publicación de la RC2](https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.2).
+- La carpeta `02_INFO-TOOLS` reúne los dos PDF y las dos herramientas para el PC. El detector se llama `TreeFrogLNR-Detector-Web.html`. El historial de versiones pasa a `03_DOCS` y las licencias a `04_LICENCIAS`.
+- Las instrucciones distinguen la instalación en una microSD nueva de la actualización de una tarjeta que ya funciona. Explican cómo probar las bases si el PC no lee la original y cómo comprobar la copia antes del primer arranque.
+- El menú muestra **1.0 RC2**. Se mantiene el comportamiento de juego de la RC1.
 
 ## TreeFrogLNR v1.0.0-rc.1 · 31/12/2026 · SF3500
 
-- Cada revisión cuenta con una CLEAN-Base completa en un único ZIP. Basta con extraer y copiar el contenido de `01_MICROSD`. El menú, los emuladores y el arranque conservan los mismos archivos de RC1.
-- El detector da prioridad a las tres revisiones de SF3500. BIOS Manager propone los archivos según los juegos, permite preparar un ZIP y ofrece copia con confirmación en navegadores compatibles.
-- Guía rápida y manual ilustrado en PDF dentro de `02_INFO-TOOLS`, también en Update. Se han revisado la instalación, la verificación y los enlaces de las herramientas.
+- Cada revisión pasó a tener una CLEAN-Base completa en un único ZIP. Incluía el menú, los emuladores y el arranque de la primera candidata.
+- El detector dio prioridad a las tres revisiones de SF3500. BIOS Manager empezó a proponer los archivos según los juegos, preparar un ZIP y ofrecer copia con confirmación en navegadores compatibles.
+- Los paquetes incorporaron la guía rápida y el manual ilustrado en PDF dentro de `02_INFO-TOOLS`, también en Update. Se revisaron las instrucciones de instalación, la verificación y los enlaces de las herramientas.
 
 ### Preparación inicial del 30/12/2026
 
-- Candidata 1.0 RC1 con el menú y PicoArch de la beta.5 recompilados con la nueva identificación.
-- Los primeros paquetes System requerían archivos locales. Para una tarjeta nueva usad la CLEAN-Base de vuestra revisión.
-- El detector recomienda la revisión y enlaza BIOS Manager. Ambas herramientas funcionan sin conexión en el PC.
+- El menú y PicoArch de la beta.5 se recompilaron con la identificación 1.0 RC1.
+- Los primeros paquetes System requerían archivos locales. Las descargas completas CLEAN-Base sustituyeron ese proceso.
+- El detector empezó a recomendar la revisión y a enlazar BIOS Manager. Ambas herramientas funcionaban sin conexión en el PC.
 
 ## TreeFrogLNR v0.1.0-beta.5 · 30/12/2026 · SF3500
 
-- Sondeo rápido de 4 ms en PicoArch y retención de pulsaciones breves. Continúa disponible la lectura clásica de 8 ms.
-- Turbo LNR y sincronización adaptativa. Se preservan el formato y la mezcla de audio al cargar configuraciones de juego.
+- Sondeo rápido de 4 ms en PicoArch y retención de pulsaciones breves. Se conservó la lectura clásica de 8 ms.
+- Turbo LNR y sincronización adaptativa. Se corrigió la pérdida del formato de pantalla y la mezcla de audio al cargar configuraciones de juego.
 - Imágenes en 250 ms si faltan en memoria, hasta 2 MiB de caché en la lista, orden editable y alternativas de núcleo por sistema.
 - Reloj en pasos de 5 s, aviso de batería al 38 %, lector de PDF con guía nueva y detector web v1.0.5.
 
 ## TreeFrogLNR v0.1.0-beta.4 · SF3500
 
-Primera beta pública de LaNaveRETRO. Añadió retorno al juego seleccionado, favoritos primero, registros configurables y pruebas de rendimiento en CPS1 y Neo Geo.
+Primera beta pública de LaNaveRETRO. Incorporó los ensayos hasta D7, la vuelta al juego seleccionado, la opción de mostrar primero los favoritos, registros configurables y pruebas de rendimiento en CPS1 y Neo Geo.
+
+## TreeFrogLNR v0.1.0-beta.3 · SF3500
+
+La vista de sistemas incorporó iconos junto a la lista. Las carátulas ganaron espacio, se añadió la consulta de manuales por juego y llegaron las opciones de audio y formato de pantalla. Se incorporó el arranque de LaNaveRETRO.
+
+## TreeFrogLNR v0.1.0-beta.2 · SF3500
+
+Primer diseño Retrowave con Atkinson Hyperlegible. La galería permitió elegir cajas, capturas y logotipos en las carpetas `media` de cada sistema y conservó la lectura de `.res`.
+
+## TreeFrogLNR v0.1.0-beta.1 · SF3500
+
+Primera compilación del menú de LaNaveRETRO probada en una SF3500.
+
+# Historial original de TreeFrogUI
+
+A partir de aquí se conserva el historial del proyecto original en inglés.
 
 ## 2026-11-23
 

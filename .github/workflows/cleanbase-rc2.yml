@@ -1,0 +1,76 @@
+name: SF3500 - Publicar TreeFrogLNR 1.0 RC2
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: clean-base-rc2
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'PaPer-DJ/TreeFrogLNR' && github.ref == 'refs/heads/lnr'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validar las entradas del empaquetador
+        run: |
+          set -euo pipefail
+          command -v 7zz || command -v 7za || command -v 7z || (sudo apt-get update && sudo apt-get install -y 7zip)
+          (cd dist && sha256sum --check SHA256SUMS.txt)
+          test "$(git ls-tree HEAD frogui | cut -d' ' -f3 | cut -f1)" = "14886751046479fdadedc315c7207afeb95c7f6f"
+          test "$(sha256sum dist/TreeFrogLNR-Update-SF3500-v1.0.0-rc.2.zip | cut -d' ' -f1)" = "014ae9ad0ea2737bfa4ce5adf17cae8db53d5c379cd5b4acc1f5b67a048602a5"
+      - name: Comprimir, extraer y verificar las tres revisiones
+        run: |
+          set -euo pipefail
+          python3 -u tools/clean-base/rc2.py --cache "$RUNNER_TEMP/sources" --out "$RUNNER_TEMP/packs" --update dist/TreeFrogLNR-Update-SF3500-v1.0.0-rc.2.zip
+          cd "$RUNNER_TEMP/packs"
+          sha256sum --check SHA256SUMS.txt
+          cat SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc2-comprobada
+          path: ${{ runner.temp }}/packs/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+  publish:
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc2-comprobada
+          path: ${{ runner.temp }}/packs/
+      - name: Publicar los cinco archivos como candidata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: PaPer-DJ/TreeFrogLNR
+          TAG: lnr-v1.0.0-rc.2
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/packs"
+          sha256sum --check SHA256SUMS.txt
+          test "$(wc -l < SHA256SUMS.txt)" = 4
+          test "$(gh api "repos/$GH_REPO/branches/lnr" --jq .commit.sha)" = "$GITHUB_SHA"
+          files=(TreeFrogLNR-CLEAN-Base-SF3500-Rev0[123]-v1.0.0-rc.2.7z TreeFrogLNR-Update-SF3500-v1.0.0-rc.2.zip SHA256SUMS.txt)
+          test "${#files[@]}" = 5
+          gh release create "$TAG" --target "$GITHUB_SHA" --draft --prerelease --title "TreeFrogLNR 1.0 RC2 · SF3500" --notes-file "$GITHUB_WORKSPACE/release-notes.md" "${files[@]}"
+          rid=$(gh release view "$TAG" --json databaseId --jq .databaseId)
+          gh api "repos/$GH_REPO/releases/$rid" > "$RUNNER_TEMP/rc2.json"
+          jq -e --arg sha "$GITHUB_SHA" '.draft and .prerelease and (.assets|length)==5 and .target_commitish==$sha' "$RUNNER_TEMP/rc2.json"
+          for f in "${files[@]}"; do
+            expected="sha256:$(sha256sum "$f" | cut -d' ' -f1)"
+            jq -e --arg file "$f" --arg digest "$expected" '.assets[]|select(.name==$file and .digest==$digest)' "$RUNNER_TEMP/rc2.json" >/dev/null
+          done
+          gh release edit "$TAG" --draft=false --prerelease --latest=false
+

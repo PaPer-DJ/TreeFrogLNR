@@ -1,18 +1,22 @@
-TreeFrogLNR v1.0.0-rc.1  ·  LaNaveRETRO  ·  30/12/2026
+TreeFrogLNR 1.0 RC2  ·  v1.0.0-rc.2  ·  LaNaveRETRO
 Actualización para SF3500  ·  Candidata pública en pruebas
 
 ANTES DE COPIAR
 
-Utiliza este ZIP solo si tu SF3500 ya arranca con TreeFrogUI v2.0.0_g
-y el perfil SF3500, o con una beta de TreeFrogLNR sobre esa misma base.
-Incluye el lanzador de la SF3500. No lo instales en la SF3000 HD, aunque
-la pantalla tenga la misma resolución.
+Usa este ZIP solo si tu SF3500 ya arranca con TreeFrogLNR o con
+TreeFrogUI v2.0.0_g y el perfil SF3500. No lo instales en la SF3000 HD,
+aunque la pantalla tenga la misma resolución.
+
+Si vienes de la RC1, puedes seguir jugando con ella. La RC2 reorganiza
+las descargas y las guías y muestra la nueva versión en el menú.
+El rendimiento de los juegos sigue igual.
 
 Si solo tienes la tarjeta de fábrica, guárdala intacta y prepara una nueva.
-Para instalar desde cero, abre el detector y descarga un único ZIP CLEAN-Base
-de tu revisión. Extrae el ZIP en el PC, copia el contenido de 01_MICROSD a
-la raíz de la tarjeta nueva y verifica la unidad con _02_VERIFICAR.html
-antes de encender la consola. CLEAN-Base ya incluye la actualización.
+Abre el detector y descarga un único archivo CLEAN-Base en formato 7z
+de tu revisión. Extráelo en el PC con 7-Zip, copia el contenido de
+01_MICROSD a la raíz de la tarjeta nueva y comprueba la unidad con
+_02_VERIFICAR.html antes de encender la consola. CLEAN-Base ya incluye
+la actualización.
 https://paper-dj.github.io/TreeFrogLNR/
 
 Si Windows propone formatear o reparar la original, cancela. Prueba otro
@@ -31,16 +35,19 @@ ACTUALIZACIÓN
 1. Sal del juego, espera a que vuelva el menú y apaga la consola.
 2. En el PC, haz una copia completa de la microSD que funciona, incluidas
    las carpetas ocultas, los ajustes, las partidas y los estados.
-3. Extrae el ZIP en el PC. Entra en 01_INSTALAR y copia juntas las tres
-   carpetas cubegm, frogui y roms a la raíz de la tarjeta de pruebas.
+3. Extrae el ZIP en el PC con 7-Zip. Abre 01_INSTALAR y copia juntas las
+   tres carpetas cubegm, frogui y roms a la raíz de la tarjeta de pruebas.
    Combina las carpetas y sustituye los archivos coincidentes.
 4. Debes ver, por ejemplo, E:\cubegm\zhijack.sh y E:\frogui\fonts\.
    No borres carpetas, no copies 01_INSTALAR como carpeta, no edites los
    scripts en Windows y no renombres el ZIP como update.zip.
 5. Expulsa la microSD de forma segura, insértala y enciende la SF3500.
-   Retrowave muestra 1.0 RC1. En START > Sistema > Versión del menú debe
-   aparecer v1.0.0-rc.1. Si conservas otro tema, busca Retrowave-LNR en
+   Retrowave muestra 1.0 RC2. En START > Sistema > Versión del menú debe
+   aparecer v1.0.0-rc.2. Si conservas otro tema, busca Retrowave-LNR en
    Apariencia. Prueba los botones y el sonido con un juego que ya conozcas.
+
+Deja en el PC 00_LEEME.txt, SHA256SUMS.txt y las carpetas 02_INFO-TOOLS,
+03_DOCS y 04_LICENCIAS. El historial de versiones está en 03_DOCS/CHANGELOG.txt.
 
 Si aparece REVISAR ARRANQUE, revisa cubegm/zhijack.sh. Si aparece REVISAR
 PICOARCH, comprueba los dos ejecutables. Repite la copia de las tres carpetas
@@ -119,17 +126,21 @@ CÓDIGO Y CRÉDITOS
 
 TreeFrogLNR adapta la interfaz, el lanzador y PicoArch de TreeFrogUI.
 Gracias a Tomasz Zubertowski, Desoxyn, Q_ta, neonloop y sus colaboradores.
-Interfaz CC BY-NC-SA 4.0. Consulta las licencias en 03_LICENCIAS/ y la de
+Interfaz CC BY-NC-SA 4.0. Consulta las licencias en 04_LICENCIAS/ y la de
 Atkinson Hyperlegible en 01_INSTALAR/frogui/fonts/.
 
 Código de esta versión
-https://github.com/PaPer-DJ/TreeFrogLNR/tree/lnr-v1.0.0-rc.1
-https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/0254b3865ce4d65bcaf429eb57fc33d362dd2bb2
+https://github.com/PaPer-DJ/TreeFrogLNR/tree/lnr-v1.0.0-rc.2
+https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/14886751046479fdadedc315c7207afeb95c7f6f
 https://github.com/tzubertowski/TreeFrogUI_picoarch/tree/ffacab91541ef78f7d3289af33c7c278f68c94b3
 
-Compilación y pruebas de la distribución actual
-https://github.com/PaPer-DJ/TreeFrogLNR/blob/lnr/docs/lnr/COMPILAR.md
-https://github.com/PaPer-DJ/TreeFrogLNR/blob/lnr/docs/lnr/PRUEBAS.md
+Compilación y pruebas de la RC2
+https://github.com/PaPer-DJ/TreeFrogLNR/blob/lnr-v1.0.0-rc.2/docs/lnr/COMPILAR.md
+https://github.com/PaPer-DJ/TreeFrogLNR/blob/lnr-v1.0.0-rc.2/docs/lnr/PRUEBAS.md
 
-Este ZIP contiene únicamente la actualización, las herramientas y documentación.
+Para comprobar el ZIP que descargaste, consulta la huella de su nombre exacto
+en la lista de la RC2. El SHA256SUMS.txt del interior se refiere al contenido.
+https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.2/SHA256SUMS.txt
+
+Este ZIP contiene la actualización, las herramientas y la documentación.
 Necesitas tu instalación compatible, tus juegos y las BIOS que correspondan.

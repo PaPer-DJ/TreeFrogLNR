@@ -614,7 +614,7 @@
 +    if (mkdir(LNR_PERF_LOGDIR,0755) && errno!=EEXIST) return;
 +    int fd = open(path, O_CREAT|O_TRUNC|O_WRONLY|O_NOFOLLOW|O_CLOEXEC, 0644);
 +    if (fd<0) return;
-+    dprintf(fd, "TreeFrogLNR v1.0.0-rc.1 | Inicio\nsistema=%s\njuego=%s\nprueba=%s\n"
++    dprintf(fd, "TreeFrogLNR v1.0.0-rc.2 | Inicio\nsistema=%s\njuego=%s\nprueba=%s\n"
 +            "ejecutable=%s\nnucleo=%s\nestado=%s\n",
 +            lnr.platform,lnr.game,ab.profile,LNR_BINARY,d9_core,state);
 +    close(fd);
@@ -1618,7 +1618,7 @@
 +    const struct lnr_sound snd=*audio;
 +    const struct lnr_cpu cpu_end=*cpu;
 +	lnr_options(final, sizeof final, rw);
-+	fprintf(f, "TreeFrogLNR v1.0.0-rc.1 | Turbo LNR\nsistema=%s\njuego=%s\nprueba=%s\nnucleo=%s\n"
++	fprintf(f, "TreeFrogLNR v1.0.0-rc.2 | Turbo LNR\nsistema=%s\njuego=%s\nprueba=%s\nnucleo=%s\n"
 +            "ejecutable=%s\nturbo_solicitado=%s\nturbo_activo=%d\nturbo_motivo=%s\nframeskip_solicitado=%s\nlecturas_frameskip=%u\nmonitor_audio_registrado=%u\n"
 +            "duracion_suficiente=%d\nfps_objetivo=%.4f\npresupuesto_us=%u\n"
 +	        "config_picoarch=%s\npausas=%u\ncambios_avance_rapido=%u\n"

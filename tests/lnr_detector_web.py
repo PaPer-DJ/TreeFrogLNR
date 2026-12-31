@@ -13,18 +13,21 @@ from playwright.sync_api import sync_playwright
 
 SOURCE = Path(__file__).resolve().parents[1] / 'tools' / 'TreeFrogLNR-Detector-Web.html'
 SITE = 'https://paper-dj.github.io/TreeFrogLNR/'
-BASE = 'https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.1/'
+BASE = 'https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.2/'
 DOWNLOADS = 'https://raw.githubusercontent.com/PaPer-DJ/TreeFrogLNR/lnr/'
 MODELS = {'sf3500b': '03', 'sf3500a': '02', 'sf3500': '01'}
 
 
 def pack(n):
-    return BASE + f'TreeFrogLNR-CLEAN-Base-SF3500-Rev{n}-v1.0.0-rc.1.zip'
+    return BASE + f'TreeFrogLNR-CLEAN-Base-SF3500-Rev{n}-v1.0.0-rc.2.7z'
 
 
 def run(ctx):
     html = SOURCE.read_text(encoding='utf-8')
     config = json.loads(re.search(r'^const cleanPacks=(.+);$', html, re.M)[1])
+    assert 'CLEAN-Base-SF3500-Rev03-v1.0.0-rc.2.7z' in html
+    assert 'CLEAN-Base-SF3500-Rev03-v1.0.0-rc.2.zip' not in html
+    assert '03_DOCS' in html and '04_LICENCIAS' in html
     assert html.count('/* LNR_PUBLIC_CHECKSUMS */') == 1
     assert config == {n: {'url': pack(n), 'auto': ''} for n in MODELS.values()}
     assert '01_PREPARAR' not in html and 'TreeFrogLNR-System-' not in html
@@ -84,7 +87,7 @@ def run(ctx):
     assert 'No coincide' in loc('#sha').inner_text()
     loc('#backToGuide').click()
     loc('#updateStart').click()
-    assert loc('#updateLink').get_attribute('href') == DOWNLOADS + 'dist/TreeFrogLNR-Update-SF3500-v1.0.0-rc.1.zip'
+    assert loc('#updateLink').get_attribute('href') == BASE + 'TreeFrogLNR-Update-SF3500-v1.0.0-rc.2.zip'
     assert loc('#updateLink').is_visible()
     assert '01_INSTALAR' in loc('#actualizar').inner_text()
     # Read a synthetic directory containing no files. The browser asks for
@@ -146,6 +149,9 @@ def run(ctx):
     loc('#match button').first.click()
     assert loc('#updateLink').is_visible()
     js("preview(analyse(byBase('sf3500b').keys.concat(['1543696:578EFC72','20115:9A590A39',launcher])))")
+    assert 'Tu RC1' in loc('#match').inner_text()
+    assert not loc('#updateBody').is_hidden() or loc('#updateStart').is_visible()
+    js("preview(analyse(byBase('sf3500b').keys.concat(['1543696:0A644433','20115:7335D183',launcher])))")
     assert 'Ya tienes instalado' in loc('#match').inner_text()
     assert loc('#updateBody').is_hidden()
     assert loc('#match a[data-system]').is_hidden()

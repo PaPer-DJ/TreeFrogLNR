@@ -1,20 +1,22 @@
-# Cómo probar TreeFrogLNR v1.0.0-rc.1
+# Cómo probar TreeFrogLNR v1.0.0-rc.2
 
 [Volver a la guía visual](../../README.md) · [Qué cambia en esta candidata](../../release-notes.md)
 
 ## Antes de jugar
 
+La RC2 cambia los paquetes, las guías y la versión que se ve en el menú. Si ya juegas con la RC1, puedes seguir usándola. En esta revisión interesa especialmente comprobar que eliges la base correcta, que el verificador reconoce la copia y que Update conserva tu instalación.
+
 Usa una tarjeta de pruebas en una SF3500. Conserva la original y guarda una copia de partidas, estados y ajustes. Anota el resultado del [detector](https://paper-dj.github.io/TreeFrogLNR/) y distingue la base de la microSD de la revisión física de la consola. Si indica SF3000 HD, detente. Estas descargas son para la SF3500.
 
-- **CLEAN-Base para una tarjeta nueva**. Extrae el ZIP de tu revisión en el PC y copia el contenido de `01_MICROSD` a la raíz. Expulsa y vuelve a conectar la tarjeta. Abre `_02_VERIFICAR.html` en el PC y pulsa **Verificar la copia completa** sobre la unidad nueva antes de encender. Anota si aparece **La copia coincide con CLEAN-Base**. Corrige cualquier diferencia antes de probar el arranque.
+- **CLEAN-Base para una tarjeta nueva**. Extrae el `.7z` de tu revisión en el PC con 7-Zip y copia el contenido de `01_MICROSD` a la raíz. Expulsa y vuelve a conectar la tarjeta. Abre `_02_VERIFICAR.html` en el PC y pulsa **Verificar la copia completa** sobre la unidad nueva antes de encender. Anota si aparece **La copia coincide con CLEAN-Base**. Corrige cualquier diferencia antes de probar el arranque.
 - **Prueba manual sin original legible**. Si has confirmado que es una SF3500 y no queda copia utilizable, sigue el [orden Rev03 → Rev02 → Rev01](INSTALACION.md#si-el-pc-no-reconoce-la-tarjeta). Cambia solo si has comprobado la copia y el formato y la consola no arranca. Apágala y vuelve a empezar con la tarjeta de pruebas vacía. Anota en qué revisión funcionan la pantalla, los botones y el sonido.
-- **Update para una instalación compatible**. Comprueba los favoritos y una partida antes y después de combinar el contenido de `01_INSTALAR` con la raíz de un duplicado. No formatees. Si acabas de instalar CLEAN-Base, ya tienes la RC1.
-- **Herramientas**. Comprueba que el detector lee la revisión esperada. Con un juego propio, abre BIOS Manager, pulsa **Elegir microSD** y anota si la BIOS pendiente aparece con la prioridad y la ruta correctas. Repite el análisis tras añadir el archivo. Si pruebas la copia directa en Chrome o Edge de escritorio, comprueba que pide confirmación y respeta los destinos existentes. Indica el núcleo y la región.
+- **Update para una instalación compatible**. [Extrae el ZIP de Update](INSTALACION.md#actualizar-sin-empezar-de-cero) en el PC. Comprueba los favoritos y una partida antes y después de combinar el contenido de `01_INSTALAR` con la raíz de un duplicado. No formatees. Si acabas de instalar CLEAN-Base de la RC2, omite este paso.
+- **Herramientas**. Abre los dos PDF y los dos archivos HTML de `02_INFO-TOOLS` sin conexión. Comprueba que el detector lee la revisión esperada. Con un juego propio en la tarjeta, abre BIOS Manager, pulsa **Elegir microSD** y anota si la BIOS pendiente aparece con la prioridad y la ruta correctas. Repite el análisis tras añadir el archivo. Si pruebas la copia directa en Chrome o Edge de escritorio, comprueba que pide confirmación y respeta los destinos existentes. Indica el núcleo y la región.
 
-Comprueba el logo de LNR, la portada Retrowave, **START → Sistema → Versión del menú** y un segundo arranque. La portada debe indicar **1.0 RC1** y la versión técnica debe ser `v1.0.0-rc.1`.
+Comprueba el logo de LNR, la portada Retrowave, **START → Sistema → Versión del menú** y un segundo arranque. La portada de Retrowave debe indicar **1.0 RC2** y la versión técnica debe ser `v1.0.0-rc.2`.
 
 - Si aparece **REVISAR ARRANQUE**, comprueba el perfil y la copia de `cubegm/zhijack.sh`.
-- Si aparece **REVISAR PICOARCH**, revisa `cubegm/picoarch` y `cubegm/picoarch_hi`. Los cuatro archivos de arranque y menú deben proceder del mismo ZIP.
+- Si aparece **REVISAR PICOARCH**, revisa `cubegm/picoarch` y `cubegm/picoarch_hi`. Los cuatro archivos de arranque y menú deben proceder del mismo paquete.
 - Si aparece **SIN REGISTRO**, comprueba el espacio libre, los permisos de escritura y si hay un diario anterior que debas archivar. No borres los registros antes de guardarlos en el PC.
 
 ## Una prueba corta del menú
@@ -31,7 +33,7 @@ Comprueba el logo de LNR, la portada Retrowave, **START → Sistema → Versión
 
 ## Sondeo de botones
 
-El ensayo de [test_pad10.c](../../tests/test_pad10.c) alimenta el filtro con ocho desfases de inicio y simula una lectura del juego cada 17 ms. Las cifras indican cuántas de esas ocho pulsaciones detectó cada modo. El cambio combina una consulta más frecuente y la conservación de toques breves para el núcleo.
+El ensayo de [test_pad10.c](../../tests/test_pad10.c) alimenta el filtro con ocho desfases de inicio y simula una lectura del juego cada 17 ms. Las cifras indican cuántas de esas ocho pulsaciones detectó cada modo. La opción Rápida consulta los botones con más frecuencia y conserva toques breves hasta que el núcleo los lee.
 
 | Duración simulada | Clásica (Stock) | Rápida (LNR) |
 |---|---:|---:|
@@ -71,7 +73,7 @@ En **START → Sistema → Registros**, cambia el nivel y sal de Ajustes con **B
 | **Rendimiento** | Acumula las métricas compatibles en RAM y añade la sesión a `cubegm/logs/LNR10.TXT` al salir. |
 | **Completo** | Añade trazas de arranque, menú y procesos. Úsalo solo para reproducir un fallo concreto. Puede afectar a la prueba e incluir rutas o nombres personales. |
 
-Si el diario ya ocupa 2 MiB al abrirlo o tiene otra cabecera, se conserva y se intenta escribir `lnr10-*.txt` en la misma carpeta. D10 identifica el formato de los registros de esta candidata. Las sesiones de menos de 15 segundos quedan marcadas como cortas.
+Si el diario ya ocupa 2 MiB al abrirlo o tiene otra cabecera, se conserva y se intenta escribir `lnr10-*.txt` en la misma carpeta. El nombre `LNR10.TXT` se conserva desde las pruebas D10. Las sesiones de menos de 15 segundos quedan marcadas como cortas.
 
 **Apagados** mantiene tus partidas, estados, tarjetas de memoria virtuales, configuraciones, capturas e historial. Los emuladores pueden seguir leyendo datos del juego y guardando partidas. Si compartes un registro, revisa los nombres de archivo y elimina datos privados. No adjuntes ROMs, BIOS ni la imagen de tu tarjeta.
 
@@ -81,7 +83,7 @@ Copia la tabla en tu informe y completa cada fila. Si un fallo se repite, explic
 
 | Dato | Tu prueba |
 |---|---|
-| Versión de TreeFrogLNR | v1.0.0-rc.1 |
+| Versión de TreeFrogLNR | v1.0.0-rc.2 |
 | Consola, base y perfil | |
 | Vía de instalación y versión anterior | CLEAN-Base o Update |
 | Detección o prueba manual y resultado de la verificación | |
