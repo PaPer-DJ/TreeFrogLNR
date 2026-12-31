@@ -72,6 +72,10 @@ def extra_files(pkg, rev):
     prov=read(INFO+'PROCEDENCIA.txt').replace('Instalación local de prueba','CLEAN-Base').replace(
         'No redistribuyas la instalación generada ni mezcles archivos de otras bases.',
         'Instala una sola revisión. Los archivos de origen se indican solo como referencia.')
+    actual=ROOT/f'dist/TreeFrogLNR-Update-SF3500-{VER}.zip'
+    prov=prov.replace('b20d47cce2fe6b7c005260f32cbd9c88af597e2c682818a593d9e20a0c628d7d',
+                      checksum(actual)).replace('el perfil que genera el instalador local.',
+                                                'el inventario de esta revisión.')
     out[INFO+'PROCEDENCIA.txt']=text(prov)
     for f in ('TreeFrogLNR-Manual.pdf','TreeFrogLNR-Inicio.pdf'):
         out[INFO+f]=(DOCS/f).read_bytes()
@@ -82,7 +86,12 @@ def extra_files(pkg, rev):
     v=v.replace('02_INFO-TOOLS/autorun.ico','01_MICROSD/autorun.ico').replace('· &nbsp; System','· &nbsp; SF3500')
     v=v.replace('Abre 01_PREPARAR.html y extrae el ZIP generado en el PC.', 'Extrae el ZIP completo en el PC.')
     v=v.replace('01 · Antes de instalar', 'Opcional · Si conservas la original').replace('02 · Antes de encender','Antes del primer encendido')
-    require('01_PREPARAR' not in v and 'TreeFrogLNR-System-' not in v, 'Verificador incorrecto')
+    v=v.replace('00_LEEME.txt','_01_LEEME-README.txt').replace(
+        'Identifica la base que ya funciona en tu consola. Después, verifica la tarjeta nueva antes de encenderla.',
+        'Pulsa «Verificar la copia completa» y elige la nueva microSD antes de encender la consola.').replace(
+        'una partición FAT32 y clústeres de 32 KiB', 'esquema MBR, una partición FAT32 y clústeres de 32 KiB')
+    require(not any(x in v for x in ('01_PREPARAR','TreeFrogLNR-System-','00_LEEME.txt')),
+            'Verificador incorrecto')
     out['_02_VERIFICAR.html']=v.encode()
     return out
 

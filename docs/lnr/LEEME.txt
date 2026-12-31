@@ -9,13 +9,22 @@ Incluye el lanzador de la SF3500. No lo instales en la SF3000 HD, aunque
 la pantalla tenga la misma resolución.
 
 Si solo tienes la tarjeta de fábrica, guárdala intacta y prepara una nueva.
-Usa el detector y sigue «Instrucciones de instalación» para montar y probar
-la instalación con System en el PC. System ya incluye la actualización.
+Para instalar desde cero, abre el detector y descarga un único ZIP CLEAN-Base
+de tu revisión. Extrae el ZIP en el PC, copia el contenido de 01_MICROSD a
+la raíz de la tarjeta nueva y verifica la unidad con _02_VERIFICAR.html
+antes de encender la consola. CLEAN-Base ya incluye la actualización.
+https://paper-dj.github.io/TreeFrogLNR/
+
+Si Windows propone formatear o reparar la original, cancela. Prueba otro
+lector o una copia guardada en el PC. Sin tarjeta legible ni copia, para
+una SF3500 prueba Rev03, luego Rev02 y por último Rev01 en la tarjeta de
+pruebas. Pasa a la siguiente solo si la copia se ha verificado y no arranca.
+Apaga la consola y empieza con la tarjeta nueva vacía en cada intento.
 https://paper-dj.github.io/TreeFrogLNR/#instalacion
 
-También puedes abrir 02_INFO-TOOLS/# TreeFrogLNR-Detector-Web.html en el PC con
-Chrome o Edge. El detector identifica el software instalado. Una misma
-base puede arrancar en diferentes placas. Ante una duda, detente aquí.
+El detector identifica el software y no puede confirmar la placa física.
+Si indica SF3000 HD o hay un conflicto de perfiles, detente. Si tienes
+un duplicado de una instalación compatible, continúa con Update.
 
 ACTUALIZACIÓN
 
@@ -34,8 +43,8 @@ ACTUALIZACIÓN
    Apariencia. Prueba los botones y el sonido con un juego que ya conozcas.
 
 Si aparece REVISAR ARRANQUE, revisa cubegm/zhijack.sh. Si aparece REVISAR
-PICOARCH, comprueba los dos ejecutables. Copia de nuevo el paquete completo
-y reinicia. Si la consola no arranca, apágala y vuelve a tu tarjeta de
+PICOARCH, comprueba los dos ejecutables. Repite la copia de las tres carpetas
+de Update y reinicia. Si la consola no arranca, apágala y vuelve a tu tarjeta de
 respaldo. Para regresar a la versión anterior, restaura la copia completa
 en la tarjeta de pruebas tras guardar las partidas nuevas por separado.
 
@@ -91,11 +100,20 @@ Oculta cualquier dato privado antes de compartir el informe.
 
 BIOS MANAGER
 
-Abre 02_INFO-TOOLS/TreeFrogLNR-BIOS-Manager.html en el PC o entra en
+Para consultar la versión actual, abre en el PC
 https://paper-dj.github.io/TreeFrogLNR/bios/
-Selecciona la raíz de la tarjeta con tus juegos. Consulta la ruta, el
-núcleo y las alternativas antes de añadir tus archivos. Puedes exportar
-los pendientes y preparar un ZIP local con las BIOS que aportes.
+
+Pulsa Elegir microSD y selecciona la raíz de la tarjeta con tus juegos.
+Los pendientes se ordenan por prioridad. Consulta las rutas y las fichas
+de RetroBIOS. En Añade tus BIOS usa Elegir archivos o Elegir carpeta de BIOS.
+Con Crear ZIP puedes extraer tus archivos en el PC y copiar el contenido
+a la raíz sin reemplazar lo que ya exista. En Chrome o Edge de escritorio,
+si el navegador lo permite y los archivos se pueden verificar, también
+puedes usar Copiar a la microSD. Revisa las rutas antes de confirmar.
+El gestor no reemplaza archivos existentes. Vuelve a analizar la tarjeta.
+
+La guía rápida y el manual completo se incluyen en 02_INFO-TOOLS de este
+ZIP y de CLEAN-Base. En la consola, Apps conserva la guía de bolsillo.
 
 CÓDIGO Y CRÉDITOS
 
@@ -104,10 +122,14 @@ Gracias a Tomasz Zubertowski, Desoxyn, Q_ta, neonloop y sus colaboradores.
 Interfaz CC BY-NC-SA 4.0. Consulta las licencias en 03_LICENCIAS/ y la de
 Atkinson Hyperlegible en 01_INSTALAR/frogui/fonts/.
 
-Código, compilación y guía de pruebas de esta versión
+Código de esta versión
 https://github.com/PaPer-DJ/TreeFrogLNR/tree/lnr-v1.0.0-rc.1
 https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/0254b3865ce4d65bcaf429eb57fc33d362dd2bb2
 https://github.com/tzubertowski/TreeFrogUI_picoarch/tree/ffacab91541ef78f7d3289af33c7c278f68c94b3
 
-El ZIP contiene únicamente la actualización, las herramientas y documentación.
+Compilación y pruebas de la distribución actual
+https://github.com/PaPer-DJ/TreeFrogLNR/blob/lnr/docs/lnr/COMPILAR.md
+https://github.com/PaPer-DJ/TreeFrogLNR/blob/lnr/docs/lnr/PRUEBAS.md
+
+Este ZIP contiene únicamente la actualización, las herramientas y documentación.
 Necesitas tu instalación compatible, tus juegos y las BIOS que correspondan.

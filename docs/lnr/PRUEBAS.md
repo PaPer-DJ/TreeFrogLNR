@@ -4,13 +4,14 @@
 
 ## Antes de jugar
 
-Antes de probar el menú, indica la vía elegida y el resultado del detector. Conserva una copia de tus partidas.
+Usa una tarjeta de pruebas en una SF3500. Conserva la original y guarda una copia de partidas, estados y ajustes. Anota el resultado del [detector](https://paper-dj.github.io/TreeFrogLNR/) y distingue la base de la microSD de la revisión física de la consola. Si indica SF3000 HD, detente. Estas descargas son para la SF3500.
 
-- **System**. Prueba la revisión adecuada en una tarjeta nueva. Verifica el resultado con `_02_VERIFICAR.html` antes de arrancar. Comprueba que aparecen el logo de LNR y la versión 1.0 RC1, apaga y arranca de nuevo. Anota cualquier aviso de pantalla o botones.
-- **Update**. Comprueba una instalación compatible, sus favoritos y una partida de prueba antes y después de copiar el contenido de `01_INSTALAR`.
-- **Herramientas**. Comprueba que el detector indica la misma revisión tras la instalación y que BIOS Manager muestra la ruta correcta para un juego de prueba. Repite la comprobación con el archivo propio ya colocado y anota el núcleo y la región.
+- **CLEAN-Base para una tarjeta nueva**. Extrae el ZIP de tu revisión en el PC y copia el contenido de `01_MICROSD` a la raíz. Expulsa y vuelve a conectar la tarjeta. Abre `_02_VERIFICAR.html` en el PC y pulsa **Verificar la copia completa** sobre la unidad nueva antes de encender. Anota si aparece **La copia coincide con CLEAN-Base**. Corrige cualquier diferencia antes de probar el arranque.
+- **Prueba manual sin original legible**. Si has confirmado que es una SF3500 y no queda copia utilizable, sigue el [orden Rev03 → Rev02 → Rev01](INSTALACION.md#si-el-pc-no-reconoce-la-tarjeta). Cambia solo si has comprobado la copia y el formato y la consola no arranca. Apágala y vuelve a empezar con la tarjeta de pruebas vacía. Anota en qué revisión funcionan la pantalla, los botones y el sonido.
+- **Update para una instalación compatible**. Comprueba los favoritos y una partida antes y después de combinar el contenido de `01_INSTALAR` con la raíz de un duplicado. No formatees. Si acabas de instalar CLEAN-Base, ya tienes la RC1.
+- **Herramientas**. Comprueba que el detector lee la revisión esperada. Con un juego propio, abre BIOS Manager, pulsa **Elegir microSD** y anota si la BIOS pendiente aparece con la prioridad y la ruta correctas. Repite el análisis tras añadir el archivo. Si pruebas la copia directa en Chrome o Edge de escritorio, comprueba que pide confirmación y respeta los destinos existentes. Indica el núcleo y la región.
 
-Usa una tarjeta de pruebas en una SF3500. Conserva tu tarjeta anterior. En Retrowave comprueba **1.0 RC1** y **START → Sistema → Versión del menú**. Anota el resultado del [detector](https://paper-dj.github.io/TreeFrogLNR/) y distingue la base de la microSD de la revisión física de la consola.
+Comprueba el logo de LNR, la portada Retrowave, **START → Sistema → Versión del menú** y un segundo arranque. La portada debe indicar **1.0 RC1** y la versión técnica debe ser `v1.0.0-rc.1`.
 
 - Si aparece **REVISAR ARRANQUE**, comprueba el perfil y la copia de `cubegm/zhijack.sh`.
 - Si aparece **REVISAR PICOARCH**, revisa `cubegm/picoarch` y `cubegm/picoarch_hi`. Los cuatro archivos de arranque y menú deben proceder del mismo ZIP.
@@ -82,7 +83,8 @@ Copia la tabla en tu informe y completa cada fila. Si un fallo se repite, explic
 |---|---|
 | Versión de TreeFrogLNR | v1.0.0-rc.1 |
 | Consola, base y perfil | |
-| Versión anterior y forma de actualización | |
+| Vía de instalación y versión anterior | CLEAN-Base o Update |
+| Detección o prueba manual y resultado de la verificación | |
 | Juego, sistema y núcleo | |
 | Escena y duración | |
 | Turbo LNR, sondeo, nivel de registro y contador visible | |

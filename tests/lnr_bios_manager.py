@@ -34,7 +34,7 @@ def smoke(context, tmp):
     target = urlsplit(first('#detectorLink').evaluate('el => el.href'))
     assert target.scheme == 'file' and not target.fragment
     assert Path(unquote(target.path)).name == '# TreeFrogLNR-Detector-Web.html'
-    assert first('#count').inner_text() == '156 de 156'
+    assert first('#count').text_content() == '156 de 156'
     assert first('#profileBox').is_hidden()
     assert page.evaluate('modules.length') == 86
     assert page.evaluate('Object.values(board).reduce((n, o) => n + Object.keys(o).length, 0)') == 653
@@ -82,7 +82,11 @@ def smoke(context, tmp):
     counts(3, 2, 1, 1, 0, 0)
     assert page.evaluate('opened') == []  # the invalid BIOS was rejected by size
     assert first('#profileTitle').text_content() == 'Faltan 3 BIOS necesarias'
-    assert first('#pending .task').count() == 6
+    assert first('#pending .task').count() == 7
+    assert first('#pending .task:visible').count() == 5
+    assert first('#advanced').evaluate('el=>!el.open')
+    assert 'sha1-0555c6fae890' in first('#pending').evaluate('el=>el.innerHTML')
+    first('#summaryMore > summary').click()
     assert 'roms/neogeo/neogeo.zip' in first('#pending').inner_text()
     assert 'cubegm/bios/bios_CD_U.bin' in first('#pending').inner_text()
     assert first('#list #row18 [data-pick]').count() == 0
@@ -120,8 +124,8 @@ def smoke(context, tmp):
     sample = fixture_zip('synthetic.bin')
     first('#source').set_input_files({'name': 'neogeo.zip', 'mimeType': 'application/zip', 'buffer': sample})
     first('#cardButton:enabled').wait_for()
-    assert first('#hints select').is_visible() and first('#save').is_disabled()
-    first('#hints select').select_option(value='0')
+    assert first('#save').is_disabled()
+    assert page.evaluate('given.has(0) && !marked.has(0)')  # the only required path matches Neo Geo
     first('#cardButton:enabled').wait_for()
     assert first('#pending [data-include="0"]').is_visible()
     first('#pending [data-include="0"]').check()
@@ -158,13 +162,14 @@ def smoke(context, tmp):
     counts(2, 0, 1, 1, 0, 0)
     assert 'cubegm/bios/syscard3.pce' in first('#pending').inner_text()
     assert 'en bios/disksys.rom' in first('#pending').inner_text()
+    first('#advanced summary').first.click()
     assert first('#list #row3').is_visible()
-    assert 'MD5 distinto' in first('#row3').inner_text()
+    assert 'MD5 distinto' in first('#row3').text_content()
     scan({'roms/psp/one.iso': b'x', 'roms/cps2/test.zip': b'x'})
     assert page.evaluate("countBy('required')===0 && countBy('resources')>0")
     scan({'fds/test.fds': b'x', 'ps1/title.pbp': b'x'}, 'roms')
     counts(0, 0, 0, 0, 0, 0)
-    assert 'Solo has seleccionado roms' in first('#profile').inner_text()
+    assert 'Solo has seleccionado roms' in first('#pending').inner_text()
     scan({'roms/cps1/3wonders.zip': b'x', 'roms/pce/game.pce': b'x'})
     counts(0, 0, 0, 0, 0, 0)
     assert first('#pendingCsv').is_disabled()
@@ -175,7 +180,7 @@ def smoke(context, tmp):
     page.evaluate("rows[18].md5.push(window.md5(new ArrayBuffer(8192)))")
     scan({'roms/fds/test.fds': b'x', 'cubegm/bios/disksys.rom': bytes(8192)})
     counts(0, 0, 0, 0, 0, 1)
-    assert 'MD5 reconocido' in first('#row18').inner_text()
+    assert 'MD5 reconocido' in first('#row18').text_content()
     assert not errors, errors
     assert not requests, requests
 
@@ -186,6 +191,88 @@ def smoke(context, tmp):
     assert first('#detectorLink').get_attribute('href') == HOME
     assert requests == [url], requests
     assert not errors, errors
+
+    def until(expr):
+        for _ in range(120):
+            if page.evaluate(expr):
+                return
+            page.wait_for_timeout(40)
+        raise AssertionError((expr, first('#message').text_content(), first('#result').text_content(), errors))
+
+    # Use Chromium's own isolated origin-private file system, never the user's card.
+    page.evaluate("""async()=>{
+      const store=await navigator.storage.getDirectory();
+      const root=await store.getDirectoryHandle("Tarjeta de prueba",{create:true});
+      const dir=async parts=>{
+        let d=root;
+        for(const name of parts.split('/'))d=await d.getDirectoryHandle(name,{create:true});
+        return d;
+      };
+      window.allow=false;window.prompts=0;
+      root.requestPermission=async()=>{prompts++;return allow?'granted':'denied'};
+      window.showDirectoryPicker=async()=>root;
+      window.sd=root;
+      window.testFile=async(p,x)=>{
+        const d=await dir(p.slice(0,p.lastIndexOf('/')));
+        const f=await d.getFileHandle(p.split('/').pop(),{create:true});
+        const w=await f.createWritable();await w.write(x);await w.close();
+      };
+      await dir("rootfs");await dir("cubegm/bios");
+      await testFile('roms/fds/test.fds','juego de prueba');
+      await testFile('cubegm/zhijack.sh','# TreeFrogLNR v1.0.0-rc.1 for SF3500');
+      await testFile('frogui/schemes/Retrowave-LNR.ini','');
+      rows[18].md5.push(window.md5(new ArrayBuffer(8192)));
+      window.biosDir=await dir('cubegm/bios');
+    }""")
+    first('#cardButton').click()
+    until('rootReady && !waiting && card && countBy("required")===1')
+    def supply():
+        first('#source').set_input_files({'name': 'disksys.rom','mimeType':'application/octet-stream','buffer':bytes(8192)})
+        first('#write:enabled').wait_for()
+    supply()
+    first('#write').click()
+    assert 'cubegm/bios/disksys.rom' in first('#writePlan').inner_text()
+    first('#cancelWrite').click()
+    assert page.evaluate('prompts===0')
+    first('#write').click()
+    first('#confirmWrite').click()
+    until("!waiting && prompts===1")
+    assert 'denegado' in first('#result').inner_text()
+    assert page.evaluate('''async()=>{for await(const h of biosDir.values())return false;return true}''')
+    page.evaluate('window.allow=true')
+    first('#write').click()
+    first('#confirmWrite').click()
+    until("!waiting && prompts===2")
+    assert 'verificados · 1' in first('#result').inner_text(),first('#result').inner_text()
+    assert page.evaluate('countBy("verified")===1 && !marked.size')
+    assert page.evaluate('async()=> (await (await biosDir.getFileHandle("disksys.rom")).getFile()).size===8192')
+    page.evaluate('async()=>biosDir.removeEntry("disksys.rom")')
+    first('#reset').click()
+    first('#cardButton').click()
+    until('rootReady && !waiting && card && countBy("required")===1')
+    supply()
+    first('#write').click()
+    page.evaluate('async()=>testFile("cubegm/bios/DISKSYS.ROM","conservar")')
+    first('#confirmWrite').click()
+    until("!waiting && prompts===3")
+    assert 'Ya existían · 1' in first('#result').inner_text(),first('#result').inner_text()
+    assert page.evaluate('async()=> (await (await biosDir.getFileHandle("DISKSYS.ROM")).getFile()).text()')=='conservar'
+    first('#reset').click()
+    page.evaluate('async()=>sd.removeEntry("rootfs",{recursive:true})')
+    first('#cardButton').click()
+    until('!waiting && !!card')
+    assert page.evaluate('!rootReady') and first('#write').is_disabled()
+    first('#quick > summary').click()
+    first('[data-quick="ps1"]').click()
+    assert 'cubegm/bios/scph5501.bin' in first('#quickOutput').inner_text()
+    assert first('#quickOutput a').get_attribute('href').endswith('#sha1-0555c6fae890')
+    first('#reset').click()
+    first('#source').set_input_files({'name':'neogeo.zip','mimeType':'application/zip','buffer':sample})
+    first('#cardButton:enabled').wait_for()
+    assert first('#hints select').is_visible()
+    assert not errors,errors
+    assert requests == [url],requests
+
 
 
 if __name__ == '__main__':
