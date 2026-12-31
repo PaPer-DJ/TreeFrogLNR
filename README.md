@@ -1,13 +1,13 @@
 ![TreeFrogLNR, el menú de LaNaveRETRO para la SF3500](docs/lnr/img/TreeFrogLNR.webp)
 
 <p align="center">
-  <strong>LaNaveRETRO · SF3500</strong> &nbsp; · &nbsp; <a href="https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.1">1.0 RC1 · Versión en pruebas</a> &nbsp; · &nbsp; <a href="#por-qué-me-metí-en-este-fregado">Por qué hice este menú</a> &nbsp; · &nbsp; <a href="#un-paseo-por-la-consola">Manual ilustrado</a> &nbsp; · &nbsp; <a href="assets/lnr/TreeFrogLNR-Guia.pdf">Guía de bolsillo en PDF</a>
+  <strong>LaNaveRETRO · SF3500</strong> &nbsp; · &nbsp; <a href="https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.1">1.0 RC1 · Versión en pruebas</a> &nbsp; · &nbsp; <a href="#por-qué-me-metí-en-este-fregado">Por qué hice este menú</a> &nbsp; · &nbsp; <a href="#un-paseo-por-la-consola">Manual ilustrado</a> &nbsp; · &nbsp; <a href="docs/lnr/TreeFrogLNR-Inicio.pdf">Guía rápida en PDF</a> &nbsp; · &nbsp; <a href="docs/lnr/TreeFrogLNR-Manual.pdf">Manual completo en PDF</a>
 </p>
 
 **¿Hasta dónde se puede exprimir una consola tan barata como la SF3500?** Para averiguarlo me puse a modificar [TreeFrogUI](https://github.com/tzubertowski/TreeFrogUI). El resultado es **TreeFrogLNR**, mi versión del menú y del sistema de juego para esta consola. Empecé intentando quitar los tirones de las recreativas y he acabado rehaciendo los menús de arriba abajo. Ahora, mientras buscáis un juego, la consola ya está preparando las carátulas de los siguientes.
 
 > [!IMPORTANT]
-> **¿Acabáis de sacar la consola de la caja?** Lo primero que vais a necesitar es la microSD que viene de serie. Hay **tres revisiones de la SF3500** que por fuera parecen la misma consola. Vamos a leer esa tarjeta para averiguar qué versión os corresponde y a instalarlo todo en **una microSD nueva**.
+> **¿Acabáis de sacar la consola de la caja?** Hay **tres bases de arranque para la SF3500** y basta con descargar **un solo ZIP**. Si conserváis la tarjeta de serie, el detector os dirá cuál os corresponde. Si está estropeada, también podéis hacer la prueba a mano. Usad siempre **una microSD nueva**.
 >
 > **[Empezad aquí paso a paso](docs/lnr/INSTALACION.md)** · [El PC no reconoce mi tarjeta](#si-el-pc-no-reconoce-la-tarjeta) · [Ya tengo TreeFrogLNR y quiero actualizar](#actualizar-sin-empezar-de-cero)
 
@@ -39,32 +39,30 @@ El detector reconoce el software de la tarjeta. La pista más fiable es una tarj
 
 ### Si el PC no reconoce la tarjeta
 
-Si Windows os pide formatear la tarjeta original, **cancelad**. Probad otro lector o puerto USB. Si la tarjeta está corrupta y tampoco tenéis una copia, toca probar las bases a mano en la **microSD nueva**. Empezad por **Rev03**, la más reciente y la que más nos encontramos en la comunidad. Si la copia está bien hecha y no arranca, probad **Rev02** y, por último, **Rev01**.
+Si Windows os pide formatear la tarjeta original, **cancelad**. Probad otro lector o puerto USB. Si conserváis una copia en el PC, arrastrad la carpeta al detector. Si no queda una copia utilizable o la consola venía sin tarjeta, podéis [elegir la revisión a mano](https://paper-dj.github.io/TreeFrogLNR/#instalacion) y probar en la **microSD nueva**. Empezad por **Rev03**, la más reciente y la que más nos encontramos en la comunidad. Si la copia está bien hecha y no arranca, probad **Rev02** y, por último, **Rev01**.
 
 Seguid los pasos 2 a 5 con **una sola revisión cada vez**. Para pasar a la siguiente, apagad la consola y volved a empezar con la tarjeta de pruebas vacía. Nunca copiéis una encima de otra. Si el detector indica **SF3000 HD**, estas tres bases no os sirven. Si el resultado es dudoso o ninguna arranca, [revisad estos pasos antes de seguir](docs/lnr/INSTALACION.md#si-el-pc-no-reconoce-la-tarjeta).
 
 ## Descargas
 
-- **Acabo de comprarla o quiero empezar de cero.** Seguid con **System**. Si aún no sabéis la revisión, [identificadla primero](#instalación).
-- **Ya me funciona TreeFrogLNR o TreeFrogUI v2.0.0_g con el perfil SF3500.** [Id a Update](#actualizar-sin-empezar-de-cero). Os ahorráis la instalación completa.
+- **Acabo de comprarla o quiero empezar de cero.** Elegid el ZIP **CLEAN-Base** de vuestra revisión. Si tenéis dudas, [identificadla primero](#instalación).
+- **Ya me funciona TreeFrogLNR o TreeFrogUI v2.0.0_g con el perfil SF3500.** [Id a Update](#actualizar-sin-empezar-de-cero) para conservar vuestra instalación.
 
-### 2. Descargad los dos archivos de vuestra fila y el ZIP común
+### 2. Descargad el ZIP de vuestra revisión
 
-**System** es el asistente de LaNaveRETRO. Ocupa muy poco porque prepara la instalación en vuestro PC con la base original y los emuladores de TreeFrogUI. Si ya lo habéis descargado desde el detector, solo os faltan ② y ③.
+**CLEAN-Base lleva el sistema completo.** Si ya habéis pulsado **Descargar CLEAN-Base** en el detector, pasad al paso 3. No necesitáis descargar ni instalar nada más para arrancar la consola.
 
-| Si el detector dice… | ① Asistente de LaNaveRETRO | ② Base original de esa revisión |
-|---|---|---|
-| SF3500 v1.1 b | [**System Rev03** · ZIP](https://raw.githubusercontent.com/PaPer-DJ/TreeFrogLNR/lnr/dist/TreeFrogLNR-System-SF3500-Rev03-v1.0.0-rc.1.zip) | [SF3500_sdcard_v1.1_b.7z](https://github.com/Q-ta-s/q-ta-s.github.io/releases/download/sf3500_2/SF3500_sdcard_v1.1_b.7z) |
-| SF3500 v1.1 | [**System Rev02** · ZIP](https://raw.githubusercontent.com/PaPer-DJ/TreeFrogLNR/lnr/dist/TreeFrogLNR-System-SF3500-Rev02-v1.0.0-rc.1.zip) | [SF3500_sdcard_v1.1.7z](https://github.com/Q-ta-s/q-ta-s.github.io/releases/download/sf3500_1/SF3500_sdcard_v1.1.7z) |
-| SF3500 estándar | [**System Rev01** · ZIP](https://raw.githubusercontent.com/PaPer-DJ/TreeFrogLNR/lnr/dist/TreeFrogLNR-System-SF3500-Rev01-v1.0.0-rc.1.zip) | [SF3500_sdcard.7z](https://github.com/Q-ta-s/q-ta-s.github.io/releases/download/sf3500/SF3500_sdcard.7z) |
+| Si el detector indica… | Descargad solo este ZIP |
+|---|---|
+| SF3500 v1.1 b | [**CLEAN-Base · Rev03**](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.1/TreeFrogLNR-CLEAN-Base-SF3500-Rev03-v1.0.0-rc.1.zip) |
+| SF3500 v1.1 | [**CLEAN-Base · Rev02**](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.1/TreeFrogLNR-CLEAN-Base-SF3500-Rev02-v1.0.0-rc.1.zip) |
+| SF3500 estándar | [**CLEAN-Base · Rev01**](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.1/TreeFrogLNR-CLEAN-Base-SF3500-Rev01-v1.0.0-rc.1.zip) |
 
-**③ [TreeFrogUI_v2.0.0_g.zip](https://github.com/tzubertowski/TreeFrogUI/releases/download/v2.0.0_g/TreeFrogUI_v2.0.0_g.zip)** es el mismo para las tres. Dejadlo **sin descomprimir**. Utilizad únicamente archivos que tengáis derecho a usar.
+[Huellas SHA-256 de los ZIP completos](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.1/CLEAN-Base-SHA256.txt) · [Comprobar una descarga](https://paper-dj.github.io/TreeFrogLNR/#checksum)
 
 ### 3. Preparad la instalación en el PC
 
-1. Extraed **① System** y **② la base de fábrica** en carpetas distintas con [7-Zip](https://www.7-zip.org/). Dentro de System, haced doble clic en **`01_PREPARAR.html`**. Se abrirá en el navegador.
-2. En **Elegir carpeta extraída**, seleccionad la carpeta de ② donde están `cubegm` y `rootfs`. En **Elegir ZIP completo**, seleccionad ③.
-3. Pulsad **Crear mi ZIP para la SF3500**. Cuando termine, extraed **el ZIP que acaba de generar**. Ese es el que contiene `01_MICROSD`. [Ver la captura del asistente](docs/lnr/img/asistente-system-rc1.png).
+Extraed **todo el ZIP** en el ordenador con [7-Zip](https://www.7-zip.org/). En Windows 11, botón derecho → **Mostrar más opciones → 7-Zip → Extraer en…**. Abrid la carpeta extraída. Al lado de `01_MICROSD` encontraréis `_02_VERIFICAR.html`. Guardad ambos en el PC, que enseguida vamos a necesitarlos.
 
 ### 4. Preparad la microSD nueva
 
@@ -72,28 +70,30 @@ Con la original ya guardada, formatead **solo la nueva** en **FAT32**, con esque
 
 ### 5. Copiad, verificad y encended la consola
 
-Copiad **todo lo que hay dentro de `01_MICROSD`** a la tarjeta. Incluid los archivos ocultos y las carpetas vacías. Si Windows le ha dado la letra `E:`, tenéis que ver `E:\cubegm\` directamente al abrirla. Si veis `E:\01_MICROSD\cubegm\`, os sobra un nivel de carpetas.
+Abrid `01_MICROSD` y copiad **todo lo que hay dentro** a la tarjeta, incluidos los archivos ocultos y las carpetas vacías. Dejad en el PC las guías, el verificador y las herramientas. Si Windows le ha dado la letra `E:`, tenéis que ver `E:\cubegm\` directamente al abrirla. Si veis `E:\01_MICROSD\cubegm\`, os sobra un nivel de carpetas.
 
 <img src="docs/lnr/img/ranita-lnr.png" align="right" width="84" alt="La ranita de LaNaveRETRO que identifica la tarjeta en Windows">
 
-1. Expulsad la nueva microSD y volved a conectarla al PC. Puede aparecer la ranita de LNR. Para comprobar que está todo, abrid **`_02_VERIFICAR.html`** en la carpeta de **System** y pulsad **Verificar la copia completa**. Elegid la tarjeta nueva.
-2. Cuando ponga **La copia coincide con CLEAN-Base**, expulsadla e introducidla en la consola apagada. Encended y probad pantalla, sonido y botones. Si veis **1.0 RC1**, ya lleváis TreeFrogLNR. No hace falta aplicar Update.
+1. Expulsad la nueva microSD y volved a conectarla al PC. Puede aparecer la ranita de LNR. Antes del primer arranque, abrid **`_02_VERIFICAR.html`** desde la carpeta que extrajisteis en el PC. Pulsad **Verificar la copia completa** y elegid la unidad de la tarjeta nueva. Si hay diferencias, abrid **Ver incidencias** y corregid la copia antes de encender.
+2. Cuando ponga **La copia coincide con CLEAN-Base**, expulsadla e introducidla en la consola apagada. Encended y probad pantalla, sonido, botones y un segundo arranque. Si veis **1.0 RC1**, ya lleváis TreeFrogLNR. No hace falta aplicar Update.
 
 ### 6. Probad un juego antes de pasar toda la colección
 
-**¿La lista de juegos está vacía? Es normal.** Apagad la consola, volved a conectar la tarjeta nueva al PC y añadid un juego vuestro a su carpeta. Por ejemplo, Mega Drive va en `roms/sega`. Dejad `MD` en la raíz tal cual, que se usa para arrancar. Si algún emulador necesita archivos de la consola original, abrid **[BIOS Manager](https://paper-dj.github.io/TreeFrogLNR/bios/) → Elegir microSD → Ver lo que falta**. Os dirá qué BIOS necesitáis y dónde copiarlas.
+**¿La lista de juegos está vacía? Es normal.** Apagad la consola, volved a conectar la tarjeta nueva al PC y añadid un juego vuestro a su carpeta. Por ejemplo, Mega Drive va en `roms/sega`. Dejad `MD` en la raíz tal cual, que se usa para arrancar. Probad a guardar la partida, salir y volver a cargarla.
 
-En la **[guía paso a paso](docs/lnr/INSTALACION.md)** os enseño el asistente por dentro, qué marcar en Rufus y cómo detectar una copia mal hecha.
+Para saber qué archivos de la consola original necesita cada emulador, abrid **[BIOS Manager](https://paper-dj.github.io/TreeFrogLNR/bios/) → Elegir microSD** y elegid la raíz de la tarjeta con vuestros juegos. La lista de pendientes se ordena automáticamente por prioridad. Revisad el nombre, la ruta de destino y las fichas de RetroBIOS disponibles.
+
+La [guía paso a paso](docs/lnr/INSTALACION.md) explica cómo preparar la tarjeta con Rufus, corregir una copia incompleta y añadir vuestras BIOS. En la carpeta `02_INFO-TOOLS` de CLEAN-Base encontraréis las dos herramientas y los PDF de [inicio](docs/lnr/TreeFrogLNR-Inicio.pdf) y [manual completo](docs/lnr/TreeFrogLNR-Manual.pdf).
 
 ## Actualizar sin empezar de cero
 
 Si ya os arranca TreeFrogLNR o TreeFrogUI v2.0.0_g con el perfil SF3500, [descargad únicamente Update para SF3500](https://raw.githubusercontent.com/PaPer-DJ/TreeFrogLNR/lnr/dist/TreeFrogLNR-Update-SF3500-v1.0.0-rc.1.zip). Si el detector ya os indica 1.0 RC1 tanto en el menú como en el perfil, podéis saltaros este paso.
 
-1. Apagad la consola y guardad una copia de la tarjeta, incluidas las partidas. **Aquí no se formatea.** Probad sobre un duplicado y evitad copiar System encima de vuestras partidas, porque incluye tarjetas de memoria vacías para PS1.
+1. Apagad la consola y guardad una copia de la tarjeta, incluidas las partidas. **Aquí no se formatea.** Probad sobre un duplicado y evitad copiar CLEAN-Base encima de vuestra instalación. Incluye tarjetas de memoria virtuales de PS1 vacías.
 2. Extraed Update en el PC y copiad **el contenido de `01_INSTALAR`** a la raíz de la tarjeta que vais a actualizar. Combinad `cubegm`, `frogui` y `roms` y aceptad los reemplazos.
 3. Expulsad la tarjeta, colocadla en la consola apagada y comprobad **START → Sistema → Versión del menú**. Debe poner `v1.0.0-rc.1`.
 
-[Si algo falla al actualizar](docs/lnr/LEEME.txt) · [Comprobar las descargas](dist/SHA256SUMS.txt) · [Todas las versiones](https://github.com/PaPer-DJ/TreeFrogLNR/releases)
+[Si algo falla al actualizar](docs/lnr/LEEME.txt) · [SHA-256 de Update](dist/SHA256SUMS.txt) · [Todas las versiones](https://github.com/PaPer-DJ/TreeFrogLNR/releases)
 
 ## ¿Por qué me metí en este fregado?
 
@@ -264,7 +264,7 @@ También he reorganizado el selector de emuladores. Pulsad **SELECT** sobre un j
 
 Si tenéis el manual del juego en PDF, guardadlo en `media/manuals` con el mismo nombre que el juego, como en el [ejemplo de BC Racers](#aprovechad-vuestras-carátulas). Seleccionad el juego y pulsad **SELECT → Consultar manual → A**. La opción aparece cuando están disponibles el PDF y el lector MuPDF.
 
-Desde **Apps** podéis abrir la [guía de bolsillo de TreeFrogLNR](assets/lnr/TreeFrogLNR-Guia.pdf) o escuchar música con **Rockbox**. Los dos programas se incluyen al preparar una tarjeta con System.
+Desde **Apps** podéis abrir la [guía de bolsillo de TreeFrogLNR](assets/lnr/TreeFrogLNR-Guia.pdf) o escuchar música con **Rockbox**. CLEAN-Base incluye Rockbox y el lector MuPDF. La guía de bolsillo de Apps es la versión para leer en la consola. Para el PC tenéis el [manual ilustrado completo](docs/lnr/TreeFrogLNR-Manual.pdf).
 
 ### Batería, reloj y partidas
 
@@ -280,7 +280,7 @@ Desde **Apps** podéis abrir la [guía de bolsillo de TreeFrogLNR](assets/lnr/Tr
 <details>
 <summary>De dónde salen las capturas y por qué algunas ponen BETA</summary>
 
-Las capturas del menú se pueden ampliar. Se hicieron con el perfil SF3500 a 854 × 480 en QEMU. El arranque es la imagen incluida en la tarjeta. El inicio, los ajustes de Partidas, Registros, el reloj, Biblioteca y los selectores de orden y núcleos corresponden a la beta.5. Otras vistas de la colección se conservan de la beta.4. La portada actual indica **1.0 RC1**. La batería y la colección son datos de prueba. *Neon Rally* y sus tres ilustraciones son ejemplos ficticios. La captura del asistente de PC corresponde a la RC1.
+Las capturas del menú se pueden ampliar. Se hicieron con el perfil SF3500 a 854 × 480 en QEMU. El arranque es la imagen incluida en la tarjeta. El inicio, los ajustes de Partidas, Registros, el reloj, Biblioteca y los selectores de orden y núcleos corresponden a la beta.5. Otras vistas de la colección se conservan de la beta.4. La portada actual indica **1.0 RC1**. La batería y la colección son datos de prueba. *Neon Rally* y sus tres ilustraciones son ejemplos ficticios.
 
 </details>
 
@@ -299,7 +299,7 @@ La **1.0 RC1** es la primera candidata a la versión estable. Hemos verificado l
 
 | Versión | Qué se incorporó |
 |---|---|
-| **[1.0 RC1](release-notes.md)** | Tres instaladores System, Update, detector por revisión, BIOS Manager y verificación de la copia en el PC. |
+| **[1.0 RC1](release-notes.md)** | Un ZIP completo por revisión, Update para instalaciones compatibles, detector, BIOS Manager y verificación de la microSD. |
 | **[v0.1.0-beta.5](https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v0.1.0-beta.5)** | Sondeo rápido, Turbo LNR, precarga, orden de sistemas y núcleos, aviso al 38 %, formato de pantalla y reloj en segundos. |
 | **[v0.1.0-beta.4](https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v0.1.0-beta.4)** | Primera beta pública. Integra los ensayos hasta D7, vuelta a la lista, favoritos primero, batería, rendimiento y registros. |
 | v0.1.0-beta.3 | Vistas de sistemas, manuales, carátulas más grandes, audio, formato y arranque LNR. |

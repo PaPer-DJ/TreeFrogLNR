@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **¿Buscáis TreeFrogLNR para la SF3500?** [Identificad la revisión de vuestra microSD](https://paper-dj.github.io/TreeFrogLNR/) y [descargad un solo ZIP CLEAN-Base](README.md#descargas). Con una microSD nueva basta con [seguir estos pasos](docs/lnr/INSTALACION.md). El sistema ya viene preparado.
+>
+> A partir de aquí se conserva la documentación del proyecto original TreeFrogUI. Los pasos que encontraréis debajo corresponden a esa distribución.
+
 # TreeFrogUI Installation Guide
 
 One TreeFrogUI package supports **eight device variants** - it auto-detects which one it is

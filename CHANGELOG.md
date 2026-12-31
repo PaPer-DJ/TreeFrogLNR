@@ -3,10 +3,16 @@
 Permanent project history. Per-release announcements are kept separately in
 [`release-notes.md`](release-notes.md).
 
-## TreeFrogLNR v1.0.0-rc.1 · 30/12/2026 · SF3500
+## TreeFrogLNR v1.0.0-rc.1 · 31/12/2026 · SF3500
+
+- Cada revisión cuenta con una CLEAN-Base completa en un único ZIP. Basta con extraer y copiar el contenido de `01_MICROSD`. El menú, los emuladores y el arranque conservan los mismos archivos de RC1.
+- El detector da prioridad a las tres revisiones de SF3500. BIOS Manager propone los archivos según los juegos, permite preparar un ZIP y ofrece copia con confirmación en navegadores compatibles.
+- Guía rápida y manual ilustrado en PDF dentro de `02_INFO-TOOLS`, también en Update. Se han revisado la instalación, la verificación y los enlaces de las herramientas.
+
+### Preparación inicial del 30/12/2026
 
 - Candidata 1.0 RC1 con el menú y PicoArch de la beta.5 recompilados con la nueva identificación.
-- System prepara tres revisiones en el PC con archivos locales y verifica la instalación. Update mantiene la vía de actualización.
+- Los primeros paquetes System requerían archivos locales. Para una tarjeta nueva usad la CLEAN-Base de vuestra revisión.
 - El detector recomienda la revisión y enlaza BIOS Manager. Ambas herramientas funcionan sin conexión en el PC.
 
 ## TreeFrogLNR v0.1.0-beta.5 · 30/12/2026 · SF3500
