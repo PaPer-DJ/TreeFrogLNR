@@ -312,7 +312,7 @@ Desde **Apps** puedes abrir la [guía de bolsillo de TreeFrogLNR](assets/lnr/Tre
 
 - **Pantalla y sonido → Indicador de batería**. Puedes conservar el icono original o elegir LNR. El porcentaje es una estimación y se actualiza como máximo una vez por minuto. Con **Color por nivel** se pone rojo al llegar al **38 %** mientras se descarga. Si lo ves en rojo, guarda la partida. Mi unidad llegó a apagarse cuando aún marcaba un 36 %.
 - **Partidas → Reloj emulado → Avance al reiniciar**. La consola desconoce cuánto tiempo ha pasado apagada. Al arrancar suma **5 segundos** a la última hora guardada. La cruceta cambia el valor de 5 en 5 segundos. Mantén **X** para minutos o **Y** para horas. Con **0 s** se desactiva. Si actualizas desde una versión antigua, el ajuste inicial de 0 minutos pasa a 5 segundos. Los valores positivos se convierten a segundos.
-- **Reanudación rápida, autoguardado y carga automática** vienen desactivados en una instalación nueva. Al actualizar se respetan tus preferencias.
+- **Reanudación rápida, autoguardado y carga automática** vienen desactivados de serie. Al actualizar, el menú recupera sus ajustes iniciales. Si usabas alguna de estas opciones, vuelve a activarla en **START → Partidas**. Tus partidas guardadas se conservan.
 - Los **[registros de diagnóstico](docs/lnr/img/registros.png)** vienen apagados. Si quieres investigar un tirón, te explico [qué registra cada nivel](docs/lnr/PRUEBAS.md#elegir-cuánto-registrar) y cómo reproducir la prueba.
 
 <details>
