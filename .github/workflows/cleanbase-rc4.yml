@@ -7,6 +7,7 @@ on:
       - '.github/workflows/cleanbase-rc4.yml'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: clean-base-rc4
   cancel-in-progress: false
@@ -16,7 +17,7 @@ jobs:
     # Sólo el primer envío de esta candidata o una ejecución manual expresa.
     if: >-
       github.repository == 'PaPer-DJ/TreeFrogLNR' && github.ref == 'refs/heads/lnr' &&
-      (github.event_name == 'workflow_dispatch' || github.event.before == '1cc09a408b9f37bc67c8ae02f7ec774998a41215')
+      (github.event_name == 'workflow_dispatch' || github.event.before == 'c94fb758460b975274cbb9461bd5d02746b860ca')
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
@@ -36,7 +37,23 @@ jobs:
           sh -n assets/lnr/zhijack-sf3500.sh
           python3 tests/lnr_clock.py
           python3 tests/lnr_logs.py
+      - name: Comprobar si ya están preparadas las bases de esta candidata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh run download 53081679290 -R PaPer-DJ/TreeFrogLNR --name rc4-comprobada --dir "$RUNNER_TEMP/previa"; then
+            grep 'CLEAN-Base-SF3500' tools/clean-base/rc4.sha256 > "$RUNNER_TEMP/bases.sha256"
+            test "$(wc -l < "$RUNNER_TEMP/bases.sha256")" = 3
+            if (cd "$RUNNER_TEMP/previa" && sha256sum --check "$RUNNER_TEMP/bases.sha256"); then
+              mkdir -p "$RUNNER_TEMP/packs"
+              cp "$RUNNER_TEMP"/previa/TreeFrogLNR-CLEAN-Base-SF3500-*.7z "$RUNNER_TEMP/packs/"
+              cp dist/TreeFrogLNR-Update-SF3500-v1.0.0-rc.4.zip "$RUNNER_TEMP/packs/"
+              echo "REUSE=1" >> "$GITHUB_ENV"
+            fi
+          fi
       - name: Obtener la RC3 original de este repositorio
+        if: env.REUSE != '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -47,7 +64,9 @@ jobs:
       - name: Comprobar las cuatro entradas y crear las tres CLEAN-Base
         run: |
           set -euo pipefail
-          python3 -u tools/clean-base/rc4.py --cache "$RUNNER_TEMP/sources" --out "$RUNNER_TEMP/packs" --work "$RUNNER_TEMP/stage" --workers 3
+          if [[ "${REUSE:-}" != 1 ]]; then
+            python3 -u tools/clean-base/rc4.py --cache "$RUNNER_TEMP/sources" --out "$RUNNER_TEMP/packs" --work "$RUNNER_TEMP/stage" --workers 3
+          fi
           cp dist/TreeFrogLNR-Installer-v0.1.5-*.zip tools/TreeFrogLNR-*.html "$RUNNER_TEMP/packs/"
           cp tools/clean-base/rc4.sha256 "$RUNNER_TEMP/packs/SHA256SUMS.txt"
           cd "$RUNNER_TEMP/packs"
