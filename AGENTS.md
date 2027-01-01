@@ -1,3 +1,16 @@
+# PaPer-DJ/TreeFrogLNR · Continuidad de desarrollo
+
+- Antes de retomar el trabajo, lee [CONTINUIDAD.md](CONTINUIDAD.md), comprueba el estado local y contrasta la rama y los commits con la versión que se va a probar.
+- En este fork la rama de integración de LaNaveRETRO es `lnr`. Las rutas de equipo y ramas de los proyectos originales que figuran más abajo son referencias históricas. Mantén el trabajo en los forks de PaPer-DJ. El código de la interfaz se desarrolla en TreeFrogLNR-UI. El submódulo `frogui` fija una revisión probada.
+- Al cerrar un hito, actualiza la documentación técnica con los motivos, alternativas descartadas, pruebas, límites y siguiente paso. Distingue el estado de desarrollo de lo publicado y las pruebas físicas de las simulaciones.
+- Conserva fuera del repositorio conversaciones, datos privados y registros sin revisar. Mantén `AGENTS.md` y `CONTINUIDAD.md` fuera de las bases, instaladores y actualizaciones. Verifica los archivos finales al empaquetar. Documentar un hito no autoriza a publicar una versión.
+- Antes de integrar un cambio de interfaz, consulta también [la continuidad del menú](https://github.com/PaPer-DJ/TreeFrogLNR-UI/blob/lnr/CONTINUIDAD.md). Si solo se actualiza documentación, conserva el submódulo y las versiones distribuidas.
+- Para reproducir la entrega de LaNaveRETRO, sigue [la guía de compilación](docs/lnr/COMPILAR.md) y [el plan de pruebas](docs/lnr/PRUEBAS.md). Mantén separados el procedimiento de CLEAN-Base, el de Update y el del instalador. Una entrega nueva requiere permiso específico.
+
+## Alcance de las instrucciones heredadas
+
+Las notas de TreeFrogUI que siguen describen el entorno del proyecto de origen. En este fork prevalece el apartado de LaNaveRETRO para las ramas, los directorios, el acceso a tarjetas y la preparación de entregas. Conserva las precauciones sobre trabajo local, control de cambios y permisos de publicación. Evita ejecutar comandos de administración que dependan del equipo del autor original.
+
 # TreeFrogUI agent instructions
 
 - Luna handles implementation; the main agent handles analysis/review when available.
@@ -46,7 +59,7 @@
   v<previous-build>` section to `release-notes.md`. Compare against the actual
   previous build, including companion repositories such as FrogUI, and update
   the GitHub release body if the workflow was started before the notes changed.
-- Follow [`docs/RELEASING.md`](docs/RELEASING.md) as the canonical release procedure.
+- Follow [`docs/dev/RELEASING.md`](docs/dev/RELEASING.md) as the canonical release procedure.
 - Always build prereleases from the v1.0 stable line: use the newest v1.0.x
   stable archive as the full-build base, and use the appropriate v1.0.x archive
   as the cumulative-update base. Do not select a later minor line such as v1.4
