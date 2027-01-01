@@ -1,4 +1,4 @@
-TreeFrogLNR 1.0 RC3  ·  v1.0.0-rc.3  ·  LaNaveRETRO
+TreeFrogLNR 1.0 RC4  ·  v1.0.0-rc.4  ·  LaNaveRETRO
 Actualización para SF3500  ·  Versión candidata
 
 ANTES DE COPIAR
@@ -7,10 +7,12 @@ Usa este ZIP solo si tu SF3500 ya arranca con TreeFrogLNR o con
 TreeFrogUI v2.0.0_g y el perfil SF3500. No lo instales en la SF3000 HD,
 aunque la pantalla tenga la misma resolución.
 
-Si ya usas la RC2, puedes seguir jugando igual. El cambio principal de
-la RC3 está en las instalaciones nuevas. Update renueva el menú y los
-manuales sin borrar tu banco MIDI, tus BIOS ni tus partidas. No necesitas
-quitar archivos de la tarjeta que funciona.
+Update restablece los ajustes del menú. Guarda una copia de
+frogui/settings.txt si quieres consultar tus preferencias. Al iniciar
+tendrás español, Default (Cosy) y Favoritos primero. Se conservan tus
+juegos, partidas, carátulas, BIOS y la lista de favoritos. Si prefieres
+verificar los demás archivos del sistema, utiliza el instalador para
+Windows x64. No hace falta aplicar las dos opciones.
 
 Si solo tienes la tarjeta de fábrica, guárdala intacta y prepara una nueva.
 Abre el detector y descarga un único archivo CLEAN-Base en formato 7z
@@ -43,8 +45,8 @@ ACTUALIZACIÓN
    No borres carpetas, no copies 01_INSTALAR como carpeta, no edites los
    scripts en Windows y no renombres el ZIP como update.zip.
 5. Expulsa la microSD de forma segura, insértala y enciende la SF3500.
-   Retrowave muestra 1.0 RC3. En START > Sistema > Versión del menú debe
-   aparecer v1.0.0-rc.3. Si conservas otro tema, busca Retrowave-LNR en
+   Retrowave muestra 1.0 RC4. En START > Sistema > Versión del menú debe
+   aparecer v1.0.0-rc.4. Si conservas otro tema, busca Retrowave-LNR en
    Apariencia. Prueba los botones y el sonido con un juego que ya conozcas.
 
 Deja en el PC 00_LEEME.txt, SHA256SUMS.txt y las carpetas 02_INFO-TOOLS,
@@ -71,8 +73,10 @@ Para roms/32x/BC Racers (USA).zip puedes añadir tus propios archivos.
    roms/32x/media/manuals/BC Racers (USA).pdf
 
 Con el juego seleccionado, pulsa SELECT > Consultar manual > A.
-La guía de bolsillo está en roms/Ebook. El lector y Rockbox deben estar
-instalados en tu base para abrir los PDF y escuchar música.
+La guía de bolsillo está en roms/Ebook. El lector MuPDF viene en CLEAN-Base.
+
+Deja gamelist.xml junto a los juegos para ver sus títulos completos.
+Con Favoritos primero, pulsa Y y sigue marcando desde el siguiente juego.
 
 FUNCIONES DE JUEGO QUE SE CONSERVAN DESDE LA BETA.5
 
@@ -109,7 +113,7 @@ Oculta cualquier dato privado antes de compartir el informe.
 BIOS MANAGER
 
 Abre 02_INFO-TOOLS/TreeFrogLNR-BIOS-Manager.html en el PC.
-En la RC3 puedes añadir tu propia copia de Roland_SC-55.sf2 a
+En la RC4 puedes añadir tu propia copia de Roland_SC-55.sf2 a
 cubegm/bios/ si prefieres ese timbre. Java ME también reproduce MIDI
 con el sintetizador interno.
 
@@ -133,16 +137,16 @@ Interfaz CC BY-NC-SA 4.0. Consulta las licencias en 04_LICENCIAS/ y la de
 Atkinson Hyperlegible en 01_INSTALAR/frogui/fonts/.
 
 Código de esta versión
-https://github.com/PaPer-DJ/TreeFrogLNR/tree/lnr-v1.0.0-rc.3
+https://github.com/PaPer-DJ/TreeFrogLNR/tree/lnr-v1.0.0-rc.4
 https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/ad7959b38ac6d53fda8e620773c5874a7b5a6213
 https://github.com/tzubertowski/TreeFrogUI_picoarch/tree/ffacab91541ef78f7d3289af33c7c278f68c94b3
 
-Compilación y pruebas de la RC3
-https://github.com/PaPer-DJ/TreeFrogLNR/blob/lnr-v1.0.0-rc.3/docs/lnr/COMPILAR.md
-https://github.com/PaPer-DJ/TreeFrogLNR/blob/lnr-v1.0.0-rc.3/docs/lnr/PRUEBAS.md
+Compilación y pruebas de la RC4
+https://github.com/PaPer-DJ/TreeFrogLNR/blob/lnr-v1.0.0-rc.4/docs/lnr/COMPILAR.md
+https://github.com/PaPer-DJ/TreeFrogLNR/blob/lnr-v1.0.0-rc.4/docs/lnr/PRUEBAS.md
 
-Compara la huella de tu ZIP con la lista de descargas de la RC3.
-https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/SHA256SUMS.txt
+Compara la huella de tu ZIP con la lista de descargas de la RC4.
+https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.4/SHA256SUMS.txt
 
 El archivo SHA256SUMS.txt del interior del ZIP comprueba los ficheros
 que has extraído. Guarda esta carpeta de documentación en el PC.

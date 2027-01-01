@@ -108,7 +108,6 @@ ps1r ps
 quake quake,ports
 quake2 quake,ports
 retro8 ports
-rockbox ffplay,ports
 save ports
 sega md
 segacd segacd,md

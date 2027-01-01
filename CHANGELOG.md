@@ -1,6 +1,14 @@
 # Historial de cambios
 
-[Notas de la 1.0 RC3](release-notes.md) · [Descargas para la SF3500](README.md#descargas) · [Instalación](docs/lnr/INSTALACION.md)
+[Notas de la 1.0 RC4](release-notes.md) · [Descargas para la SF3500](README.md#descargas) · [Instalación](docs/lnr/INSTALACION.md)
+
+## TreeFrogLNR v1.0.0-rc.4 · SF3500
+
+- Installer 0.1.5 para Windows x64 identifica la revisión, diferencia la tarjeta de fábrica de una instalación LNR y permite usar una nueva o revisar y actualizar la existente. Antes de instalar puedes abrir el formateo de Windows para una tarjeta nueva compatible. Al actualizar puedes dejar marcada la copia en el PC.
+- El perfil inicial recupera el español completo, usa los iconos Default (Cosy) y activa Favoritos primero. Se incluye la corrección del idioma del menú y de la pausa de PicoArch probada en la SF3500 con la RC3 de pruebas.
+- Al marcar un favorito con Y, sigues en el siguiente juego de la lista. El menú puede mostrar y buscar los títulos de gamelist.xml con un índice local.
+- Las tres CLEAN-Base y Update prescinden del reproductor de música anterior. Se conserva el lector MuPDF. Una actualización respeta los archivos personales y las instalaciones anteriores del reproductor.
+- Se actualizan el detector, BIOS Manager, el verificador de cada revisión, la guía rápida, el manual y la guía de bolsillo.
 
 ## TreeFrogLNR v1.0.0-rc.3 · SF3500
 

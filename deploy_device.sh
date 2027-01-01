@@ -1099,7 +1099,6 @@ deploy_test_media() {
     }
 
     copy_file '/home/tomaszz/Pobrane/Dance with the Dead - Hex [Official Video].mp3' 'roms/mp3/Dance with the Dead - Hex [Official Video].mp3'
-    copy_file '/home/tomaszz/Pobrane/Dance with the Dead - Hex [Official Video].mp3' 'roms/rockbox/Dance with the Dead - Hex [Official Video].mp3'
     copy_file '/home/tomaszz/Roms/gb/video themes/Wario Land - Super Mario Land 3 (World).mp4' 'roms/videos/Wario Land - Super Mario Land 3 (World).mp4'
     copy_file '/home/tomaszz/Roms/ps1/Crash Bandicoot (USA)/Crash Bandicoot (USA).cue' 'roms/ps1/Crash Bandicoot (USA)/Crash Bandicoot (USA).cue'
     copy_file '/home/tomaszz/Roms/ps1/Crash Bandicoot (USA)/Crash Bandicoot (USA).bin' 'roms/ps1/Crash Bandicoot (USA)/Crash Bandicoot (USA).bin'

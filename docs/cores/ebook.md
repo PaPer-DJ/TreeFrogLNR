@@ -2,8 +2,8 @@
 
 ← [back to README](../../README.md)
 
-The **`Ebook`** folder runs a standalone document reader (like pcsx4all / lgpt /
-rockbox - a real binary, not a libretro core). It's powered by
+The **`Ebook`** folder runs a standalone document reader (like pcsx4all / lgpt
+- a real binary, not a libretro core). It's powered by
 [MuPDF](https://mupdf.com/) and reads most common ebook and document formats.
 
 Source: [tzubertowski/TreeFrogUI_ebook_reader](https://github.com/tzubertowski/TreeFrogUI_ebook_reader).

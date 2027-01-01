@@ -19,7 +19,6 @@ Current standalone apps:
 | `ps1` `psx` `PS` | `cubegm/pcsx4all`  | PlayStation (preferred over pcsx_rearmed `.so`) |
 | `pico286`        | `cubegm/pico286`   | DOS / PC (8086-286), boots FreeDOS |
 | `lgpt`           | `cubegm/lgpt`      | LittleGPTracker (music tracker)    |
-| `rockbox`        | `cubegm/rockbox.sh`| Rockbox music player               |
 | `Ebook`          | `cubegm/ebook`     | Ebook/document reader (MuPDF - EPUB/MOBI/PDF) - [guide](cores/ebook.md) |
 | `FroggyReader`   | `cubegm/cores/froggyreader_libretro.so` | EPUB-only Libretro alternative in Apps - [guide](cores/froggyreader.md) |
 | `videos`         | `cubegm/video_player` | Hardware-decoded MP4/MKV/AVI/MOV video player |
@@ -243,8 +242,7 @@ X/Y selects the previous/next track, Select cycles sequential, loop and random
 modes, and B returns to TreeFrogUI. Playback mode persists between tracks.
 ID3v1/ID3v2 title, artist and album metadata and standard embedded APIC JPEG
 covers are displayed when present; the filename is used when title metadata is
-missing. Codec support depends on the device firmware. Rockbox remains
-available for advanced library use.
+missing. Codec support depends on the device firmware.
 
 ## Image viewer
 

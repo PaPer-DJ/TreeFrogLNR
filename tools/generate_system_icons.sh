@@ -110,7 +110,6 @@ ps1r PS
 quake TYRQUAKE
 quake2 TYRQUAKE
 retro8 PORTS
-rockbox VIDEOS
 save PORTS
 sega MD
 segacd SEGACD

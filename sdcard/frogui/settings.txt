@@ -1,6 +1,6 @@
 theme=Red
 style=vertical
-icon_pack=Pixel_by_Jeltron
+icon_pack=default
 friendly_system_names=on
 font=GamePocket
 brightness=75
@@ -14,3 +14,6 @@ load_recents=off
 animations=on
 hide_empty=on
 disable_sleep=on
+language=es_ES
+favorites_first=on
+file_cache=on

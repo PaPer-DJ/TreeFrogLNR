@@ -1,33 +1,26 @@
-# TreeFrogLNR 1.0 RC3 · SF3500
+# TreeFrogLNR 1.0 RC4 · SF3500
 
-**Versión candidata en pruebas para la SF3500.** Si acabas de recibir la consola, empieza por el [detector de microSD](https://paper-dj.github.io/TreeFrogLNR/). Te indicará qué archivo necesitas. Si ya juegas con la RC2, actualizar es opcional.
+Esta es una **versión candidata** para la SF3500 Rev01, Rev02 y Rev03. La SF3000 HD, aunque se venda como SF3500, utiliza otra base. Guarda la microSD de fábrica.
 
-[Guía paso a paso](https://github.com/PaPer-DJ/TreeFrogLNR/blob/lnr-v1.0.0-rc.3/docs/lnr/INSTALACION.md) · [BIOS Manager](https://paper-dj.github.io/TreeFrogLNR/bios/) · [Comprobar las descargas](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/SHA256SUMS.txt)
+## Elige cómo instalar
 
-## Elige un solo archivo
+- **Windows x64** · [Descarga TreeFrogLNR Installer 0.1.5](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.4/TreeFrogLNR-Installer-v0.1.5-Windows-x64.zip), extrae el ZIP en el PC y abre **TreeFrogLNR-Installer.exe**. El asistente identifica la revisión y descarga la base que corresponde. Si ya tienes el archivo .7z, déjalo junto al ejecutable. El ZIP de fuentes es para desarrollo.
+- **Instalación manual en una tarjeta nueva** · Usa el [detector de microSD](https://paper-dj.github.io/TreeFrogLNR/). Descarga una única CLEAN-Base, [Rev03 · v1.1 b](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.4/TreeFrogLNR-CLEAN-Base-SF3500-Rev03-v1.0.0-rc.4.7z), [Rev02 · v1.1](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.4/TreeFrogLNR-CLEAN-Base-SF3500-Rev02-v1.0.0-rc.4.7z) o [Rev01 · estándar](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.4/TreeFrogLNR-CLEAN-Base-SF3500-Rev01-v1.0.0-rc.4.7z). Extrae con 7-Zip, copia el **contenido de 01_MICROSD** a la raíz de la tarjeta nueva en FAT32, MBR y clúster de 32 KB. Comprueba la copia con _02_VERIFICAR.html.
+- **Ya tienes TreeFrogLNR** · Elige **Revisar, actualizar o reparar esta microSD**. Puedes ver los cambios antes de confirmar. La copia de seguridad en el PC viene marcada. Si prefieres actualizar a mano, guarda una copia completa y usa el [ZIP Update](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.4/TreeFrogLNR-Update-SF3500-v1.0.0-rc.4.zip). Copia el contenido de 01_INSTALAR a la raíz. Evita superponer una base completa sobre tus partidas de PS1.
 
-| Si tu detector indica | Usa |
-| --- | --- |
-| SF3500 v1.1 b | [TreeFrogLNR-CLEAN-Base-SF3500-Rev03-v1.0.0-rc.3.7z](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/TreeFrogLNR-CLEAN-Base-SF3500-Rev03-v1.0.0-rc.3.7z) |
-| SF3500 v1.1 | [TreeFrogLNR-CLEAN-Base-SF3500-Rev02-v1.0.0-rc.3.7z](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/TreeFrogLNR-CLEAN-Base-SF3500-Rev02-v1.0.0-rc.3.7z) |
-| SF3500 estándar | [TreeFrogLNR-CLEAN-Base-SF3500-Rev01-v1.0.0-rc.3.7z](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/TreeFrogLNR-CLEAN-Base-SF3500-Rev01-v1.0.0-rc.3.7z) |
-| Ya arranca TreeFrogLNR o TreeFrogUI v2.0.0_g con perfil SF3500 | [TreeFrogLNR-Update-SF3500-v1.0.0-rc.3.zip](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/TreeFrogLNR-Update-SF3500-v1.0.0-rc.3.zip) |
+**Al actualizar se restablece frogui/settings.txt.** El menú vuelve a español, Default (Cosy) y Favoritos primero. Guarda tus preferencias si quieres consultarlas después. Se conservan las ROM, carátulas, partidas, BIOS y la lista de favoritos. El formateo solo se ofrece para tarjetas nuevas, vacías y compatibles, mediante el diálogo de Windows. Si faltase FAT32, cancela y sigue la [guía de Rufus](https://github.com/PaPer-DJ/TreeFrogLNR/blob/lnr-v1.0.0-rc.4/docs/lnr/INSTALACION.md).
 
-1. Guarda la microSD de fábrica. Usa una **tarjeta nueva** de marca reconocida, con una partición FAT32, tabla MBR y clúster de 32 KB.
-2. Extrae un solo .7z con [7-Zip](https://www.7-zip.org/). Copia el **contenido** de `01_MICROSD` a la raíz de la tarjeta. El sistema ya está completo.
-3. En el PC, abre `_02_VERIFICAR.html` antes del primer encendido. Si todo coincide, expulsa la tarjeta y pruébala en la SF3500.
-4. Si la tarjeta original es ilegible y sabes que tienes una SF3500, prueba en orden **Rev03 → Rev02 → Rev01** con una copia limpia cada vez. La SF3000 HD queda fuera.
+## Cambios desde v1.0.0-rc.3
 
-**Si solo vas a actualizar**, trabaja sobre un duplicado de la tarjeta que ya funciona. Copia el contenido de `01_INSTALAR` a la raíz del duplicado. Si tu menú muestra 1.0 RC3 y la versión técnica `v1.0.0-rc.3`, ya está actualizado.
+- **Favoritos primero** viene activado. Pulsa Y y continúa desde el siguiente juego de la lista original. El favorito se coloca arriba sin arrastrarte al inicio. Puedes cambiarlo en START → Biblioteca.
+- **Títulos de EmulationStation y Skraper**. Deja gamelist.xml junto a las ROM. El menú puede mostrar Three Wonders en lugar de 3wonders.zip. Busca por título o por archivo. El índice local evita releer el XML en cada desplazamiento. Si falta un título, se mantiene el nombre habitual. El juego y las imágenes conservan sus rutas.
+- **Idioma**. La RC4 integra la corrección probada en la RC3 Prueba 2. Incluye la traducción española completa, la copia de respaldo, el menú y los dos ejecutables de PicoArch sincronizados. Se puede volver a español después de cambiar de idioma.
+- **Instalador**. Diferencia la tarjeta de fábrica de una instalación LNR. Verifica los archivos del sistema, recupera los que faltan y permite actualizar sobre la misma tarjeta sin formatearla. Mantiene separadas la instalación nueva y la reparación.
+- **Bases más ligeras**. Se deja fuera Rockbox, su lanzador y sus recursos. Una actualización respeta las instalaciones anteriores. Se conserva MuPDF, con una guía de bolsillo renovada.
+- **Herramientas**. Detector de microSD con firmas RC4, [BIOS Manager](https://paper-dj.github.io/TreeFrogLNR/bios/) con vista sencilla y avanzada, verificador y manuales actualizados. Las bases incluyen los cuatro documentos y herramientas de 02_INFO-TOOLS. Usa únicamente archivos que tengas derecho a utilizar.
 
-## Cambios desde v1.0.0-rc.2
+## Comprobaciones y límites
 
-- Java ME sigue reproduciendo MIDI con el sintetizador interno. Las tres CLEAN-Base dejan fuera el banco Roland_SC-55.sf2. Si prefieres el timbre anterior, BIOS Manager reconoce tu copia y te ayuda a colocarla en cubegm/bios/.
-- La carpeta cubegm/bios/vice queda vacía. VICE genera su propio volcado al arrancar. La nota antigua sobre las ROM se conserva entre las referencias históricas de 04_LICENCIAS.
-- Se mantienen los recursos de Java ME, ECWolf, FreeDOS y PPSSPP. Ya tienes preparada la carpeta roms/psp para tus juegos.
-- El detector reconoce el menú y el perfil de la RC3. Se han actualizado las guías, el verificador, las huellas y el índice de núcleos. Cada base conserva su arranque y sus emuladores.
-- Update identifica la nueva versión y conserva el contenido que tengas en la carpeta de BIOS. Si ya tienes la RC2, puedes seguir jugando sin actualizar.
+Se han comprobado las tres bases y las instalaciones en directorios de prueba, el cambio de idioma, la navegación, los títulos de un catálogo de 10.000 juegos y la conservación de archivos personales. Quedan por validar el formateo con lectores físicos y el arranque de esta RC4 en las tres revisiones. Si la pruebas, indica tu revisión y si vienes de otra versión o has preparado una tarjeta nueva.
 
-## Alcance de las pruebas
-
-La comprobación de MIDI mide la salida del núcleo de Java ME. La de VICE utiliza un programa sencillo para C64. Estas pruebas en MIPS emulado no garantizan la compatibilidad con todos los juegos y periféricos. Queda probar el arranque y el sonido en cada revisión física.
+[Guía de inicio](https://github.com/PaPer-DJ/TreeFrogLNR/blob/lnr-v1.0.0-rc.4/docs/lnr/TreeFrogLNR-Inicio.pdf) · [Manual](https://github.com/PaPer-DJ/TreeFrogLNR/blob/lnr-v1.0.0-rc.4/docs/lnr/TreeFrogLNR-Manual.pdf) · [Huellas SHA-256](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.4/SHA256SUMS.txt)

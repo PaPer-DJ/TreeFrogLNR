@@ -1,5 +1,5 @@
 #!/bin/sh
-# TreeFrogLNR v1.0.0-rc.3 for SF3500, diagnostics D10 with D7 log levels.
+# TreeFrogLNR v1.0.0-rc.4 for SF3500, diagnostics D10 with D7 log levels.
 # Original zhijack.sh for sf3500 — GENERATED from hijack/zhijack.tpl.sh by
 # build_release.sh. Do not edit on the SD; edit the template and regenerate.
 #
@@ -61,7 +61,7 @@ d7_after() {
     # Code and child type only. No path, game name or log rotation.
     if [ "$D7_LEVEL" != 0 ] && [ "$2" != 0 ]; then
         mkdir -p "$LOG_DIR" || return 0
-        printf 'TreeFrogLNR v1.0.0-rc.3 | %s | rc=%s\n' "$1" "$2" > "$LOG_DIR/lnr10-error.txt"
+        printf 'TreeFrogLNR v1.0.0-rc.4 | %s | rc=%s\n' "$1" "$2" > "$LOG_DIR/lnr10-error.txt"
     fi
 }
 d7_refresh
@@ -284,7 +284,7 @@ fi
 export LNR10_FRONTENDS
 export LNR5_SUPERVISOR
 export LNR6_LAUNCHER=event-v1
-[ "$D7_LEVEL" != 3 ] || log_event "1.0-rc.3 supervisor=$LNR5_SUPERVISOR frontends=$LNR10_FRONTENDS disable_sleep=$LNR6_NOSLEEP"
+[ "$D7_LEVEL" != 3 ] || log_event "1.0-rc.4 supervisor=$LNR5_SUPERVISOR frontends=$LNR10_FRONTENDS disable_sleep=$LNR6_NOSLEEP"
 
 process_running() {
     [ -r "/proc/$1/status" ] || return 1

@@ -3,6 +3,7 @@
 from pathlib import Path
 import re, json, csv, io, shutil, tempfile, subprocess, zipfile, argparse, concurrent.futures
 import rc2 as b
+import idioma
 from rc2 import need, sha, checksum, text, SD, TOOLS_DIR, DOCS_DIR, LICENSES, FIRST, VERIFY
 VER='v1.0.0-rc.3'
 UPDATE=b.UPDATE.replace(b.VER,VER)
@@ -10,6 +11,10 @@ PINS={'01':'0053df9cd3bc8d709bc9f6efeec8a58eeb16fc7f8373dcdc9e0b57d5250b9e63',
       '02':'ca8e739a1d3efba354d32a5bc988f1a9aa0ecf89a56df2c6b0049d8348b0a0b4',
       '03':'5509993ec68a7b737c4adac1b5f11a2ed0bbaba8d96a886137c500003b85c05a'}
 UPDATE_PIN='014ae9ad0ea2737bfa4ce5adf17cae8db53d5c379cd5b4acc1f5b67a048602a5'
+PUBLIC_RC3='b39879b140bd6995875c24eaca9f6b4327ebfd5808118d911b59de2577ed200e'
+PUBLIC_RC3_ES='912374ea7164af504926ed93b16e2329451cc16effc3062eb3f7d77a7218596a'
+SETTINGS='frogui/settings.txt'
+SPANISH=idioma.SPANISH
 OMIT={'cubegm/bios/Roland_SC-55.sf2':'fca3e514b635a21789d4224e84865d2954a2a914d46b64aa8219ddb565c44869',
       'cubegm/bios/vice/README.txt':'e08a7defc1e7abdac138a7b2a235722a352e0dee0d38f1112b037869d10681bf',
       'cubegm/bios/vice/vicerc-dump-C64':'fd343e6c1703082893386d56faeac1ba30e6ea78b003ef9da9248c4d172c7b8b'}
@@ -39,7 +44,42 @@ def check_card(stage):
     v=dataset((stage/VERIFY).read_text(encoding='utf-8'))
     need(sorted(v['files'])==f and sorted(v['dirs'])==d,'Verificador incoherente')
     return f,d
-def build_card(r,cache,overlay,tmp):
+def sf3500_settings(data):
+    """Perfil de fábrica. Solo se aplica a una CLEAN-Base en preparación."""
+    template=(b.PROJECT/'sdcard'/SETTINGS).read_bytes().splitlines()
+    icons=[line for line in template if line.startswith(b'icon_pack=')]
+    need(icons==[b'icon_pack=default'],'Falta Default (Cosy) en la plantilla')
+    eol=b'\r\n' if b'\r\n' in data else b'\n'
+    for default in (icons[0],b'language=es_ES'):
+        key=default.split(b'=')[0]+b'='
+        pattern=rb'(?m)^'+key+rb'([^\r\n]*)'
+        values=re.findall(pattern,data)
+        need(len(values)<=1,'Clave duplicada en '+SETTINGS+' · '+key.decode())
+        if not values:
+            if data and not data.endswith(b'\n'): data+=eol
+            data+=default+eol
+        elif key==b'icon_pack=' or not values[0].strip():
+            data=re.sub(pattern,default,data)
+    return data
+
+def check_overlay(paths):
+    need(all(n.casefold()!=SETTINGS for n in paths),'Update no debe reemplazar '+SETTINGS)
+    need(SPANISH in paths,'Falta '+SPANISH)
+    need(len(paths)==12 and not set(paths)&set(OMIT),'Update incorrecto')
+
+def check_delta(changes,original_rc3):
+    expected=b.DELTA if original_rc3 else b.DELTA|{SPANISH}
+    need(changes==expected,'Cambios inesperados en el contenido de Update')
+
+def check_language(data,original_rc3):
+    if original_rc3:
+        # Única excepción para reproducir los bytes del Update histórico.
+        need(sha(data)==PUBLIC_RC3_ES,'Idioma histórico modificado')
+    else:
+        idioma.validate(data)
+
+def build_card(r,cache,overlay,tmp,*,original_rc3=False):
+    check_language((overlay/SPANISH).read_bytes(),original_rc3)
     src=cache/name(r,b.VER)
     need(checksum(src)==PINS[r],'Rev'+r+' de entrada incorrecta')
     out=tmp/(r+'.7z')
@@ -54,27 +94,38 @@ def build_card(r,cache,overlay,tmp):
             need(checksum(sd/n)==h,n)
             (sd/n).unlink()
         patch=hashes(snapshot(overlay)[0])
-        need(len(patch)==12 and not set(patch)&set(OMIT),'Update incorrecto')
-        for n,h in patch.items():
-            need((sd/n).is_file() and (n in b.DELTA or checksum(sd/n)==h),n)
+        check_overlay(patch)
+        prev=hashes(old)
+        need(patch.keys()<=prev.keys(),'Rutas ajenas a la base')
+        changed={n for n,h in patch.items() if h!=prev[n]}
+        check_delta(changed,original_rc3)
+        for n in patch:
             shutil.copyfile(overlay/n,sd/n)
+        check_language((sd/SPANISH).read_bytes(),original_rc3)
+        # Los ajustes de fábrica nunca forman parte de 01_INSTALAR.
+        if not original_rc3:
+            cfg=sd/SETTINGS
+            profile=sf3500_settings(cfg.read_bytes())
+            patch[SETTINGS]=sha(profile)
+            if patch[SETTINGS]!=prev[SETTINGS]:
+                cfg.write_bytes(profile)
+                changed.add(SETTINGS)
         # PPSSPP incluido. Mantener el destino vacío en las tarjetas nuevas.
         (sd/'roms/psp').mkdir(exist_ok=True)
         new,dd=snapshot(sd)
-        need(hashes(new)=={**{n:h for n,h in hashes(old).items() if n not in OMIT},**patch},'Cambio imprevisto')
+        need(hashes(new)=={**{n:h for n,h in prev.items() if n not in OMIT},**patch},'Cambio imprevisto')
         need(set(dd)==set(dirs)|{'roms/psp'},'Carpetas')
-        prev=hashes(old)
-        need({n for n,_,h in new if prev[n]!=h}==b.DELTA,'Delta de la RC3')
+        need({n for n,_,h in new if prev[n]!=h}==changed,'Cambios inesperados en la base')
         print('Validada Rev'+r,len(new),len(dd),flush=True)
         b.add_block(out,stage,[SD.strip('/')],'48m')
         shutil.rmtree(sd)
         shutil.copytree(stage,tmp/r)
         (tmp/(r+'.json')).write_text(json.dumps([new,dd,checksum(out)],ensure_ascii=False))
         print('Comprimida Rev'+r,flush=True)
-def cards(cache,overlay,tmp,workers=1):
+def cards(cache,overlay,tmp,workers=1,*,original_rc3=False):
     tmp.mkdir(parents=True,exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        list(pool.map(lambda rev:build_card(rev,cache,overlay,tmp),PINS))
+        list(pool.map(lambda rev:build_card(rev,cache,overlay,tmp,original_rc3=original_rc3),PINS))
 
 def history():
     s=(b.PROJECT/'CHANGELOG.md').read_text(encoding='utf-8')
@@ -83,7 +134,10 @@ def history():
     s=re.sub(r'\[([^\]]+)\]\(([^)]+)\)',r'\1 (\2)',s)
     need(all(f'beta.{k}' in s for k in range(1,6)) and b.VER in s,'Historial incompleto')
     return text("TreeFrogLNR  ·  Historial de versiones para SF3500\nLaNaveRETRO\n\n"+s.strip()+'\n')
-def make_update(cache,overlay,out):
+def make_update(cache,overlay,out,*,original_tools=None):
+    new={n:(overlay/n).read_bytes() for n,_,_ in snapshot(overlay)[0]}
+    check_overlay(new)
+    check_language(new[SPANISH],original_tools is not None)
     old_zip=cache/b.UPDATE
     need(checksum(old_zip)==UPDATE_PIN,'Update RC2 incorrecto')
     with zipfile.ZipFile(old_zip) as z:
@@ -91,9 +145,10 @@ def make_update(cache,overlay,out):
     entries={k:v for k,v in old.items() if k.startswith(LICENSES)}
     entries['00_LEEME.txt']=text((b.PROJECT/'docs/lnr/LEEME.txt').read_text(encoding='utf-8'))
     entries[DOCS_DIR+'CHANGELOG.txt']=history()
-    entries.update({TOOLS_DIR+n:v for n,v in b.tools().items()})
-    new={n:(overlay/n).read_bytes() for n,_,_ in snapshot(overlay)[0]}
-    need(len(new)==12 and {n for n in new if new[n]!=old['01_INSTALAR/'+n]}==b.DELTA,'Overlay no válido')
+    tools=b.tools() if original_tools is None else original_tools
+    entries.update({TOOLS_DIR+n:v for n,v in tools.items()})
+    need(set(new)=={n[len('01_INSTALAR/'):] for n in old if n.startswith('01_INSTALAR/')},'Rutas de Update')
+    check_delta({n for n in new if new[n]!=old['01_INSTALAR/'+n]},original_tools is not None)
     entries.update({'01_INSTALAR/'+n:v for n,v in new.items()})
     entries['SHA256SUMS.txt']=''.join(sha(v)+'  '+n+'\n' for n,v in sorted(entries.items())).encode()
     need(set(entries)==set(old),'Update contiene entradas imprevistas')
@@ -153,13 +208,14 @@ def verifier(file,r,fs,ds):
     s=re.sub(r'\d+,\d MiB &nbsp;',f'{sum(x[1] for x in fs)/1048576:.1f}'.replace('.',',')+' MiB &nbsp;',s)
     need('1.0 RC3' in s and 'rc.2.7z' not in s and '354 carpetas' in s,'Verificador incorrecto')
     file.write_text(s,encoding='utf-8')
-def extra(stage,r,fs,ds,h):
+def extra(stage,r,fs,ds,h,*,original_tools=None):
     doc=stage/DOCS_DIR
     notices(stage/LICENSES,fs)
     verifier(stage/VERIFY,r,fs,ds)
     first=(b.HERE/'primero-rc3.txt').read_text(encoding='utf-8')
     (stage/FIRST).write_bytes(text(first.replace('@@REV@@',r).replace('@@BASE@@',b.NAMES[r])))
-    for n,v in b.tools().items():(stage/TOOLS_DIR/n).write_bytes(v)
+    tools=b.tools() if original_tools is None else original_tools
+    for n,v in tools.items():(stage/TOOLS_DIR/n).write_bytes(v)
     (doc/'MICROSD.sha256').write_bytes(manifest(fs))
     (doc/'CARPETAS.txt').write_bytes(('\r\n'.join(sorted(n+'/' for n in ds))+'\r\n').encode())
     (doc/'CHANGELOG.txt').write_bytes(history())
@@ -189,16 +245,25 @@ Tamaño lógico        {sum(n for _,n,_ in fs)} bytes
 Manifiesto SHA-256   {sha(manifest(fs))}
 
 """
+    if original_tools is None:
+        info+='El perfil inicial de SF3500 usa Default (Cosy) y español si no había\nidioma. Update no instala ni reemplaza frogui/settings.txt.\n\n'
     p.write_bytes(text(info+old[old.index('Las rutas de 03_DOCS'):]))
     need(b.content(doc)==b.DOCS and b.content(stage/TOOLS_DIR)==b.TOOLS,'Carpetas incorrectas')
-def pack(r,tmp,out,h):
+def pack(r,tmp,out,h,*,original_tools=None):
     fs,ds,digest=json.loads((tmp/(r+'.json')).read_text())
     target=out/name(r);raw=tmp/(r+'.7z')
     need(checksum(raw)==digest and not target.exists(),name(r))
+    # Impedir que un bloque de microSD anterior se reutilice con un Update nuevo.
+    need(checksum(out/UPDATE)==h,'Update distinto al preparado')
+    need((h==PUBLIC_RC3)==(original_tools is not None),'Perfil histórico incoherente')
+    with zipfile.ZipFile(out/UPDATE) as z:
+        data=z.read('01_INSTALAR/'+SPANISH)
+        check_language(data,original_tools is not None)
+        need(hashes(fs).get(SPANISH)==sha(data),'El idioma de CLEAN-Base difiere de Update')
     with tempfile.TemporaryDirectory(dir=tmp) as folder:
         stage=Path(folder)/'extra'
         shutil.copytree(tmp/r,stage)
-        extra(stage,r,fs,ds,h)
+        extra(stage,r,fs,ds,h,original_tools=original_tools)
         shutil.copyfile(raw,target)
         b.add_block(target.resolve(),stage,[TOOLS_DIR[:-1],DOCS_DIR[:-1],LICENSES[:-1],FIRST,VERIFY],'16m')
         subprocess.run([b.ARCHIVER,'t',target,'-bd','-bso0'],check=True)
@@ -209,24 +274,27 @@ def pack(r,tmp,out,h):
         for p in stage.rglob('*'):
             if p.is_file():need(checksum(p)==checksum(dst/p.relative_to(stage)),str(p))
         print('OK · Rev'+r,len(fs),len(ds),checksum(target),flush=True)
-def finalize(tmp,out,h):
-    for r in PINS: pack(r,tmp,out,h)
+def finalize(tmp,out,h,*,original_tools=None):
+    for r in PINS: pack(r,tmp,out,h,original_tools=original_tools)
     (out/'SHA256SUMS.txt').write_text(''.join(checksum(out/n)+'  '+n+'\n' for n in [*(name(r) for r in PINS),UPDATE]),encoding='ascii')
-def import_update(cache,update,out,work):
+def import_update(cache,update,out,work,*,original_tools=None):
     """Check all records against a regenerated Update. ZIP encoders can vary by OS."""
     need(update.name==UPDATE, 'Nombre de Update')
+    if original_tools is not None:
+        need(checksum(update)==PUBLIC_RC3,'Solo se admite el Update original de RC3')
     overlay=work/'overlay'
     overlay.mkdir()
     with zipfile.ZipFile(update) as z:
         data=b.zip_items(z,'')
         need(len(data)==len(z.namelist()) and not z.testzip(),'ZIP incorrecto')
         inner=b.zip_items(z,'01_INSTALAR/')
-        need(len(inner)==12,'Archivos para instalar')
+        check_overlay(inner)
+        check_language(inner[SPANISH],original_tools is not None)
         for n,v in inner.items():
             dest=overlay/b.safe(n)
             dest.parent.mkdir(parents=True,exist_ok=True)
             dest.write_bytes(v)
-    make_update(cache,overlay,work)
+    make_update(cache,overlay,work,original_tools=original_tools)
     with zipfile.ZipFile(work/UPDATE) as check:
         need(b.zip_items(check,'')==data,'Contenido de Update diferente del publicado')
     target=out/UPDATE
@@ -238,18 +306,24 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     for key in ('cache','out'): p.add_argument('--'+key,type=Path,required=True)
     inputs=p.add_mutually_exclusive_group(required=True)
-    inputs.add_argument('--overlay',type=Path,help='Contenido de 01_INSTALAR')
-    inputs.add_argument('--update',type=Path,help='Update de la RC3 verificado')
+    inputs.add_argument('--overlay',type=Path,help='01_INSTALAR para bases nuevas con Default (Cosy)')
+    inputs.add_argument('--update',type=Path,help='El ZIP oficial de RC3 reproduce el perfil y las herramientas originales')
     p.add_argument('--workers',type=int,choices=[1,2,3],default=1)
     a=p.parse_args()
     a.out.mkdir(exist_ok=True,parents=True)
     with tempfile.TemporaryDirectory() as w:
         tmp=Path(w)
+        original_tools=None
         if a.update:
-            overlay,h=import_update(a.cache,a.update,a.out,tmp)
+            if checksum(a.update)==PUBLIC_RC3:
+                # La reconstrucción histórica no usa las herramientas actuales de la rama.
+                with zipfile.ZipFile(a.update) as z:
+                    original_tools=b.zip_items(z,TOOLS_DIR)
+                    need(set(original_tools)==b.TOOLS,'Herramientas de RC3 incompletas')
+            overlay,h=import_update(a.cache,a.update,a.out,tmp,original_tools=original_tools)
         else:
             overlay=a.overlay
             h=make_update(a.cache,overlay,a.out)
-        cards(a.cache.resolve(),overlay,tmp,a.workers)
-        finalize(tmp,a.out,h)
+        cards(a.cache.resolve(),overlay,tmp,a.workers,original_rc3=original_tools is not None)
+        finalize(tmp,a.out,h,original_tools=original_tools)
 if __name__=='__main__':main()

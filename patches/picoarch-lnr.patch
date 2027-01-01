@@ -283,7 +283,33 @@
  
 --- a/libpicofe/menu.c
 +++ b/libpicofe/menu.c
-@@ -630,45 +630,36 @@
+@@ -34,6 +34,16 @@
+ 
+ static char static_buff[64];
+ 
++/* Menu-only strings. Resolve the shared labels once after loading the
++ * language pack. Physical key names and binding identifiers stay intact. */
++static int lnr_pause_es;
++static const char *lnr_state_titles[2], *lnr_state_legend, *lnr_shortcuts;
++static const char *lnr_onoff(unsigned enabled)
++{
++	if (!lnr_pause_es) return enabled ? "ON" : "OFF";
++	return enabled ? (menu_font_ready() ? "Sí" : "SI") : "No";
++}
++
+ static const char *localized_action_name(const char *name)
+ {
+ 	if (!strcmp(name, "UP       ")) return tr_or("pico.control.up", name);
+@@ -370,7 +380,7 @@
+ 	right = text_x + menu_font_measure(label ? label : "");
+ 	switch (ent->beh) {
+ 	case MB_OPT_ONOFF:
+-		value = me_read_onoff(ent) ? "ON" : "OFF";
++		value = lnr_onoff(me_read_onoff(ent));
+ 		right = text_x + col2_offs + menu_font_measure(value);
+ 		break;
+ 	case MB_OPT_RANGE: {
+@@ -630,45 +640,36 @@
  	}
  }
  
@@ -359,7 +385,7 @@
  /* "Battery Colour Mode" from frogui/settings.txt (cached): solid colour light.
   * Read through the ONE shared parser (frogui_settings.h) - no third copy of
   * the settings-file parsing here. */
-@@ -708,6 +699,7 @@
+@@ -708,6 +709,7 @@
  		fillc = charging ? 0x2FE6 : (pct >= 70) ? 0x2FE6 : (pct >= 30) ? 0x041F : 0xF800;
  	else
  		fillc = charging ? 0x2FE6 : ((pct <= 15) ? 0xF800 : out);
@@ -367,7 +393,7 @@
  	if (x < 0 || y + bh >= g_menuscreen_h) return;
  	/* outline */
  	for (int i = 0; i < bw; i++) { fb[y*pp+x+i] = out; fb[(y+bh-1)*pp+x+i] = out; }
-@@ -719,6 +711,12 @@
+@@ -719,6 +721,12 @@
  	/* fill */
  	int inner = bw - 2*pad, fwid = inner*pct/100; if (fwid < 0) fwid = 0; if (fwid > inner) fwid = inner;
  	for (int j = pad; j < bh-pad; j++) for (int i = 0; i < fwid; i++) fb[(y+j)*pp+x+pad+i] = fillc;
@@ -380,6 +406,128 @@
  	if (charging) { int cx = x+bw/2; for (int j = pad; j < bh-pad; j++) fb[(y+j)*pp+cx + ((j<bh/2)?-1:1)] = 0xFFFF; }
  }
  
+@@ -908,7 +916,7 @@
+ 		case MB_NONE:
+ 			break;
+ 		case MB_OPT_ONOFF:
+-			text_out16(x + col2_offs, y, me_read_onoff(ent) ? "ON" : "OFF");
++			text_out16(x + col2_offs, y, "%s", lnr_onoff(me_read_onoff(ent)));
+ 			break;
+ 		case MB_OPT_RANGE:
+ 			{
+@@ -1540,18 +1548,18 @@
+ 		x = W / 2 - w / 2; if (x < 0) x = 0;
+ 		y = H / 2 - h / 2; if (y < 0) y = 0;
+ 		menu_draw_begin(1, 1);
+-		text_out16(x, y, is_loading ? "Load state" : "Save state");
++		text_out16(x, y, "%s", lnr_pause_es ? lnr_state_titles[!!is_loading] : (is_loading ? "Load state" : "Save state"));
+ 		y += 3 * me_mfont_h;
+ 		menu_draw_selection(x - me_mfont_w * 2, y + menu_sel * me_mfont_h, (23 + 2) * me_mfont_w + 4);
+ 		for (i = 0; i < STATE_SLOT_COUNT; i++, y += me_mfont_h) {
+-			if (!(state_slot_flags & (1 << i))) strcpy(time_buf, "free");
++			if (!(state_slot_flags & (1 << i))) strcpy(time_buf, lnr_pause_es ? "Libre" : "free");
+ 			else {
+-				strcpy(time_buf, "USED");
++				strcpy(time_buf, lnr_pause_es ? "Ocupado" : "USED");
+ 				if (state_slot_times[i]) { time_t t = state_slot_times[i]; strftime(time_buf, sizeof(time_buf), "%x %R", localtime(&t)); }
+ 			}
+-			text_out16(x, y, "SLOT %i (%s)", i + 1, time_buf);
++			text_out16(x, y, lnr_pause_es ? "Hueco %i (%s)" : "SLOT %i (%s)", i + 1, time_buf);
+ 		}
+-		text_out16(x, y, "back");
++		text_out16(x, y, lnr_pause_es ? "Volver" : "back");
+ 		menu_draw_end();
+ 		return;
+ 	}
+@@ -1566,7 +1574,7 @@
+ 	menu_draw_begin(1, 0);                 /* darkened game frame bg */
+ 
+ 	menu_font_draw_text((uint16_t *)g_menuscreen_ptr, W, H, pad, pad + tdy,
+-	                    is_loading ? "Load State" : "Save State", WHITE);
++	                    lnr_pause_es ? lnr_state_titles[!!is_loading] : (is_loading ? "Load State" : "Save State"), WHITE);
+ 
+ 	/* selected slot's screenshot thumbnail (bright) */
+ 	int shown = 0;
+@@ -1590,13 +1598,14 @@
+ 	y = pad + rh * 2;
+ 	for (i = 0; i <= STATE_SLOT_COUNT; i++, y += rh) {
+ 		if (i == STATE_SLOT_COUNT) {
+-			snprintf(buf, sizeof(buf), "Back");
++			snprintf(buf, sizeof(buf), "%s", lnr_pause_es ? "Volver" : "Back");
+ 		} else if (!(state_slot_flags & (1 << i))) {
+-			snprintf(buf, sizeof(buf), "Slot %d  -  Empty", i + 1);
++			snprintf(buf, sizeof(buf), lnr_pause_es ? "Hueco %d - Libre" : "Slot %d  -  Empty", i + 1);
+ 		} else {
+-			char tb[24] = "Used";
++			char tb[24];
++			strcpy(tb, lnr_pause_es ? "Ocupado" : "Used");
+ 			if (state_slot_times[i]) { time_t t = state_slot_times[i]; strftime(tb, sizeof(tb), "%x %R", localtime(&t)); }
+-			snprintf(buf, sizeof(buf), "Slot %d  -  %s", i + 1, tb);
++			snprintf(buf, sizeof(buf), lnr_pause_es ? "Hueco %d - %s" : "Slot %d  -  %s", i + 1, tb);
+ 		}
+ 		if (i == menu_sel)
+ 			menu_round_fill(pad - 6, menu_selection_animate(y), barw, rh, rh / 4, WHITE);
+@@ -1604,7 +1613,7 @@
+ 		                    (i == menu_sel) ? DARK : WHITE);
+ 	}
+ 
+-	const char *leg = "B-BACK   A-OKAY";
++	const char *leg = lnr_pause_es ? lnr_state_legend : "B-BACK   A-OKAY";
+ 	menu_font_draw_text((uint16_t *)g_menuscreen_ptr, W, H,
+ 	                    W - menu_font_measure(leg) - pad, H - rh + tdy, leg, WHITE);
+ 
+@@ -1665,7 +1674,9 @@
+ 			if (menu_sel < STATE_SLOT_COUNT) {
+ 				state_slot = menu_sel;
+ 				if (emu_save_load_game(is_loading, 0)) {
+-					menu_update_msg(is_loading ? "Load failed" : "Save failed");
++					menu_update_msg(is_loading
++						? (lnr_pause_es ? "No se pudo cargar el estado" : "Load failed")
++						: (lnr_pause_es ? "No se pudo guardar el estado" : "Save failed"));
+ 					break;
+ 				}
+ 				ret = 1;
+@@ -1783,9 +1794,9 @@
+ 		y = 0;
+ 	menu_draw_begin(1, 0);
+ 	if (player_idx >= 0)
+-		text_out16(x, y, "Player %i controls", player_idx + 1);
++		text_out16(x, y, lnr_pause_es ? "Mando del jugador %i" : "Player %i controls", player_idx + 1);
+ 	else
+-		text_out16(x, y, "Emulator controls");
++		text_out16(x, y, "%s", lnr_pause_es ? lnr_shortcuts : "Emulator controls");
+ 	if (visible < opt_cnt)
+ 		text_out16(x + w - 7 * me_mfont_w, y, "%i-%i/%i",
+ 			first + 1, first + visible, opt_cnt);
+@@ -1815,7 +1826,7 @@
+ 	menu_separation();
+ 
+ 	if (dev_id < 0)
+-		dev_name = "(all devices)";
++		dev_name = lnr_pause_es ? "(Todos los mandos)" : "(all devices)";
+ 	else
+ 		dev_name = in_get_dev_name(dev_id, 0, 1);
+ 	w = strlen(dev_name) * me_mfont_w;
+@@ -1828,16 +1839,16 @@
+ 
+ 	if (!is_bind) {
+ 		snprintf(buff2, sizeof(buff2), "%s", in_get_key_name(-1, -PBTN_MOK));
+-		snprintf(buff, sizeof(buff), "%s - bind, %s - clear", buff2,
++		snprintf(buff, sizeof(buff), lnr_pause_es ? "(%s) Asignar   (%s) Borrar" : "%s - bind, %s - clear", buff2,
+ 				in_get_key_name(-1, -PBTN_MA2));
+ 		text_out16(x, g_menuscreen_h - 4 * me_mfont_h, buff);
+ 	}
+ 	else
+-		text_out16(x, g_menuscreen_h - 4 * me_mfont_h, "Press a button to bind/unbind");
++		text_out16(x, g_menuscreen_h - 4 * me_mfont_h, lnr_pause_es ? "Pulsa para asignar o quitar" : "Press a button to bind/unbind");
+ 
+ 	if (dev_count > 1) {
+ 		text_out16(x, g_menuscreen_h - 3 * me_mfont_h, dev_name);
+-		text_out16(x, g_menuscreen_h - 2 * me_mfont_h, "Press left/right for other devs");
++		text_out16(x, g_menuscreen_h - 2 * me_mfont_h, lnr_pause_es ? "Izq./Dcha. para cambiar de mando" : "Press left/right for other devs");
+ 	}
+ 
+ 	menu_draw_end();
 --- /dev/null
 +++ b/lnr_ab.inc
 @@ -0,0 +1,416 @@
@@ -2541,7 +2689,101 @@
  #include "scale.h"
  #include "util.h"
  
-@@ -1061,6 +1062,7 @@
+@@ -136,16 +137,16 @@
+ static int mh_restore_defaults(int id, int keys)
+ {
+ 	set_defaults();
+-	menu_update_msg("defaults restored");
++	menu_update_msg(lnr_pause_es ? "Ajustes iniciales restaurados" : "defaults restored");
+ 	return 1;
+ }
+ 
+ static int mh_savecfg(int id, int keys)
+ {
+ 	if (save_config(id == MA_OPT_SAVECFG_GAME ? 1 : 0) == 0)
+-		menu_update_msg("config saved");
++		menu_update_msg(lnr_pause_es ? "Ajustes guardados" : "config saved");
+ 	else
+-		menu_update_msg("failed to write config");
++		menu_update_msg(lnr_pause_es ? "No se pudieron guardar los ajustes" : "failed to write config");
+ 
+ 	return 1;
+ }
+@@ -153,9 +154,9 @@
+ static int mh_rmcfg(int id, int keys)
+ {
+ 	if (remove_config(id == MA_OPT_RMCFG_GAME ? 1 : 0) == 0)
+-		menu_update_msg("config removed");
++		menu_update_msg(lnr_pause_es ? "Ajustes borrados" : "config removed");
+ 	else
+-		menu_update_msg("failed to remove config");
++		menu_update_msg(lnr_pause_es ? "No se pudieron borrar los ajustes" : "failed to remove config");
+ 
+ 	return 1;
+ }
+@@ -369,7 +370,7 @@
+ 	unsigned disc = disc_get_index() + 1;
+ 	menu_entry *option = &e_menu_disc_options[0];
+ 
+-	option->name = "Disc";
++	option->name = lnr_pause_es ? "Disco" : "Disc";
+ 	option->beh = MB_OPT_RANGE;
+ 	option->var = &disc;
+ 	option->min = 1;
+@@ -419,7 +420,7 @@
+ 	if (i < cheats->count) {
+ 		menu_entry *option;
+ 		option = &e_menu_cheats[menu_idx];
+-		option->name = "Next page";
++		option->name = lnr_pause_es ? "Siguiente" : "Next page";
+ 		option->beh = MB_OPT_CUSTOM;
+ 		option->id = i;
+ 		option->enabled = 1;
+@@ -657,7 +658,7 @@
+ 	if (i < core_options.len) {
+ 		menu_entry *option;
+ 		option = &e_menu_core_options[menu_idx];
+-		option->name = "Next page";
++		option->name = lnr_pause_es ? "Siguiente" : "Next page";
+ 		option->beh = MB_OPT_CUSTOM;
+ 		option->id = i;
+ 		option->enabled = 1;
+@@ -978,6 +979,34 @@
+ 	emuctrl_actions[1].name = (char *)tr_or("pico.emu.load_state", "Load State       ");
+ 	emuctrl_actions[2].name = (char *)tr_or("pico.emu.toggle_hud", "Toggle FPS/CPU%  ");
+ 	emuctrl_actions[3].name = (char *)tr_or("pico.emu.fast_forward", "Toggle FF        ");
++
++	const char *device = getenv("TF_DEVICE");
++	const char *lang = i18n_current_language();
++	lnr_pause_es = device && !strcmp(device, "SF3500") && lang && !strcmp(lang, "es_ES");
++	lnr_state_titles[0] = e_menu_main[1].name;
++	lnr_state_titles[1] = e_menu_main[2].name;
++	lnr_state_legend = tr_or("pico.legend.back_ok", "B-BACK   A-OKAY");
++	lnr_shortcuts = e_menu_options[3].name;
++
++	/* All 11 rows leave room for a single help line on the 320x240 surface.
++	 * Change only display strings, keeping the persistent aspect indices. */
++	men_aspect_ratio[0] = lnr_pause_es ? "Entero" : "Integer";
++	men_aspect_ratio[1] = lnr_pause_es ? "Nativo" : "Native";
++	men_aspect_ratio[8] = lnr_pause_es ? "Llenar" : "Fill";
++	e_menu_video_options[0].help = lnr_pause_es ? "Muestra los fotogramas por segundo" : h_show_fps;
++	e_menu_video_options[1].help = lnr_pause_es ? "Muestra el uso del procesador" : h_show_cpu;
++	e_menu_video_options[2].help = lnr_pause_es ? "Avanza con SELECT y R1" : h_ff_enabled;
++	e_menu_video_options[3].help = lnr_pause_es ? "Rebobinar usa RAM y puede bajar los FPS" : h_rewind_enabled;
++	e_menu_video_options[4].help = lnr_pause_es ? "Nativo usa el formato del juego" : h_aspect_ratio;
++	e_menu_video_options[7].help = lnr_pause_es ? "Ajusta el grosor de las letras" : h_optimize_text;
++	e_menu_video_options[8].help = lnr_pause_es ? "Más búfer, menos cortes y más retardo" : h_audio_buffer_size;
++#ifdef PLATFORM_SF3000
++	e_menu_video_options[9].help = lnr_pause_es ? "Mezcla los dos canales en el altavoz" : h_sf3000_mono;
++	e_menu_video_options[10].help = lnr_pause_es ? "Realza los bordes de la imagen" : h_sf3000_sharpness;
++	e_menu_video_options[11].help = lnr_pause_es ? "Regula el volumen de 0 a 100" : h_sf3000_volume;
++#endif
++	e_menu_config_options[2].help = lnr_pause_es ? "Borra los ajustes de este juego" : h_rm_config_game;
++	e_menu_config_options[3].help = lnr_pause_es ? "Recupera los ajustes iniciales" : h_restore_def;
+ }
+ 
+ static void draw_savestate_bg(int slot)
+@@ -1061,6 +1090,7 @@
  	}
  }
  
@@ -2549,7 +2791,7 @@
  static void minui_draw_main(menu_entry *menu, int sel) {
  	/* Colours come from skin.txt (written by FrogUI from the active theme):
  	 * TEXT = theme select-text, PILL = theme select-bg. */
-@@ -1116,14 +1118,17 @@
+@@ -1116,15 +1146,18 @@
  
  	/* core library name + version (from retro_system_info), under the thumbnail */
  	extern char core_lib_name[64], core_lib_version[32];
@@ -2561,14 +2803,14 @@
  		else
  			snprintf(cinfo, sizeof(cinfo), "%s", core_lib_name);
 -		menu_font_draw_text((uint16_t *)g_menuscreen_ptr, W, H, tx, ty + th + 6 + tdy, cinfo, WHITE);
--	}
 +		d7_lines=d7_core_line(cinfo,tx,ty+th+6,tw,rh,tdy,WHITE);
-+	}
-+
-+	d7_draw_recent(tx,ty+th+6+rh*d7_lines,tw,rh,tdy,WHITE);
+ 	}
  
++	d7_draw_recent(tx,ty+th+6+rh*d7_lines,tw,rh,tdy,WHITE);
++
  	const char *leg = tr_or("pico.legend.back_ok", "B-BACK   A-OKAY");
  	int lw = menu_font_measure(leg);
+ 	menu_font_draw_text((uint16_t *)g_menuscreen_ptr, W, H, W - lw - pad, H - rh + tdy, leg, WHITE);
 --- a/plat_sdl.c
 +++ b/plat_sdl.c
 @@ -37,10 +37,9 @@

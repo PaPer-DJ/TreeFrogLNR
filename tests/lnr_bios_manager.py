@@ -10,7 +10,6 @@ import os
 import tempfile
 import zipfile
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -29,11 +28,13 @@ def smoke(context, tmp):
     page.goto(HTML.as_uri())
     page.add_style_tag(content='html {scroll-behavior:auto !important}')
     first = page.locator
-    assert 'TreeFrogLNR 1.0 RC3' in page.title()
-    assert first('#detectorLink').get_attribute('href') == './TreeFrogLNR-Detector-Web.html'
-    target = urlsplit(first('#detectorLink').evaluate('el => el.href'))
-    assert target.scheme == 'file' and not target.fragment
-    assert Path(unquote(target.path)).name == 'TreeFrogLNR-Detector-Web.html'
+    assert 'TreeFrogLNR 1.0 RC4' in page.title()
+    assert first('#detectorLink').get_attribute('href') == HOME
+    assert first('#expert').is_hidden()
+    assert first('#easyCard').is_visible()
+    assert page.evaluate('Object.keys(lnrSources).length') == 62
+    first('#advancedMode').click()
+    assert first('.cItem').count() == 80
     assert first('#count').text_content() == '156 de 156'
     assert first('#profileBox').is_hidden()
     assert page.evaluate('modules.length') == 86
@@ -47,7 +48,7 @@ def smoke(context, tmp):
     assert 'Incluido en las bases' not in first('#row131').text_content()
     assert page.evaluate('Object.values(board).reduce((n, o) => n + Object.keys(o).length, 0)') == 653
     assert first('#origins a[href^="https://"]').count() >= 5
-    assert page.evaluate("document.querySelector('meta[http-equiv=Content-Security-Policy]').content.includes(\"connect-src 'none'\")")
+    assert page.evaluate("document.querySelector('meta[http-equiv=Content-Security-Policy]').content.includes(\"connect-src 'self' https://raw.githubusercontent.com https://media.githubusercontent.com\")")
     page.evaluate("""() => {
         window.opened = [];
         const read = File.prototype.arrayBuffer;
@@ -243,6 +244,7 @@ def smoke(context, tmp):
     url = HOME + 'bios/'
     page.route(url, lambda route: route.fulfill(path=HTML, content_type='text/html'))
     page.goto(url)
+    first("#advancedMode").click()
     assert first('#detectorLink').get_attribute('href') == HOME
     assert requests == [url], requests
     assert not errors, errors
@@ -274,7 +276,7 @@ def smoke(context, tmp):
       };
       await dir("rootfs");await dir("cubegm/bios");
       await testFile('roms/fds/test.fds','juego de prueba');
-      await testFile('cubegm/zhijack.sh','# TreeFrogLNR v1.0.0-rc.3 for SF3500');
+      await testFile('cubegm/zhijack.sh','# TreeFrogLNR v1.0.0-rc.4 for SF3500');
       await testFile('frogui/schemes/Retrowave-LNR.ini','');
       rows[18].md5.push(window.md5(new ArrayBuffer(8192)));
       window.biosDir=await dir('cubegm/bios');
@@ -357,5 +359,14 @@ if __name__ == '__main__':
         ctx = browser.new_context(accept_downloads=True)
         ctx.route('**/*', lambda route: route.abort() if route.request.url.startswith('http') else route.continue_())
         smoke(ctx, Path(work))
+        folder = Path(work) / '02_INFO-TOOLS'
+        folder.mkdir(exist_ok=True)
+        local = folder / HTML.name
+        local.write_bytes(HTML.read_bytes())
+        page = ctx.new_page()
+        page.goto(local.as_uri())
+        assert page.locator('#detectorLink').get_attribute('href') == './TreeFrogLNR-Detector-Web.html'
+        assert page.locator('[data-pdf="Inicio"]').first.get_attribute('href') == './TreeFrogLNR-Inicio.pdf'
+        page.close()
         browser.close()
     print('OK · standalone BIOS Manager, SD diagnostics, filters, ZIP, CSV, offline links')

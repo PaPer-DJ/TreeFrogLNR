@@ -1,13 +1,13 @@
 ![TreeFrogLNR, el menú de LaNaveRETRO para la SF3500](docs/lnr/img/TreeFrogLNR.webp)
 
 <p align="center">
-  <strong>LaNaveRETRO · SF3500</strong> &nbsp; · &nbsp; <a href="https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.3">1.0 RC3 · Versión en pruebas</a> &nbsp; · &nbsp; <a href="#por-qué-me-metí-en-este-fregado">Por qué hice este menú</a> &nbsp; · &nbsp; <a href="#un-paseo-por-la-consola">Manual ilustrado</a> &nbsp; · &nbsp; <a href="docs/lnr/TreeFrogLNR-Inicio.pdf">Guía rápida en PDF</a> &nbsp; · &nbsp; <a href="docs/lnr/TreeFrogLNR-Manual.pdf">Manual completo en PDF</a>
+  <strong>LaNaveRETRO · SF3500</strong> &nbsp; · &nbsp; <a href="https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.4">1.0 RC4 · Versión en pruebas</a> &nbsp; · &nbsp; <a href="#por-qué-me-metí-en-este-fregado">Por qué hice este menú</a> &nbsp; · &nbsp; <a href="#un-paseo-por-la-consola">Manual ilustrado</a> &nbsp; · &nbsp; <a href="docs/lnr/TreeFrogLNR-Inicio.pdf">Guía rápida en PDF</a> &nbsp; · &nbsp; <a href="docs/lnr/TreeFrogLNR-Manual.pdf">Manual completo en PDF</a>
 </p>
 
 **¿Hasta dónde se puede exprimir una consola tan barata como la SF3500?** Para averiguarlo me puse a modificar [TreeFrogUI](https://github.com/tzubertowski/TreeFrogUI). El resultado es **TreeFrogLNR**, mi versión del menú y del sistema de juego para esta consola. Empecé intentando quitar los tirones de las recreativas y he acabado rehaciendo los menús de arriba abajo. Ahora, mientras buscas un juego, la consola ya está preparando las carátulas de los siguientes.
 
 > [!IMPORTANT]
-> **¿Acabas de sacar la consola de la caja?** Hay tres bases de arranque para la SF3500. Solo necesitas **un archivo CLEAN-Base en formato 7z**, el de tu revisión. Si conservas la tarjeta de serie, el detector te ayudará a elegir. Si venía estropeada, también puedes hacer la prueba a mano. Haz la instalación en **una microSD nueva**.
+> **¿Acabas de sacar la consola de la caja?** [Descarga el instalador para Windows x64](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.4/TreeFrogLNR-Installer-v0.1.5-Windows-x64.zip). Te dirá cuál de las tres bases necesita tu SF3500. Guarda la tarjeta original y prepara otra nueva. Si ya tienes TreeFrogLNR, el asistente también puede actualizarlo.
 >
 > **[Empieza aquí paso a paso](docs/lnr/INSTALACION.md)** · [El PC no reconoce mi tarjeta](#si-el-pc-no-reconoce-la-tarjeta) · [Ya tengo TreeFrogLNR](#actualizar-sin-empezar-de-cero)
 
@@ -16,6 +16,16 @@
 | El menú de LaNaveRETRO | Así se ve tu colección |
 |:---:|:---:|
 | [![Inicio Retrowave con Juegos, Favoritos, Recientes y Apps](docs/lnr/img/inicio.png)](docs/lnr/img/inicio.png) | [![Lista de juegos con la caja de Neon Rally a la derecha](docs/lnr/img/cajas.png)](docs/lnr/img/cajas.png) |
+
+## Con el instalador de Windows x64
+
+[Descarga TreeFrogLNR Installer 0.1.5](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.4/TreeFrogLNR-Installer-v0.1.5-Windows-x64.zip). Extrae el ZIP en el PC y abre **TreeFrogLNR-Installer.exe**. El asistente identifica tu revisión y comprueba la base antes de copiar.
+
+- **Tengo la tarjeta de fábrica.** Identifícala y guárdala. Conecta una microSD nueva, vacía, con una partición MBR. En el paso 3 puedes abrir el formateo de Windows si el lector es compatible. Elige **FAT32 y 32 KB**. Si falta FAT32, cancela y sigue la guía de Rufus. Comprueba la letra y la capacidad antes de confirmar.
+- **Ya me arranca TreeFrogLNR.** Pulsa **Revisar, actualizar o reparar esta microSD**. Verás qué versión tienes y qué archivos cambiarán. La copia de seguridad en el PC viene marcada. Puedes desmarcarla bajo tu responsabilidad. La actualización restablece el menú en español, Default (Cosy) y Favoritos primero. Conserva tus juegos, BIOS, partidas y favoritos.
+- **Ya tengo el archivo .7z.** Déjalo junto al ejecutable sin extraer. El instalador comprueba que sea la RC4 de tu revisión y lo reutiliza.
+
+Al terminar, expulsa la tarjeta y pruébala en la SF3500 apagada. Si prefieres hacerlo a mano, sigue la guía de abajo.
 
 ## Instalación
 
@@ -47,7 +57,7 @@ Empieza por **Rev03**, la que más nos encontramos en la comunidad. Haz los paso
 
 ## Descargas
 
-**[TreeFrogLNR 1.0 RC3 para SF3500](https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.3)** · [Qué cambia desde la RC2](release-notes.md)
+**[TreeFrogLNR 1.0 RC4 para SF3500](https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.4)** · [Qué cambia desde la RC3](release-notes.md)
 
 - **Quiero empezar de cero.** Elige **CLEAN-Base** para una tarjeta nueva. Si tienes dudas, [identifica primero la revisión](#instalación).
 - **Ya me funciona TreeFrogLNR o TreeFrogUI v2.0.0_g con el perfil SF3500.** [Ve a Update](#actualizar-sin-empezar-de-cero) para conservar tu instalación.
@@ -60,11 +70,11 @@ Empieza por **Rev03**, la que más nos encontramos en la comunidad. Haz los paso
 
 | Si el detector indica… | Descarga solo este archivo |
 |---|---|
-| SF3500 v1.1 b | [**CLEAN-Base · Rev03** · 7z](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/TreeFrogLNR-CLEAN-Base-SF3500-Rev03-v1.0.0-rc.3.7z) |
-| SF3500 v1.1 | [**CLEAN-Base · Rev02** · 7z](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/TreeFrogLNR-CLEAN-Base-SF3500-Rev02-v1.0.0-rc.3.7z) |
-| SF3500 estándar | [**CLEAN-Base · Rev01** · 7z](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/TreeFrogLNR-CLEAN-Base-SF3500-Rev01-v1.0.0-rc.3.7z) |
+| SF3500 v1.1 b | [**CLEAN-Base · Rev03** · 7z](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.4/TreeFrogLNR-CLEAN-Base-SF3500-Rev03-v1.0.0-rc.4.7z) |
+| SF3500 v1.1 | [**CLEAN-Base · Rev02** · 7z](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.4/TreeFrogLNR-CLEAN-Base-SF3500-Rev02-v1.0.0-rc.4.7z) |
+| SF3500 estándar | [**CLEAN-Base · Rev01** · 7z](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.4/TreeFrogLNR-CLEAN-Base-SF3500-Rev01-v1.0.0-rc.4.7z) |
 
-[Huellas SHA-256 de la RC3](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/SHA256SUMS.txt) · [Comprobar una descarga](https://paper-dj.github.io/TreeFrogLNR/#checksum)
+[Huellas SHA-256 de la RC4](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.4/SHA256SUMS.txt) · [Comprobar una descarga](https://paper-dj.github.io/TreeFrogLNR/#checksum)
 
 <a id="3-preparad-la-instalación-en-el-pc"></a>
 
@@ -87,7 +97,7 @@ Abre `01_MICROSD` y copia **todo lo que hay dentro** a la raíz de la tarjeta, i
 <img src="docs/lnr/img/ranita-lnr.png" align="right" width="84" alt="La ranita de LaNaveRETRO que identifica la tarjeta en Windows">
 
 1. Expulsa la nueva microSD y vuelve a conectarla al PC. Puede aparecer la ranita de LNR. Antes del primer arranque, abre **`_02_VERIFICAR.html`** desde la carpeta que extrajiste en el PC. Pulsa **Verificar la copia completa** y elige la unidad de la tarjeta nueva. Si hay diferencias, abre **Ver incidencias** y corrige la copia antes de encender.
-2. Cuando ponga **La copia coincide con CLEAN-Base**, expúlsala e introdúcela en la consola apagada. Enciende y prueba pantalla, sonido, botones y un segundo arranque. Si ves **1.0 RC3**, ya tienes TreeFrogLNR. No hace falta aplicar Update.
+2. Cuando ponga **La copia coincide con CLEAN-Base**, expúlsala e introdúcela en la consola apagada. Enciende y prueba pantalla, sonido, botones y un segundo arranque. Si ves **1.0 RC4**, ya tienes TreeFrogLNR. No hace falta aplicar Update.
 
 <a id="6-probad-un-juego-antes-de-pasar-toda-la-colección"></a>
 
@@ -101,15 +111,15 @@ La [guía paso a paso](docs/lnr/INSTALACION.md) explica cómo preparar la tarjet
 
 ## Actualizar sin empezar de cero
 
-**¿Ya tienes la RC2 y te funciona bien?** Puedes seguir jugando. En la RC3 he limpiado los archivos que se copian al preparar una tarjeta nueva. Java ME reproduce MIDI con el sintetizador interno y puedes recuperar el timbre anterior desde BIOS Manager con tu copia de `Roland_SC-55.sf2`. Si actualizas, conservas el banco de sonido, tus BIOS y tus partidas.
+**Si usas TreeFrogLNR**, el [instalador de Windows](#con-el-instalador-de-windows-x64) revisa y repara tu tarjeta sin formatearla. Para actualizar a mano, sigue estos pasos. Guarda tu configuración si quieres consultarla más tarde. Update restablece los ajustes del menú.
 
-Si ya te arranca TreeFrogLNR o TreeFrogUI v2.0.0_g con el perfil SF3500 y quieres pasar a la RC3, [descarga únicamente Update para SF3500 · ZIP](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/TreeFrogLNR-Update-SF3500-v1.0.0-rc.3.zip). El mismo archivo sirve para las tres revisiones.
+Si ya te arranca TreeFrogLNR o TreeFrogUI v2.0.0_g con el perfil SF3500 y quieres pasar a la RC4, [descarga únicamente Update para SF3500 · ZIP](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.4/TreeFrogLNR-Update-SF3500-v1.0.0-rc.4.zip). El mismo archivo sirve para las tres revisiones.
 
 1. Apaga la consola y guarda una copia de la tarjeta, incluidas las partidas. **Aquí no se formatea.** Prueba sobre un duplicado. Evita copiar CLEAN-Base encima de tu instalación porque incluye tarjetas de memoria virtuales de PS1 vacías.
 2. Extrae Update en el PC y copia **el contenido de `01_INSTALAR`** a la raíz de la tarjeta que vas a actualizar. Combina `cubegm`, `frogui` y `roms` y acepta los reemplazos.
-3. Expulsa la tarjeta, colócala en la consola apagada y comprueba **START → Sistema → Versión del menú**. Debe poner `v1.0.0-rc.3`.
+3. Expulsa la tarjeta, colócala en la consola apagada y comprueba **START → Sistema → Versión del menú**. Debe poner `v1.0.0-rc.4`.
 
-[Si algo falla al actualizar](docs/lnr/LEEME.txt) · [SHA-256 de la RC3](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.3/SHA256SUMS.txt) · [Todas las versiones](https://github.com/PaPer-DJ/TreeFrogLNR/releases)
+[Si algo falla al actualizar](docs/lnr/LEEME.txt) · [SHA-256 de la RC4](https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.4/SHA256SUMS.txt) · [Todas las versiones](https://github.com/PaPer-DJ/TreeFrogLNR/releases)
 
 ## ¿Por qué me metí en este fregado?
 
@@ -153,7 +163,11 @@ Coge un juego que te sepas de memoria. Uno de esos en los que sabes perfectament
 
 ### Turbo LNR
 
-En **START → Partidas** encontrarás **Turbo LNR** activado de serie. Si quieres saber lo que hace, desactívalo, juega medio minuto con la pantalla llena de enemigos, sal y repite el mismo tramo con él activado. Si te quedas mirando la demo, te puede pasar lo que me pasó a mí y pensar que va igual.
+En **START → Partidas** encontrarás **Turbo LNR** activado de serie. Si quieres saber lo que hace, desactívalo, juega medio minuto con la pantalla llena de enemigos, sal y repite el mismo tramo con él activado. **Simplemente vas a flipar con el cambio.**
+
+Sí, así de injugable iba con TreeFrogUI de stock. Y con el Turbo LNR… Parece que vuela, ¿verdad?
+
+**Ojo, si te quedas mirando la demo**, te puede pasar lo que me pasó a mí y pensar que va igual. Pero en cuanto empiezas a jugar con el Turbo LNR desactivado, verás mogollón de cortes de audio y parones. En cuanto lo vuelvas a activar, ¡ya no querrás desactivarlo!
 
 | Turbo LNR en Partidas | Registro de rendimiento para hacer pruebas |
 |:---:|:---:|
@@ -241,7 +255,11 @@ No hace falta tener las tres imágenes. Si falta la elegida, el menú busca tamb
 
 La caché de la lista utiliza hasta **2 MiB de RAM** y se adapta si falta memoria. Lo que ya está preparado aparece al instante. Para lo que falta, he bajado la espera de **500 a 250 ms**. Así puedes pasar a toda pastilla por una lista larga sin tener que guardar una copia de cada carátula en la microSD.
 
-De momento se buscan las imágenes por carpeta y nombre. Leer las fichas y sinopsis de `gamelist.xml` es una de las cosas con las que quizá me líe más adelante.
+### Títulos de EmulationStation y Skraper
+
+Si en `roms/cps1/gamelist.xml` tienes una entrada con `<path>./3wonders.zip</path>` y `<name>Three Wonders</name>`, verás **Three Wonders**. Puedes buscar por título o por archivo. El juego, sus carátulas, el manual y las partidas siguen usando la ruta original. Si falta el XML o una entrada, puedes seguir navegando con el nombre habitual.
+
+El menú crea un índice local en `frogui/.cache` al abrir la carpeta. Mientras te desplazas, consulta los nombres en memoria. Si tras cambiar el XML no ves los nuevos nombres, usa **START → Biblioteca → Avanzado → Reconstruir caché**. Las fichas con sinopsis quedan para más adelante.
 
 ### Favoritos primero
 
@@ -252,7 +270,7 @@ Cuando salgo de *Three Wonders*, lo normal es que me apetezca probar otro de CPS
 | [![Biblioteca, ajuste Volver a la lista activado](docs/lnr/img/regreso.png)](docs/lnr/img/regreso.png) | [![Biblioteca, ajuste Favoritos primero activado](docs/lnr/img/favoritos.png)](docs/lnr/img/favoritos.png) |
 
 - **Volver a la lista** viene activado. Sal de la partida por el menú de pausa y volverás al mismo sistema, con el juego que acabas de cerrar seleccionado.
-- En la lista de juegos, pulsa **Y** para poner o quitar una estrella. Activa **START → Biblioteca → Favoritos primero** y tus favoritos de cada sistema subirán al principio de **su propia lista**. En la portada sigues teniéndolos todos juntos en **Favoritos**.
+- **Favoritos primero** viene activado. Pulsa **Y** para marcar un juego. La estrella sube al principio y el cursor se queda en el siguiente juego de la lista original. Puedes seguir marcando sin volver a buscar tu posición. Para cambiar el orden, entra en **START → Biblioteca**.
 
 ### Ordenar los sistemas
 
@@ -282,7 +300,7 @@ También he reorganizado el selector de emuladores. Pulsa **SELECT** sobre un ju
 
 Si tienes el manual del juego en PDF, guárdalo en `media/manuals` con el mismo nombre que el juego, como en el [ejemplo de BC Racers](#aprovecha-tus-carátulas). Selecciona el juego y pulsa **SELECT → Consultar manual → A**. La opción aparece cuando están disponibles el PDF y el lector MuPDF.
 
-Desde **Apps** puedes abrir la [guía de bolsillo de TreeFrogLNR](assets/lnr/TreeFrogLNR-Guia.pdf) o escuchar música con **Rockbox**. CLEAN-Base incluye Rockbox y el lector MuPDF. Para el PC tienes el [manual ilustrado completo](docs/lnr/TreeFrogLNR-Manual.pdf).
+Desde **Apps** puedes abrir la [guía de bolsillo de TreeFrogLNR](assets/lnr/TreeFrogLNR-Guia.pdf). CLEAN-Base incluye el lector MuPDF. Para el PC tienes el [manual ilustrado completo](docs/lnr/TreeFrogLNR-Manual.pdf).
 
 ### Batería, reloj y partidas
 
@@ -298,7 +316,7 @@ Desde **Apps** puedes abrir la [guía de bolsillo de TreeFrogLNR](assets/lnr/Tre
 <details>
 <summary>De dónde salen las capturas y por qué algunas ponen BETA</summary>
 
-Las capturas del menú se pueden ampliar. Se hicieron con el perfil SF3500 a 854 × 480 en QEMU. El arranque es la imagen incluida en la tarjeta. El inicio, los ajustes de Partidas, Registros, el reloj, Biblioteca y los selectores de orden y núcleos corresponden a la beta.5. Otras vistas de la colección se conservan de la beta.4. La portada actual indica **1.0 RC3**. La batería y la colección son datos de prueba. *Neon Rally* y sus tres ilustraciones son ejemplos ficticios.
+Las capturas del menú se pueden ampliar. Se hicieron con el perfil SF3500 a 854 × 480 en QEMU. El arranque es la imagen incluida en la tarjeta. El inicio, los ajustes de Partidas, Registros, el reloj, Biblioteca y los selectores de orden y núcleos corresponden a la beta.5. Otras vistas de la colección se conservan de la beta.4. La portada actual indica **1.0 RC4**. La batería y la colección son datos de prueba. *Neon Rally* y sus tres ilustraciones son ejemplos ficticios.
 
 </details>
 
@@ -308,16 +326,17 @@ Las capturas del menú se pueden ampliar. Se hicieron con el perfil SF3500 a 854
 
 **[TreeFrogLNR](https://github.com/PaPer-DJ/TreeFrogLNR)** es el sitio para instalar y actualizar la consola. Aquí reúno el menú, el lanzador, PicoArch y las herramientas del PC. En **[TreeFrogLNR-UI](https://github.com/PaPer-DJ/TreeFrogLNR-UI)** desarrollo la interfaz, las vistas, la biblioteca y los controles de los menús.
 
-La **1.0 RC3** es la tercera candidata a la versión estable. Me interesa saber cómo arranca en las distintas revisiones de la SF3500. Si te animas a probarla, cuéntame qué base has elegido, qué juego y emulador has usado y en qué momento notas el problema.
+La **1.0 RC4** es la cuarta candidata a la versión estable. Me interesa saber cómo arranca en las distintas revisiones de la SF3500. Si te animas a probarla, cuéntame qué base has elegido, qué juego y emulador has usado y en qué momento notas el problema.
 
-[Pruebas, resultados y limitaciones](docs/lnr/PRUEBAS.md) · [Plantilla para compartir una prueba](docs/lnr/PRUEBAS.md#plantilla-para-compartir-resultados) · [Cómo compilar](docs/lnr/COMPILAR.md) · [Código de la distribución RC3](https://github.com/PaPer-DJ/TreeFrogLNR/tree/lnr-v1.0.0-rc.3) · [Código del menú RC3](https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/ad7959b38ac6d53fda8e620773c5874a7b5a6213)
+[Pruebas, resultados y limitaciones](docs/lnr/PRUEBAS.md) · [Plantilla para compartir una prueba](docs/lnr/PRUEBAS.md#plantilla-para-compartir-resultados) · [Cómo compilar](docs/lnr/COMPILAR.md) · [Código de la distribución RC4](https://github.com/PaPer-DJ/TreeFrogLNR/tree/lnr-v1.0.0-rc.4) · [Código del menú RC4](https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/ad7959b38ac6d53fda8e620773c5874a7b5a6213)
 
 <details>
-<summary><strong>De la primera beta a la 1.0 RC3</strong></summary>
+<summary><strong>De la primera beta a la 1.0 RC4</strong></summary>
 
 | Versión | Qué se incorporó |
 |---|---|
-| **[1.0 RC3](release-notes.md)** | Banco MIDI opcional, inicio limpio de VICE, recursos verificados y detección de la RC3. |
+| **[1.0 RC4](release-notes.md)** | Instalador para Windows, español completo, Favoritos primero e índice de títulos de gamelist.xml. |
+| **[1.0 RC3](https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.3)** | Banco MIDI opcional, inicio limpio de VICE, recursos verificados y detección de la RC3. |
 | **[1.0 RC2](https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.2)** | Una CLEAN-Base en 7z por revisión, carpetas de herramientas y documentación separadas, guías actualizadas y la identificación de RC2 en el menú. |
 | **[1.0 RC1](https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.1)** | Un ZIP completo por revisión, Update para instalaciones compatibles, detector, BIOS Manager y verificación de la microSD. |
 | **[v0.1.0-beta.5](https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v0.1.0-beta.5)** | Sondeo rápido, Turbo LNR, precarga, orden de sistemas y núcleos, aviso al 38 %, formato de pantalla y reloj en segundos. |
@@ -326,7 +345,7 @@ La **1.0 RC3** es la tercera candidata a la versión estable. Me interesa saber 
 | v0.1.0-beta.2 | Retrowave, Atkinson Hyperlegible y galerías por sistema. |
 | v0.1.0-beta.1 | Primera compilación de LaNaveRETRO probada en una SF3500. |
 
-La consola muestra **1.0 RC3**. La versión técnica es `v1.0.0-rc.3`. Puedes consultar el [historial de cambios](CHANGELOG.md). Reservamos `v1.0.0` para la estable tras probarla en consola. Después usaremos `v1.0.1` para correcciones y `v1.1.0` para nuevas funciones. Las etiquetas empiezan por `lnr-` para distinguirlas de las heredadas.
+La consola muestra **1.0 RC4**. La versión técnica es `v1.0.0-rc.4`. Puedes consultar el [historial de cambios](CHANGELOG.md). Reservamos `v1.0.0` para la estable tras probarla en consola. Después usaremos `v1.0.1` para correcciones y `v1.1.0` para nuevas funciones. Las etiquetas empiezan por `lnr-` para distinguirlas de las heredadas.
 
 </details>
 

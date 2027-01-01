@@ -1,0 +1,176 @@
+TreeFrogLNR 1.0 RC4  ·  SF3500  ·  Rev@@REV@@ (@@BASE@@)
+CLEAN-Base  |  LaNaveRETRO  |  Versión en pruebas  |  01/01/2027
+
+Si acabas de sacar tu SF3500 de la caja, te voy a ahorrar un buen rato.
+Ya tienes el sistema completo de la Rev@@REV@@. Solo necesitas este archivo .7z
+y una microSD nueva para empezar a jugar con tu consola.
+
+POR QUÉ ME METÍ EN ESTE FREGADO
+
+Quería ver hasta dónde podía llegar una consola tan barata. Con TreeFrogUI
+encontré muchos más emuladores, pero me costaba encontrar los ajustes y en
+algunas recreativas se escapaban disparos o se cortaba el sonido.
+
+Empecé probando Three Wonders y Metal Slug 5. Acabé rehaciendo los menús,
+afinando el audio y la lectura de los botones y preparando una galería que
+aprovecha las carátulas que quizá ya tengas. También puedes colocar tus
+favoritos arriba y ordenar las consolas como te dé la gana.
+
+En la RC4 puedes marcar varios favoritos seguidos con Y. Al añadir uno
+la selección pasa al siguiente juego, aunque el favorito suba al principio.
+Si ya tienes un gamelist.xml de EmulationStation o Skraper, déjalo junto
+a las ROM. Verás los títulos sin tener que cambiar los nombres de archivo.
+
+QUÉ HAY EN EL PAQUETE
+
+  01_MICROSD
+  Dentro tienes todo lo que necesita la consola para arrancar. Esta es la
+  única carpeta que vas a abrir para copiar su CONTENIDO a la tarjeta.
+
+  02_INFO-TOOLS
+  En el PC, abre TreeFrogLNR-Detector-Web.html para saber qué revisión te
+  corresponde. TreeFrogLNR-BIOS-Manager.html te ayuda a averiguar qué BIOS
+  necesitan tus juegos y a colocarlas en su sitio. Los dos funcionan sin
+  conexión. Las descargas y las páginas externas sí requieren Internet.
+
+  03_DOCS
+  CHANGELOG.txt cuenta qué ha cambiado en cada versión. En CARPETAS.txt
+  puedes ver la estructura de la tarjeta y en 27_CORES_OMITIDOS.txt, los
+  emuladores de fábrica que he retirado. PROCEDENCIA.txt explica de dónde
+  sale esta base. MICROSD.sha256 contiene las huellas de sus archivos.
+
+  04_LICENCIAS
+  Conserva los créditos, avisos y licencias de los proyectos que hacen
+  posible este paquete. Abre _00_INDICE.html en el PC para consultarlos.
+
+  _01_LEEME-README.txt
+  Es el documento que estás leyendo.
+
+  _02_VERIFICAR.html
+  Te permite comprobar si has copiado bien la tarjeta antes de encender
+  la consola. Solo lee archivos. No borra ni repara nada.
+
+ANTES DE EMPEZAR
+
+La base de tu revisión incluye TreeFrogLNR 1.0 RC4 completo. Si ya tienes
+este archivo .7z, no necesitas descargar otro sistema ni aplicar Update.
+
+¿Tienes una instalación que ya funciona? Evita copiar la base completa
+encima. Contiene tarjetas de memoria virtuales de PS1 vacías. Usa el
+instalador de Windows x64 o el ZIP Update. Al actualizar se restablecen
+los ajustes del menú en español, Default (Cosy) y Favoritos primero.
+Crea una copia de seguridad antes de empezar.
+
+Si quieres que el asistente te guíe, extrae el instalador en el PC.
+Puedes dejar el .7z junto al ejecutable para trabajar sin descargarlo.
+https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.4
+
+Guarda la microSD de fábrica. En la comunidad de LaNaveRETRO hemos visto
+muchas que fallan a los pocos encendidos y otras que ya llegan dañadas.
+Usa una microSD NUEVA de marca reconocida.
+
+En la carpeta 02_INFO-TOOLS tienes la Guía Rápida de Inicio Ilustrada en
+.pdf y el Manual Completo con todo lujo de detalles. Se llaman
+TreeFrogLNR-Inicio.pdf y TreeFrogLNR-Manual.pdf.
+
+INSTALACIÓN PASO A PASO
+
+1. Comprueba qué revisión necesitas.
+
+   Si ya has usado el detector y te ha recomendado Rev@@REV@@, pasa al paso 2.
+   Si tienes dudas, apaga la consola, conecta la tarjeta original al PC y
+   abre el detector de la carpeta 02_INFO-TOOLS con Chrome o Edge. Pulsa
+   «Seleccionar microSD» y elige la unidad donde ves cubegm y rootfs juntas.
+   Si puedes, guarda una copia de la original, incluidas las partidas y los
+   archivos ocultos. Expúlsala y guárdala.
+
+   Si Windows te pide reparar o formatear la tarjeta original, cancela.
+   Prueba otro lector o una copia que tengas en el PC. Si nada funciona
+   y sabes que es una SF3500, empieza por Rev03, luego Rev02 y por último
+   Rev01. Pasa a la siguiente solo si la copia se verifica y no arranca.
+   Deja vacía la tarjeta de pruebas en cada intento. Nunca mezcles bases.
+
+   Si el detector indica SF3000 HD o hay un conflicto de perfiles, detente.
+   Algunas se han vendido como SF3500. Estas tres bases no le sirven.
+
+2. Extrae el archivo .7z en el ordenador.
+
+   Si estás leyendo esto dentro de 7-Zip, cierra la vista del archivo.
+   Pulsa el botón derecho sobre la descarga y elige «7-Zip» y «Extraer en…».
+   En Windows 11 puede que antes tengas que pulsar «Mostrar más opciones».
+   Puedes descargar 7-Zip gratis en https://www.7-zip.org/
+
+   Si ya ves las cuatro carpetas y los dos archivos sueltos en el Explorador
+   de Windows, ya lo tienes extraído. No necesitas descargar otro sistema.
+
+3. Prepara la tarjeta nueva.
+
+   Retira la original. Comprueba la letra y la capacidad de la NUEVA antes
+   de formatear. El formateo borra todos los datos de la unidad elegida.
+   Necesitas MBR, una partición FAT32 y un clúster de 32 KB (32.768 bytes).
+
+   Si Windows solo ofrece exFAT o NTFS, puedes usar https://rufus.ie/es/
+   Elige la tarjeta nueva, «No auto-ejecutable», MBR, FAT32 o Large FAT32
+   y 32 kilobytes. Comprueba de nuevo la unidad y pulsa «Empezar».
+   Si ya tiene el formato correcto y está vacía, pasa al siguiente paso.
+
+4. Copia el contenido de 01_MICROSD.
+
+   En el PC, abre 01_MICROSD. Activa «Ver > Mostrar > Elementos ocultos».
+   Selecciona todo lo que hay dentro, incluidas las carpetas vacías, y
+   cópialo a la raíz de la tarjeta nueva. Deja los manuales y herramientas
+   en el ordenador.
+
+   Si la tarjeta es E:, al abrir E:\ tienes que ver directamente
+   cubegm, frogui, MD, roms, rootfs, autorun.ico y autorun.inf.
+
+   Bien     E:\cubegm\
+   Mal      E:\01_MICROSD\cubegm\    (te sobra una carpeta)
+
+5. Verifica la copia ANTES de encender la consola.
+
+   Expulsa la microSD de forma segura y vuelve a conectarla al PC.
+   Abre _02_VERIFICAR.html con Chrome o Edge, pulsa «Verificar la copia
+   completa» y selecciona la tarjeta nueva. Espera a que aparezca
+   «La copia coincide con CLEAN-Base». Si hay diferencias, abre «Ver
+   incidencias» y corrige la copia antes de utilizarla.
+
+6. Enciende la SF3500.
+
+   Expulsa la tarjeta y ponla en la consola apagada. Enciéndela, comprueba
+   el menú 1.0 RC4, la cruceta, los botones y el sonido. Apágala desde el
+   menú y comprueba que arranca una segunda vez. Ya está. No necesitas
+   aplicar Update después de instalar esta base.
+
+7. Prueba un juego.
+
+   Apaga la consola y vuelve a conectar la tarjeta al PC. Prueba primero
+   con un juego tuyo de Mega Drive en roms/sega. Deja MD como está porque
+   interviene en el arranque. Los paquetes del sistema vienen sin colección
+   de juegos ni pack de BIOS.
+
+   Cuando hayas copiado tus juegos, abre BIOS Manager y pulsa «Elegir
+   microSD». Si necesitas una BIOS, verás su nombre y su ruta. Podrás
+   preparar un ZIP con tus archivos o confirmar la copia a tu tarjeta.
+   En la consola también tienes una guía de bolsillo dentro de Apps.
+
+SONIDO MIDI DE LOS JUEGOS JAVA
+
+Prueba primero un juego. Si te gusta cómo suena, ya has terminado.
+Si prefieres el timbre anterior y dispones de una copia de uso autorizado
+del archivo Roland_SC-55.sf2, abre TreeFrogLNR-BIOS-Manager.html desde
+02_INFO-TOOLS. En Añade tus BIOS elige el archivo y comprueba el destino.
+
+    cubegm/bios/Roland_SC-55.sf2
+
+También puedes copiarlo a mano. Hazlo después de verificar la tarjeta.
+Es opcional. Conserva classes.zip, ecwolf.pk3, x86BOOT.img y PPSSPP.
+Si usas Commodore 64, es normal que aparezca vicerc-dump-C64 en
+cubegm/bios/vice después de jugar. VICE lo genera al arrancar.
+
+Si necesitas volver a consultar el detector o el proyecto, aquí los tienes.
+https://paper-dj.github.io/TreeFrogLNR/
+https://github.com/PaPer-DJ/TreeFrogLNR
+
+¡A disfrutarla!
+PaPer DJ  ·  LaNaveRETRO

@@ -1,10 +1,18 @@
-# Cómo probar TreeFrogLNR v1.0.0-rc.3
+# Cómo probar TreeFrogLNR v1.0.0-rc.4
 
 [Volver a la guía visual](../../README.md) · [Qué cambia en esta candidata](../../release-notes.md)
 
+## Qué comprobar en la RC4
+
+- Si tienes una tarjeta de fábrica, comprueba que el asistente solo proponga otra tarjeta para instalar. Verifica la revisión y que el paso de formateo nunca esté disponible en una actualización.
+- Prueba la actualización en un duplicado. Revisa los cambios antes de confirmar. Comprueba los favoritos, las partidas y las BIOS. Los ajustes del menú se restablecen. Comprueba español, inglés y vuelta a español después de reiniciar, los iconos Default (Cosy) y Favoritos primero.
+- Marca varios juegos consecutivos con Y. Al añadir una estrella, el siguiente juego de la lista original debe quedar seleccionado. Prueba también el último y desactiva la ordenación para comparar.
+- Incluye un gamelist.xml en un sistema con títulos de arcade. Comprueba nombre, búsqueda, favoritos, carátula y arranque. Cambia un título y vuelve a entrar en la carpeta. Si el catálogo conserva la fecha y el tamaño y ves el nombre antiguo, reconstruye la caché en Biblioteca → Avanzado.
+- Comprueba que una instalación limpia permite abrir la guía de bolsillo y los manuales con MuPDF.
+
 ## Antes de jugar
 
-En esta prueba revisa especialmente el sonido de Java ME y el primer arranque de Commodore 64. La actualización conserva tus archivos, así que para probar el arranque limpio usa una tarjeta nueva con la CLEAN-Base de tu revisión.
+Como prueba de regresión revisa el sonido de Java ME y el primer arranque de Commodore 64. La actualización conserva tus archivos, así que para probar el arranque limpio usa una tarjeta nueva con la CLEAN-Base de tu revisión.
 
 1. Abre el BIOS Manager de `02_INFO-TOOLS` en la tarjeta recién preparada. Debes ver 25 recursos reconocidos. La ausencia de `Roland_SC-55.sf2` es normal.
 2. Prueba un juego Java con MIDI. Si quieres comparar los timbres, añade tu copia del banco de la RC2 desde el gestor y vuelve a iniciar el juego.
@@ -15,10 +23,10 @@ Usa una tarjeta de pruebas en una SF3500. Conserva la original y guarda una copi
 
 - **CLEAN-Base para una tarjeta nueva**. Extrae el `.7z` de tu revisión en el PC con 7-Zip y copia el contenido de `01_MICROSD` a la raíz. Expulsa y vuelve a conectar la tarjeta. Abre `_02_VERIFICAR.html` en el PC y pulsa **Verificar la copia completa** sobre la unidad nueva antes de encender. Anota si aparece **La copia coincide con CLEAN-Base**. Corrige cualquier diferencia antes de probar el arranque.
 - **Prueba manual sin original legible**. Si has confirmado que es una SF3500 y no queda copia utilizable, sigue el [orden Rev03 → Rev02 → Rev01](INSTALACION.md#si-el-pc-no-reconoce-la-tarjeta). Cambia solo si has comprobado la copia y el formato y la consola no arranca. Apágala y vuelve a empezar con la tarjeta de pruebas vacía. Anota en qué revisión funcionan la pantalla, los botones y el sonido.
-- **Update para una instalación compatible**. [Extrae el ZIP de Update](INSTALACION.md#actualizar-sin-empezar-de-cero) en el PC. Comprueba los favoritos y una partida antes y después de combinar el contenido de `01_INSTALAR` con la raíz de un duplicado. No formatees. Si acabas de instalar CLEAN-Base de la RC3, omite este paso.
+- **Update para una instalación compatible**. [Extrae el ZIP de Update](INSTALACION.md#actualizar-sin-empezar-de-cero) en el PC. Comprueba los favoritos y una partida antes y después de combinar el contenido de `01_INSTALAR` con la raíz de un duplicado. No formatees. Si acabas de instalar CLEAN-Base de la RC4, omite este paso.
 - **Herramientas**. Abre los dos PDF y los dos archivos HTML de `02_INFO-TOOLS` sin conexión. Comprueba que el detector lee la revisión esperada. Con un juego propio en la tarjeta, abre BIOS Manager, pulsa **Elegir microSD** y anota si la BIOS pendiente aparece con la prioridad y la ruta correctas. Repite el análisis tras añadir el archivo. Si pruebas la copia directa en Chrome o Edge de escritorio, comprueba que pide confirmación y respeta los destinos existentes. Indica el núcleo y la región.
 
-Comprueba el logo de LNR, la portada Retrowave, **START → Sistema → Versión del menú** y un segundo arranque. La portada de Retrowave debe indicar **1.0 RC3** y la versión técnica debe ser `v1.0.0-rc.3`.
+Comprueba el logo de LNR, la portada Retrowave, **START → Sistema → Versión del menú** y un segundo arranque. La portada de Retrowave debe indicar **1.0 RC4** y la versión técnica debe ser `v1.0.0-rc.4`.
 
 - Si aparece **REVISAR ARRANQUE**, comprueba el perfil y la copia de `cubegm/zhijack.sh`.
 - Si aparece **REVISAR PICOARCH**, revisa `cubegm/picoarch` y `cubegm/picoarch_hi`. Los cuatro archivos de arranque y menú deben proceder del mismo paquete.
@@ -88,7 +96,7 @@ Copia la tabla en tu informe y completa cada fila. Si un fallo se repite, explic
 
 | Dato | Tu prueba |
 |---|---|
-| Versión de TreeFrogLNR | v1.0.0-rc.3 |
+| Versión de TreeFrogLNR | v1.0.0-rc.4 |
 | Consola, base y perfil | |
 | Vía de instalación y versión anterior | CLEAN-Base o Update |
 | Detección o prueba manual y resultado de la verificación | |
