@@ -28,7 +28,7 @@ def smoke(context, tmp):
     page.goto(HTML.as_uri())
     page.add_style_tag(content='html {scroll-behavior:auto !important}')
     first = page.locator
-    assert 'TreeFrogLNR 1.0 RC4' in page.title()
+    assert 'TreeFrogLNR 1.0.0' in page.title()
     assert first('#detectorLink').get_attribute('href') == HOME
     assert first('#expert').is_hidden()
     assert first('#easyCard').is_visible()
@@ -276,7 +276,7 @@ def smoke(context, tmp):
       };
       await dir("rootfs");await dir("cubegm/bios");
       await testFile('roms/fds/test.fds','juego de prueba');
-      await testFile('cubegm/zhijack.sh','# TreeFrogLNR v1.0.0-rc.4 for SF3500');
+      await testFile('cubegm/zhijack.sh','# TreeFrogLNR v1.0.0 for SF3500');
       await testFile('frogui/schemes/Retrowave-LNR.ini','');
       rows[18].md5.push(window.md5(new ArrayBuffer(8192)));
       window.biosDir=await dir('cubegm/bios');

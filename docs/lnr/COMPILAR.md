@@ -1,8 +1,8 @@
-# Compilar TreeFrogLNR v1.0.0-rc.4
+# Compilar TreeFrogLNR v1.0.0
 
 Para usar la consola basta con [instalar el archivo 7z CLEAN-Base de tu revisión o actualizar con Update](INSTALACION.md). Esta página es para quienes desarrollan o mantienen el proyecto.
 
-Hay dos tareas independientes. La etiqueta `lnr-v1.0.0-rc.4` fija el código de la RC4 y la revisión de [TreeFrogLNR-UI](https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/b6472924e9ade1ffbd6408525b5b9e33778f42c1). Los comandos de los apartados siguientes reproducen los componentes de **Update**. Para [empaquetar las tres bases completas](#generar-clean-base-para-distribución) usa la misma etiqueta.
+Hay dos tareas independientes. La etiqueta `lnr-v1.0.0` fija el código de la 1.0.0 y la revisión de [TreeFrogLNR-UI](https://github.com/PaPer-DJ/TreeFrogLNR-UI/tree/aafcf182cf45470a853be9e645b7a4d9e3303e18). Los comandos de los apartados siguientes reproducen los componentes de **Update**. Para [empaquetar las tres bases completas](#generar-clean-base-para-distribución) usa la misma etiqueta.
 
 ## Preparar el código
 
@@ -13,7 +13,7 @@ export SDK="$HOME/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot"
 export MIPS="$SDK/opt/ext-toolchain/bin/mips-mti-linux-gnu-"
 export SYSROOT="$SDK/mipsel-buildroot-linux-gnu/sysroot"
 export SOURCE_DATE_EPOCH=1798588800
-git clone --branch lnr-v1.0.0-rc.4 --recursive https://github.com/PaPer-DJ/TreeFrogLNR.git
+git clone --branch lnr-v1.0.0 --recursive https://github.com/PaPer-DJ/TreeFrogLNR.git
 git clone https://github.com/tzubertowski/TreeFrogUI_picoarch.git picoarch
 git -C picoarch checkout ffacab91541ef78f7d3289af33c7c278f68c94b3
 git -C picoarch submodule update --init libretro-common
@@ -53,8 +53,8 @@ Con las bibliotecas de ejecución de una copia local de la SF3500, indica en `LI
 
 ```bash
 (cd dist && sha256sum -c SHA256SUMS.txt)
-unzip -t dist/TreeFrogLNR-Update-SF3500-v1.0.0-rc.4.zip
-unzip -q dist/TreeFrogLNR-Update-SF3500-v1.0.0-rc.4.zip -d out/publicada
+unzip -t dist/TreeFrogLNR-Update-SF3500-v1.0.0.zip
+unzip -q dist/TreeFrogLNR-Update-SF3500-v1.0.0.zip -d out/publicada
 (cd out/publicada && sha256sum -c SHA256SUMS.txt)
 diff -qr out/01_INSTALAR out/publicada/01_INSTALAR
 ```
@@ -63,15 +63,15 @@ Los archivos de comprobación están pensados para la misma cadena de compilaci�
 
 ## Generar CLEAN-Base para distribución
 
-**Solo para mantenedores.** La RC4 se prepara a partir de las tres CLEAN-Base oficiales de la RC3. Descarga los tres archivos .7z de la [RC3](https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.3) en una carpeta llamada `out/origen`. Instala Python 3.12 y usa la versión de 7za indicada en [el flujo de publicación](../../.github/workflows/cleanbase-rc4.yml). Los directorios de trabajo y destino deben estar vacíos.
+**Solo para mantenedores.** La 1.0.0 se prepara a partir de las tres CLEAN-Base oficiales de la RC4. Descarga los tres archivos .7z de la [RC4](https://github.com/PaPer-DJ/TreeFrogLNR/releases/tag/lnr-v1.0.0-rc.4) en una carpeta llamada `out/origen`. Instala Python 3.12 y usa la versión de 7za indicada en [el flujo de publicación](../../.github/workflows/cleanbase-stable.yml). Los directorios de trabajo y destino deben estar vacíos.
 
 ```bash
-python3 tools/clean-base/rc4.py --cache out/origen --work out/build --out out/packs
-cp dist/TreeFrogLNR-Installer-v0.1.5-*.zip tools/TreeFrogLNR-*.html out/packs/
-(cd out/packs && sha256sum -c ../../tools/clean-base/rc4.sha256)
+python3 tools/clean-base/stable.py --cache out/origen --work out/build --out out/packs
+cp dist/TreeFrogLNR-Installer-v0.1.6-*.zip tools/TreeFrogLNR-*.html out/packs/
+(cd out/packs && sha256sum -c ../../tools/clean-base/stable.sha256)
 ```
 
-El empaquetador verifica las entradas, actualiza los idiomas y el perfil inicial, comprueba los núcleos y vuelve a extraer cada archivo para compararlo con la carpeta de preparación. El ZIP de fuentes del instalador en `dist` contiene el código Go, las huellas de ambas pruebas de RC3, el inventario de RC4, los recursos y las instrucciones de compilación. Para preparar una versión diferente, regenera los inventarios del instalador y las firmas del detector. Una nueva compilación de la interfaz puede tener un hash diferente.
+El empaquetador verifica las entradas, conserva los idiomas y el perfil inicial, comprueba los núcleos y vuelve a extraer cada archivo para compararlo con la carpeta de preparación. El ZIP de fuentes del instalador en `dist` contiene el código Go, las huellas de ambas pruebas de RC3, las firmas de la RC4, el inventario de la 1.0.0, los recursos y las instrucciones de compilación. Para preparar una versión diferente, regenera los inventarios del instalador y las firmas del detector. Una nueva compilación de la interfaz puede tener un hash diferente.
 
 ### Probar las herramientas del PC
 
@@ -84,6 +84,6 @@ CHROME_BIN=/ruta/a/chromium python3 tests/lnr_bios_manager.py
 
 ## Referencias
 
-- [Compilación y pruebas de la interfaz](https://github.com/PaPer-DJ/TreeFrogLNR-UI/blob/b6472924e9ade1ffbd6408525b5b9e33778f42c1/README.md)
+- [Compilación y pruebas de la interfaz](https://github.com/PaPer-DJ/TreeFrogLNR-UI/blob/aafcf182cf45470a853be9e645b7a4d9e3303e18/README.md)
 - [Código base de PicoArch](https://github.com/tzubertowski/TreeFrogUI_picoarch/tree/ffacab91541ef78f7d3289af33c7c278f68c94b3)
 - [Plan de pruebas en la consola](PRUEBAS.md) · [Licencias y créditos](../../LICENSE.md)

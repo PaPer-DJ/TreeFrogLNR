@@ -47,14 +47,14 @@ def bulk(r,cache,work):
 
 
 UI_SHA='b6472924e9ade1ffbd6408525b5b9e33778f42c1'
-def history():
+def history(version=VER):
     s=(ROOT/'CHANGELOG.md').read_text(encoding='utf-8')
-    s=s[s.index('## TreeFrogLNR '+VER):s.index('# Historial original de TreeFrogUI')]
+    s=s[s.index('## TreeFrogLNR '+version):s.index('# Historial original de TreeFrogUI')]
     s=re.sub(r'(?m)^#{2,3} ','',s.replace('**','').replace(chr(96),''))
     s=re.sub(r'\[([^\]]+)\]\(([^)]+)\)',r'\1 (\2)',s)
     need(all(f'beta.{k}' in s for k in range(1,6)) and prev.VER in s,'Historial incompleto')
     return text("TreeFrogLNR  ·  Historial de versiones para SF3500\nLaNaveRETRO\n\n"+s.strip()+'\n')
-def validate(data):
+def validate(data,version=VER):
     need(sorted(data)==MANAGED,'Archivos imprevistos en Update')
     es=data[prev.SPANISH]
     need(es==data['frogui/lang/builtin/es_ES.json'],'Traducciones distintas')
@@ -66,7 +66,7 @@ def validate(data):
     need(data[prev.SETTINGS]==(ROOT/'sdcard'/prev.SETTINGS).read_bytes(),'Perfil obsoleto')
     need(data['cubegm/zhijack.sh']==(ROOT/'assets/lnr/zhijack-sf3500.sh').read_bytes(),'Lanzador obsoleto')
     need(data['roms/Ebook/TreeFrogLNR-Guia.pdf']==(ROOT/'assets/lnr/TreeFrogLNR-Guia.pdf').read_bytes(),'Guía obsoleta')
-    need(VER.encode() in data['cubegm/cores/frogui_libretro.so'],'Menú incorrecto')
+    need(version.encode() in data['cubegm/cores/frogui_libretro.so'],'Menú incorrecto')
 def contents(data):
     validate(data)
     original=ROOT/'dist'/prev.UPDATE

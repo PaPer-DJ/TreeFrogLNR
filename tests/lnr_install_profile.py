@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT/'tools/clean-base'))
 import rc3
-import rc4
+import stable
 import idioma
 
 
@@ -98,18 +98,21 @@ with tempfile.TemporaryDirectory() as work:
         assert subprocess.run(cmd, capture_output=True).returncode != 0 and not out.exists()
     en_file.write_bytes(english)
     subprocess.run(cmd, check=True)
-    assert set(rc3.hashes(rc3.snapshot(out)[0])) == set(rc4.MANAGED)
+    assert set(rc3.hashes(rc3.snapshot(out)[0])) == set(stable.MANAGED)
     copied = out/rc3.SPANISH
     assert copied.read_bytes() == spanish
-    data={n:(out/n).read_bytes() for n in rc4.MANAGED}
+    data={n:(out/n).read_bytes() for n in stable.MANAGED}
     assert data[rc3.SETTINGS]==template
     assert b'favorites_first=on' in template.splitlines()
     assert b'file_cache=on' in template.splitlines()
     assert data['frogui/lang/builtin/es_ES.json']==spanish
-    data['cubegm/cores/frogui_libretro.so']=rc4.VER.encode()
-    rc4.validate(data)
+    real = stable.check_update(ROOT/'dist'/stable.UPDATE)
+    for binary in ('cubegm/cores/frogui_libretro.so','cubegm/picoarch','cubegm/picoarch_hi'):
+        assert data[binary] == b'test\n'
+        data[binary] = real[binary]
+    stable.validate(data)
     for k in (rc3.SPANISH,rc3.SETTINGS,'frogui/lang/builtin/es_ES.json','frogui/lang/builtin/en_US.json'):
-        rejected(rc4.validate,{**data,k:b'{}'})
+        rejected(stable.validate,{**data,k:b'{}'})
     assert all('rockbox' not in n.lower() for n in data)
-    rc4.check_update(ROOT/'dist'/rc4.UPDATE)
-print(f'OK · RC4, español completo ({len(language)} entradas), Default (Cosy) y Favoritos primero')
+    stable.check_update(ROOT/'dist'/stable.UPDATE)
+print(f'OK · 1.0.0, español completo ({len(language)} entradas), Default (Cosy) y Favoritos primero')

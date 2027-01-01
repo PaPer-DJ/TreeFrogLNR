@@ -14,22 +14,22 @@ from playwright.sync_api import sync_playwright
 
 SOURCE = Path(__file__).resolve().parents[1] / 'tools' / 'TreeFrogLNR-Detector-Web.html'
 SITE = 'https://paper-dj.github.io/TreeFrogLNR/'
-BASE = 'https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0-rc.4/'
-UPDATE = BASE + 'TreeFrogLNR-Update-SF3500-v1.0.0-rc.4.zip'
+BASE = 'https://github.com/PaPer-DJ/TreeFrogLNR/releases/download/lnr-v1.0.0/'
+UPDATE = BASE + 'TreeFrogLNR-Update-SF3500-v1.0.0.zip'
 CHECKSUMS = BASE + 'SHA256SUMS.txt'
 DOWNLOADS = 'https://raw.githubusercontent.com/PaPer-DJ/TreeFrogLNR/lnr/'
 MODELS = {'sf3500b': '03', 'sf3500a': '02', 'sf3500': '01'}
 
 
 def pack(n):
-    return BASE + f'TreeFrogLNR-CLEAN-Base-SF3500-Rev{n}-v1.0.0-rc.4.7z'
+    return BASE + f'TreeFrogLNR-CLEAN-Base-SF3500-Rev{n}-v1.0.0.7z'
 
 
 def run(ctx):
     html = SOURCE.read_text(encoding='utf-8')
     config = json.loads(re.search(r'^const cleanPacks=(.+);$', html, re.M)[1])
-    assert 'CLEAN-Base-SF3500-Rev03-v1.0.0-rc.4.7z' in html
-    assert 'CLEAN-Base-SF3500-Rev03-v1.0.0-rc.4.zip' not in html
+    assert 'CLEAN-Base-SF3500-Rev03-v1.0.0.7z' in html
+    assert 'CLEAN-Base-SF3500-Rev03-v1.0.0.zip' not in html
     assert 'lnr-v1.0.0-rc.2/' not in html and 'rc.2.7z' not in html and 'rc.2.zip' not in html
     assert 'ZIP de pruebas' not in html and 'Alternativa pública' not in html
     assert '03_DOCS' in html and '04_LICENCIAS' in html
@@ -54,8 +54,8 @@ def run(ctx):
         assert link.count() == 1 and link.get_attribute('data-system') == n
         assert link.get_attribute('href') == pack(n)
         assert loc(where + ' a').count() == 2
-        assert loc(where + ' a[href$="-Windows-x64.zip"]').get_attribute('href') == BASE+'TreeFrogLNR-Installer-v0.1.5-Windows-x64.zip'
-        assert 'RC4' in link.text_content()
+        assert loc(where + ' a[href$="-Windows-x64.zip"]').get_attribute('href') == BASE+'TreeFrogLNR-Installer-v0.1.6-Windows-x64.zip'
+        assert '1.0.0' in link.text_content()
         assert loc('#extract code').text_content() == pack(n).split('/')[-1]
         assert '01_MICROSD' in loc('#prepare').text_content()
         assert '_02_VERIFICAR.html' in loc('#lnrSteps').text_content()
@@ -166,7 +166,8 @@ def run(ctx):
         assert 'beta.' in loc('#ui').inner_text() and UPDATE in loc('#report').text_content()
     for model in MODELS:
         for rc, menu, profile in [(1, '1543696:578EFC72', '20115:9A590A39'),
-                                  (2, '1543696:0A644433', '20115:7335D183'), (3,'1543696:802B513B','20115:2BEE6715')]:
+                                  (2, '1543696:0A644433', '20115:7335D183'), (3,'1543696:802B513B','20115:2BEE6715'),
+                                  (4,'1561508:7462D868','20115:7A9D60B6')]:
             js("([m,u,p])=>preview(analyse(byBase(m).keys.concat([u,p,launcher])))", [model, menu, profile])
             assert f'Tu RC{rc}' in loc('#match').inner_text()
             for selector in ('#match', '#report'):
@@ -175,9 +176,9 @@ def run(ctx):
             assert UPDATE in loc('#report').text_content() and CHECKSUMS in loc('#report').text_content()
             loc('#match button').first.click()
             assert loc('#updateLink').is_visible() and loc('#updateLink').get_attribute('href') == UPDATE
-            assert 'v1.0.0-rc.4' in loc('#updateBody').inner_text()
-        js("preview(analyse(byBase('"+model+"').keys.concat(['1561508:7462D868','20115:7A9D60B6',launcher])))")
-        assert 'Ya tienes instalado el menú 1.0 RC4' in loc('#match').inner_text()
+            assert 'v1.0.0' in loc('#updateBody').inner_text()
+        js("preview(analyse(byBase('"+model+"').keys.concat(['1560480:297F8F64','20100:1B3A2847',launcher])))")
+        assert 'Ya tienes instalado el menú 1.0.0' in loc('#match').inner_text()
         assert pack(MODELS[model]) in loc('#report').text_content()
         assert UPDATE not in loc('#report').text_content() and 'Update' not in loc('#match').inner_text()
         assert loc('#updateStart').is_hidden() and loc('#updateLink').is_hidden()

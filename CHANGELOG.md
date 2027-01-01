@@ -1,6 +1,13 @@
 # Historial de cambios
 
-[Notas de la 1.0 RC4](release-notes.md) · [Descargas para la SF3500](README.md#descargas) · [Instalación](docs/lnr/INSTALACION.md)
+[Notas de la 1.0.0 estable](release-notes.md) · [Descargas para la SF3500](README.md#descargas) · [Instalación](docs/lnr/INSTALACION.md)
+
+## TreeFrogLNR v1.0.0 · SF3500 · 1 de enero de 2027
+
+- Primera versión estable de TreeFrogLNR para Rev01, Rev02 y Rev03. La RC4 se ha probado en una SF3500. Se conservan su firmware, emuladores, perfiles, traducciones y comportamiento en juego.
+- La portada muestra 1.0.0 y el menú de sistema indica v1.0.0. Se ha retirado el identificador de una beta antigua del selector de núcleos.
+- Installer 0.1.6 y el detector reconocen la RC4 y la versión estable. Puedes actualizar sin formatear tu tarjeta LNR. El instalador conserva tus juegos, partidas, BIOS y favoritos, y restablece los ajustes del menú. La copia de seguridad viene marcada.
+- Se actualizan las tres CLEAN-Base, el ZIP Update, la guía de bolsillo, los dos PDF del PC, los verificadores de tarjeta, el detector y BIOS Manager. Si ya juegas con la RC4, el cambio de versión es opcional.
 
 ## TreeFrogLNR v1.0.0-rc.4 · SF3500
 
